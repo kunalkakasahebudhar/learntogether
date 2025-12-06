@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learntogether/constants/colors.dart';
-import 'package:learntogether/main.dart'; // For navigation to Home
+import 'package:learntogether/config/app_routes.dart';
 import 'package:learntogether/screens/intro/onboarding1_screen.dart';
 import 'package:learntogether/screens/intro/onboarding2_screen.dart';
 import 'package:learntogether/screens/intro/onboarding3_screen.dart';
@@ -116,12 +116,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         height: 56,
         child: ElevatedButton(
           onPressed: () {
-            // Navigate to Home
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (_) => const MyHomePage(title: 'Home'),
-              ),
-            );
+            // Navigate to Home/Auth
+            Navigator.of(context).pushReplacementNamed(AppRoutes.auth);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryBlue,

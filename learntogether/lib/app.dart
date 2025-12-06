@@ -5,6 +5,10 @@ import 'services/navigation_service.dart';
 
 // Screens
 import 'package:learntogether/screens/intro/splash_screen.dart';
+import 'package:learntogether/screens/intro/onboarding_screen.dart';
+import 'package:learntogether/screens/auth/auth_screen.dart';
+import 'package:learntogether/screens/auth/verification_screen.dart';
+import 'package:learntogether/screens/auth/success_screen.dart';
 
 // Root widget (MaterialApp, themes, routes)
 class App extends StatelessWidget {
@@ -20,7 +24,13 @@ class App extends StatelessWidget {
       themeMode: ThemeMode.light,
       navigatorKey: NavigationService.navigatorKey,
       initialRoute: AppRoutes.splash,
-      routes: {AppRoutes.splash: (context) => const SplashScreen()},
+      routes: {
+        AppRoutes.splash: (context) => const SplashScreen(),
+        AppRoutes.onboarding: (context) => const OnboardingScreen(),
+        AppRoutes.auth: (context) => const AuthScreen(),
+        AppRoutes.verification: (context) => const VerificationScreen(),
+        AppRoutes.success: (context) => const SuccessScreen(),
+      },
     );
   }
 }
