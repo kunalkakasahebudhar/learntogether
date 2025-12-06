@@ -4,7 +4,7 @@ import 'config/app_theme.dart';
 import 'services/navigation_service.dart';
 
 // Screens
-import 'screens/auth/screens/splash_screen.dart';
+import 'package:learntogether/screens/splash_screen.dart';
 
 // Root widget (MaterialApp, themes, routes)
 class App extends StatelessWidget {
