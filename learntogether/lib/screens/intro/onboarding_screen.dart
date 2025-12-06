@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learntogether/constants/colors.dart';
-import 'package:learntogether/main.dart'; // For navigation to Home if used, or just placeholder
+import 'package:learntogether/main.dart'; // For navigation to Home
+import 'package:learntogether/screens/intro/onboarding1_screen.dart';
+import 'package:learntogether/screens/intro/onboarding2_screen.dart';
+import 'package:learntogether/screens/intro/onboarding3_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -14,23 +17,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Map<String, dynamic>> _pages = [
-    {
-      'title': 'Create your own\nstudy rooms!',
-      'desc': 'Study with your friends and\nmake study more motivated',
-      'image': 'assets/images/onboarding1.png',
-    },
-    {
-      'title': 'Share notes during call &\nnever miss important notes!',
-      'desc':
-          'Collaborate live with your group\nby sharing PDFs, images, or\ntext notes in real-time',
-      'image': 'assets/images/onboarding2.png',
-    },
-    {
-      'title': "You're all set to learn\ntogether!",
-      'desc': '', // Empty for last page or custom
-      'image': 'assets/images/onboarding3.png',
-    },
+  // List of page widgets
+  final List<Widget> _pages = const [
+    Onboarding1Screen(),
+    Onboarding2Screen(),
+    Onboarding3Screen(),
   ];
 
   @override
@@ -48,10 +39,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               child: Row(
                 children: [
-                  // Only show back button if not on first page?
-                  // The image shows back chevron on "Onboarding-1" (index 0).
-                  // So I will include it. Maybe it goes back to Splash or Exit?
-                  // I'll make it do nothing or go back page if > 0.
                   GestureDetector(
                     onTap: () {
                       if (_currentPage > 0) {
@@ -61,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         );
                       }
                     },
-                    child: Icon(
+                    child: const Icon(
                       Icons.arrow_back_ios_new,
                       color: Colors.white,
                       size: 20,
@@ -95,17 +82,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Column(
                   children: [
                     Expanded(
-                      child: PageView.builder(
+                      child: PageView(
                         controller: _pageController,
                         onPageChanged: (int page) {
                           setState(() {
                             _currentPage = page;
                           });
                         },
-                        itemCount: _pages.length,
-                        itemBuilder: (context, index) {
-                          return _buildPageContent(index);
-                        },
+                        children: _pages,
                       ),
                     ),
 
@@ -120,48 +104,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildPageContent(int index) {
-    final data = _pages[index];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Image Placeholder Area
-          // Image Area
-          SizedBox(
-            height: 250,
-            width: 250,
-            child: Image.asset(data['image'], fit: BoxFit.contain),
-          ),
-          const SizedBox(height: 40),
-          Text(
-            data['title'],
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textBlack,
-              height: 1.2,
-            ),
-          ),
-          if (data['desc'].isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              data['desc'],
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: AppColors.textGrey,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }

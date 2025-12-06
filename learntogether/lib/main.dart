@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:learntogether/screens/splash_screen.dart';
+import 'package:learntogether/screens/intro/splash_screen.dart';
 import 'package:learntogether/constants/colors.dart';
 
 void main() {
