@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'config/app_routes.dart';
+import 'config/app_theme.dart';
+import 'services/navigation_service.dart';
+
+// Screens
+import 'screens/auth/screens/splash_screen.dart';
+
+// Root widget (MaterialApp, themes, routes)
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'LearnTogether',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
+      navigatorKey: NavigationService.navigatorKey,
+      initialRoute: AppRoutes.splash,
+      routes: {AppRoutes.splash: (context) => const SplashScreen()},
+    );
+  }
+}
