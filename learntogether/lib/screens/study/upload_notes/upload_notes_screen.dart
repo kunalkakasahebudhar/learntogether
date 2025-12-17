@@ -37,13 +37,14 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
             fontSize: 20,
           ),
         ),
+        centerTitle: true,
         backgroundColor: const Color(0xFF6399FF),
         elevation: 0,
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
         decoration: const BoxDecoration(
-          color: Color(0xFFF5F7FA),
+          color: Color(0xFFF8F9FE),
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
@@ -54,35 +55,136 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // File Upload Card
-              _buildCard(child: _buildFileSelector()),
+              // File Upload Area
+              GestureDetector(
+                onTap: () async {
+                  await _controller.selectFile();
+                  setState(() {});
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF6399FF).withOpacity(0.2),
+                      width: 1,
+                      style: BorderStyle.solid,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF6399FF).withOpacity(0.04),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6399FF).withOpacity(0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.cloud_upload_rounded,
+                          size: 40,
+                          color: Color(0xFF6399FF),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Select File to Upload',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          color: const Color(0xFF2D3748),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'PDF, DOC, PPT, Images',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: const Color(0xFFA0AEC0),
+                        ),
+                      ),
+
+                      if (_controller.selectedFileName != null) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD4F4DD),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.check_circle,
+                                color: Color(0xFF48BB78),
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  _controller.selectedFileName!,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: const Color(0xFF2D3748),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              _buildSectionTitle('Notes Information'),
               const SizedBox(height: 16),
 
-              // Notes Information Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Notes Information'),
-                    const SizedBox(height: 16),
-                    _buildNotesForm(),
-                  ],
-                ),
+              _buildFloatingInput(
+                controller: _controller.titleController,
+                hint: 'Notes Title (e.g. Python Loops)',
               ),
               const SizedBox(height: 16),
 
-              // Visibility Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Who can see this?'),
-                    const SizedBox(height: 16),
-                    _buildVisibilityOptions(),
-                  ],
-                ),
+              _buildDropdown(),
+              const SizedBox(height: 16),
+
+              _buildFloatingInput(
+                controller: TextEditingController(),
+                hint: 'Add Tag & Press Enter',
+                onSubmitted: (value) {
+                  if (value.trim().isNotEmpty) {
+                    setState(() {
+                      _controller.addTag(value.trim());
+                    });
+                  }
+                },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              _buildTagsChips(),
+
+              const SizedBox(height: 32),
+
+              _buildSectionTitle('Visibility'),
+              const SizedBox(height: 16),
+              _buildVisibilityOptions(),
+
+              const SizedBox(height: 32),
 
               if (_showSuccess) _buildSuccessMessage(),
               if (_showSuccess) const SizedBox(height: 20),
@@ -96,232 +198,48 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
     );
   }
 
-  Widget _buildCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _buildLabel(String text) {
+  Widget _buildSectionTitle(String title) {
     return Text(
-      text,
+      title,
       style: GoogleFonts.poppins(
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         color: const Color(0xFF2D3748),
       ),
     );
   }
 
-  Widget _buildFileSelector() {
-    return GestureDetector(
-      onTap: () async {
-        await _controller.selectFile();
-        setState(() {});
-      },
-      child: Column(
-        children: [
-          Icon(
-            Icons.cloud_upload_outlined,
-            size: 60,
-            color: const Color(0xFF6399FF),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-              ),
-              borderRadius: BorderRadius.circular(25),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF6399FF).withOpacity(0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () async {
-                await _controller.selectFile();
-                setState(() {});
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: Colors.white,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                'Select Notes File',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'PDF, DOC, PPT, Images supported',
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              color: const Color(0xFF718096),
-            ),
-          ),
-          if (_controller.selectedFileName != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4F4DD),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle,
-                    color: Color(0xFF48BB78),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _controller.selectedFileName!,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: const Color(0xFF2D3748),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNotesForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Notes Title
-        Row(
-          children: [
-            SizedBox(
-              width: 100,
-              child: Text(
-                'Notes Title',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF4A5568),
-                ),
-              ),
-            ),
-            Expanded(
-              child: _buildInputField(
-                controller: _controller.titleController,
-                hint: 'Python Basics - Loops',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Subject Selector
-        Row(
-          children: [
-            SizedBox(
-              width: 100,
-              child: Text(
-                'Subject Selector',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF4A5568),
-                ),
-              ),
-            ),
-            Expanded(child: _buildDropdown()),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Tags
-        Text(
-          'Tags',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: const Color(0xFF4A5568),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildInputField(
-          controller: TextEditingController(),
-          hint: 'Add tags (beginner, exam, revision)',
-          onSubmitted: (value) {
-            if (value.trim().isNotEmpty) {
-              setState(() {
-                _controller.addTag(value.trim());
-              });
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildTagsChips(),
-      ],
-    );
-  }
-
-  Widget _buildInputField({
+  Widget _buildFloatingInput({
     required TextEditingController controller,
     required String hint,
     Function(String)? onSubmitted,
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6399FF).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: TextField(
         controller: controller,
         style: GoogleFonts.poppins(
-          fontSize: 13,
+          fontSize: 14,
           color: const Color(0xFF2D3748),
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.poppins(
             color: const Color(0xFFA0AEC0),
-            fontSize: 13,
+            fontSize: 14,
           ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 10,
-          ),
+          contentPadding: const EdgeInsets.all(20),
         ),
         onSubmitted: onSubmitted,
       ),
@@ -330,11 +248,17 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
 
   Widget _buildDropdown() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6399FF).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -343,15 +267,25 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
             'Select Subject',
             style: GoogleFonts.poppins(
               color: const Color(0xFFA0AEC0),
-              fontSize: 13,
+              fontSize: 14,
             ),
           ),
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, size: 20),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            size: 24,
+            color: Color(0xFFA0AEC0),
+          ),
           items: _controller.availableSubjects.map((subject) {
             return DropdownMenuItem(
               value: subject,
-              child: Text(subject, style: GoogleFonts.poppins(fontSize: 13)),
+              child: Text(
+                subject,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: const Color(0xFF2D3748),
+                ),
+              ),
             );
           }).toList(),
           onChanged: (value) {
@@ -371,10 +305,17 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
       children: [
         ..._controller.tags.map((tag) {
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: const Color(0xFF6399FF),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF6399FF).withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -384,10 +325,10 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () {
                     setState(() {
@@ -400,36 +341,6 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
             ),
           );
         }),
-        ..._controller.suggestedTags
-            .where((tag) => !_controller.tags.contains(tag))
-            .map((tag) {
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _controller.addTag(tag);
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7FAFC),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Text(
-                    tag,
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF4A5568),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              );
-            }),
       ],
     );
   }
@@ -443,16 +354,16 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
           '',
           NotesVisibility.public,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _buildVisibilityOption(
-          Icons.group,
+          Icons.group_outlined,
           'Room Only',
           'visible to everyone',
           NotesVisibility.roomOnly,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _buildVisibilityOption(
-          Icons.lock,
+          Icons.lock_outline,
           'Private',
           '',
           NotesVisibility.private,
@@ -475,16 +386,21 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFC),
-          borderRadius: BorderRadius.circular(10),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF6399FF)
-                : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.5 : 1,
+            color: isSelected ? const Color(0xFF6399FF) : Colors.transparent,
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6399FF).withOpacity(0.06),
+              blurRadius: 20,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -493,9 +409,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
               color: isSelected
                   ? const Color(0xFF6399FF)
                   : const Color(0xFF718096),
-              size: 22,
+              size: 24,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,19 +452,19 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFD4F4DD),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
               color: Color(0xFF6399FF),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check, color: Colors.white, size: 18),
+            child: const Icon(Icons.check, color: Colors.white, size: 20),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,9 +472,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                 Text(
                   'Notes uploaded successfully',
                   style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.bold,
                     color: const Color(0xFF2D3748),
-                    fontSize: 14,
+                    fontSize: 15,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -578,22 +494,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
   }
 
   Widget _buildUploadButton() {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      height: 52,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      height: 56,
       child: ElevatedButton(
         onPressed: () async {
           final notes = await _controller.uploadNotes();
@@ -617,18 +520,18 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
           }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
+          backgroundColor: const Color(0xFF6399FF),
           foregroundColor: Colors.white,
-          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(28),
           ),
-          elevation: 0,
+          elevation: 8,
+          shadowColor: const Color(0xFF6399FF).withOpacity(0.4),
         ),
         child: _controller.isLoading
             ? const SizedBox(
-                height: 20,
-                width: 20,
+                height: 24,
+                width: 24,
                 child: CircularProgressIndicator(
                   color: Colors.white,
                   strokeWidth: 2,

@@ -14,16 +14,18 @@ class HomeScreen extends StatelessWidget {
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
         return Scaffold(
-          backgroundColor: Colors.grey[50],
+          backgroundColor: const Color(
+            0xFFF8F9FE,
+          ), // Light Blue Grey Background
           body: SafeArea(
             bottom: false,
             child: Stack(
               children: [
                 _buildBody(homeProvider.selectedIndex),
                 Positioned(
-                  left: 20,
-                  right: 20,
-                  bottom: 30,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
                   child: CustomBottomNavBar(
                     selectedIndex: homeProvider.selectedIndex,
                     onItemTapped: (index) {
@@ -47,7 +49,13 @@ class HomeScreen extends StatelessWidget {
       case 3:
         return const ProfileScreen();
       default:
-        return Container();
+        // Mock placeholder for other screens
+        return Center(
+          child: Text(
+            'Coming Soon',
+            style: GoogleFonts.poppins(fontSize: 18, color: AppColors.textGrey),
+          ),
+        );
     }
   }
 
@@ -67,19 +75,19 @@ class HomeScreen extends StatelessWidget {
               20,
               0,
               20,
-              100,
-            ), // Bottom padding for nav bar
+              120, // Increased bottom padding for floating nav bar
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeroBanner(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 32),
                 _buildSectionHeader('Service categories', onSeeAll: () {}),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _buildServiceCategories(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 32),
                 _buildSectionHeader('Popular Study Rooms', onSeeAll: () {}),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _buildStudyRoomsList(),
               ],
             ),
@@ -92,7 +100,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      color: Colors.transparent, // Or gradient if needed
+      color: Colors.transparent,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -110,7 +118,7 @@ class HomeScreen extends StatelessWidget {
               Text(
                 'Connect. Share. Learn',
                 style: GoogleFonts.poppins(
-                  fontSize: 12,
+                  fontSize: 13,
                   color: AppColors.textGrey,
                   fontWeight: FontWeight.w500,
                 ),
@@ -120,7 +128,7 @@ class HomeScreen extends StatelessWidget {
           Row(
             children: [
               _buildIconButton(Icons.notifications_outlined),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               _buildIconButton(Icons.send_outlined),
             ],
           ),
@@ -131,44 +139,44 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildIconButton(IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: const Color(0xFF6399FF).withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Icon(icon, color: AppColors.textBlack, size: 20),
+      child: Icon(icon, color: AppColors.textBlack, size: 22),
     );
   }
 
   Widget _buildSearchBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      height: 56,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF6399FF).withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppColors.textGrey),
-          const SizedBox(width: 12),
+          const Icon(Icons.search, color: AppColors.textGrey, size: 26),
+          const SizedBox(width: 16),
           Text(
             'Search notes, rooms and friends',
-            style: GoogleFonts.poppins(color: AppColors.textGrey),
+            style: GoogleFonts.poppins(color: AppColors.textGrey, fontSize: 14),
           ),
         ],
       ),
@@ -181,14 +189,14 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6399FF), AppColors.primaryBlue],
+          colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBlue.withOpacity(0.3),
+            color: const Color(0xFF6399FF).withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -204,7 +212,7 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Study Together,\nLearn Faster!',
                   style: GoogleFonts.poppins(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -213,55 +221,56 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Create or join study rooms anytime',
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: Colors.white70,
+                    fontSize: 13,
+                    color: Colors.white.withOpacity(0.9),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: 20,
+                    vertical: 10,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Text(
-                    'Explore',
+                    'Explore Now',
                     style: GoogleFonts.poppins(
                       color: AppColors.primaryBlue,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: 13,
                     ),
                   ),
                 ),
               ],
             ),
           ),
+          // Expanded(
+          //   flex: 2,
+          //   child: Image.asset( 'assets/images/study_banner.png', ... )
+          // )
+          // Removed image for simplicity in rewrite if asset missing, or use Icon
           Expanded(
             flex: 2,
             child: Container(
               height: 100,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: Image.asset(
-                'assets/images/study_banner.png',
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.school,
-                      color: Colors.white,
-                      size: 50,
-                    ),
-                  );
-                },
+              child: const Icon(
+                Icons.school_rounded,
+                color: Colors.white,
+                size: 60,
               ),
             ),
           ),
@@ -279,7 +288,7 @@ class HomeScreen extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textBlack,
+            color: const Color(0xFF2D3748),
           ),
         ),
         GestureDetector(
@@ -287,7 +296,7 @@ class HomeScreen extends StatelessWidget {
           child: Text(
             'View all >',
             style: GoogleFonts.poppins(
-              fontSize: 12,
+              fontSize: 13,
               color: AppColors.primaryBlue,
               fontWeight: FontWeight.w600,
             ),
@@ -302,17 +311,23 @@ class HomeScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: _buildCategoryCard(Icons.book, 'Study Rooms')),
-            const SizedBox(width: 12),
-            Expanded(child: _buildCategoryCard(Icons.description, 'Notes')),
+            Expanded(
+              child: _buildCategoryCard(Icons.menu_book_rounded, 'Study Rooms'),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: _buildCategoryCard(Icons.file_copy_rounded, 'Notes'),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildCategoryCard(Icons.videocam, 'Collaborate')),
-            const SizedBox(width: 12),
-            Expanded(child: _buildCategoryCard(Icons.group, 'Groups')),
+            Expanded(
+              child: _buildCategoryCard(Icons.videocam_rounded, 'Collaborate'),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: _buildCategoryCard(Icons.groups_rounded, 'Groups')),
           ],
         ),
       ],
@@ -321,15 +336,15 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildCategoryCard(IconData icon, String title) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF6399FF).withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -338,19 +353,23 @@ class HomeScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primaryBlue, size: 24),
+              Icon(icon, color: AppColors.primaryBlue, size: 26),
               const SizedBox(width: 12),
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                  color: AppColors.textBlack,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: const Color(0xFF2D3748),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const Icon(Icons.chevron_right, color: AppColors.textGrey, size: 20),
         ],
       ),
     );
@@ -363,24 +382,27 @@ class HomeScreen extends StatelessWidget {
           'Maths Doubt Solvers Group',
           18,
           'Ask doubts, solve together!',
-          Colors.orange.shade100,
+          const Color(0xFFFFF7E6), // Soft Orange
           'M',
+          Colors.orange,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _buildStudyRoomCard(
           'Physics Enthusiasts',
           24,
           'Discuss physics concepts',
-          Colors.blue.shade100,
+          const Color(0xFFE6F7FF), // Soft Blue
           'P',
+          Colors.blue,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _buildStudyRoomCard(
           'Coding Club',
           50,
           'Learn to code together',
-          Colors.purple.shade100,
+          const Color(0xFFF9F0FF), // Soft Purple
           'C',
+          Colors.purple,
         ),
       ],
     );
@@ -392,17 +414,18 @@ class HomeScreen extends StatelessWidget {
     String description,
     Color color,
     String initial,
+    Color iconColor,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF6399FF).withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -413,7 +436,7 @@ class HomeScreen extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
               child: Text(
@@ -421,7 +444,7 @@ class HomeScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black54,
+                  color: iconColor,
                 ),
               ),
             ),
@@ -435,8 +458,8 @@ class HomeScreen extends StatelessWidget {
                   title,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: AppColors.textBlack,
+                    fontSize: 15,
+                    color: const Color(0xFF2D3748),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -444,12 +467,12 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                        horizontal: 8,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFE8F0FE),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         'Live',
@@ -481,7 +504,25 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.primaryBlue),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6399FF),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF6399FF).withOpacity(0.4),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.chevron_right,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
         ],
       ),
     );

@@ -48,81 +48,111 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
             fontSize: 20,
           ),
         ),
+        centerTitle: true,
         backgroundColor: const Color(0xFF6399FF),
         elevation: 0,
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
         decoration: const BoxDecoration(
-          color: Color(0xFFF5F7FA),
+          color: Color(0xFFF8F9FE),
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
           ),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Room Code Section
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildInputField(
-                      controller: _controller.roomCodeController,
-                      hint: 'Enter Room Code',
+              // Room Code Input (Floating Card Look)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6399FF).withOpacity(0.08),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Ask the admin for the room code',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: const Color(0xFF718096),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildJoinButton(),
                   ],
                 ),
+                child: TextField(
+                  controller: _controller.roomCodeController,
+                  textAlign: TextAlign.start,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    color: const Color(0xFF2D3748),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Enter Room Code',
+                    hintStyle: GoogleFonts.poppins(
+                      color: const Color(0xFFA0AEC0),
+                      fontSize: 15,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 20,
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              Text(
+                'Ask the admin for the room code',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF718096),
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Join Button (Pill Style)
+              _buildJoinButton(),
+
+              const SizedBox(height: 40),
 
               // Divider
               Row(
                 children: [
                   Expanded(
-                    child: Divider(color: Colors.grey.shade300, thickness: 1),
+                    child: Container(height: 1, color: const Color(0xFFE2E8F0)),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
                       'OR',
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFF718096),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        color: const Color(0xFFA0AEC0),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Divider(color: Colors.grey.shade300, thickness: 1),
+                    child: Container(height: 1, color: const Color(0xFFE2E8F0)),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 32),
 
-              // Available Rooms Section
-              Text(
-                'Available Rooms',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D3748),
+              // Available Rooms Header
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Available Rooms',
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF2D3748),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               if (_isLoading)
                 const Center(
@@ -136,61 +166,32 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               else
                 ..._controller.availableRooms.map((room) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: 16),
                     child: _buildRoomCard(room),
                   );
                 }),
+
+              const SizedBox(height: 40),
+              // Bottom Mock State
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 20,
+                    color: const Color(0xFFA0AEC0),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'No public rooms available right now',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFFA0AEC0),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String hint,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: TextField(
-        controller: controller,
-        style: GoogleFonts.poppins(
-          fontSize: 14,
-          color: const Color(0xFF2D3748),
-        ),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: GoogleFonts.poppins(
-            color: const Color(0xFFA0AEC0),
-            fontSize: 14,
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
           ),
         ),
       ),
@@ -199,18 +200,16 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
   Widget _buildJoinButton() {
     return Container(
-      width: double.infinity,
-      height: 50,
+      width: 200,
+      height: 52,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-        ),
+        borderRadius: BorderRadius.circular(26),
+        color: const Color(0xFF6399FF),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF6399FF).withOpacity(0.4),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -224,7 +223,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
             if (success && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                const SnackBar(
                   content: Text('Joined room successfully!'),
                   backgroundColor: Colors.green,
                 ),
@@ -238,7 +237,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
           foregroundColor: Colors.white,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
+            borderRadius: BorderRadius.circular(26),
           ),
           elevation: 0,
         ),
@@ -254,7 +253,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
             : Text(
                 'Join Room',
                 style: GoogleFonts.poppins(
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -263,67 +262,71 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   }
 
   Widget _buildRoomCard(room) {
-    final initial = room.name[0].toUpperCase();
-    final colors = [
-      const Color(0xFF48BB78),
-      const Color(0xFF4299E1),
-      const Color(0xFF9F7AEA),
-    ];
-    final color =
-        colors[_controller.availableRooms.indexOf(room) % colors.length];
+    // Colors matching the image style
+    final subjectsString = room.subjects.join(', ');
+    final isMath = subjectsString.toLowerCase().contains('math');
+    final isFlutter = subjectsString.toLowerCase().contains('flutter');
+
+    final Color iconBgColor = isMath
+        ? const Color(0xFF48BB78).withOpacity(0.12) // Green tint
+        : (isFlutter
+              ? const Color(0xFF4299E1).withOpacity(0.12)
+              : const Color(
+                  0xFF48BB78,
+                ).withOpacity(0.12)); // Default to green tint like Pi
+
+    final Color iconColor = isMath
+        ? const Color(0xFF48BB78) // Green
+        : (isFlutter ? const Color(0xFF4299E1) : const Color(0xFF48BB78));
+
+    final IconData iconData = isMath
+        ? Icons.calculate
+        : (isFlutter ? Icons.code : Icons.gesture); // Mock icons
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: const Color(0xFF6399FF).withOpacity(0.06),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
+              color: iconBgColor,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Center(
-              child: Text(
-                initial,
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
+            child: Icon(iconData, color: iconColor, size: 28),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   room.name,
                   style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
                     color: const Color(0xFF2D3748),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  room.description,
+                  '${room.subjects.join(', ')}, 5 Active',
                   style: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: const Color(0xFF718096),
+                    color: const Color(0xFFA0AEC0),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -332,13 +335,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-            ),
+          SizedBox(
+            height: 34,
+            width: 70,
             child: ElevatedButton(
               onPressed: () async {
                 setState(() => _isLoading = true);
@@ -356,23 +355,19 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
+                backgroundColor: const Color(0xFF6399FF),
                 foregroundColor: Colors.white,
-                shadowColor: Colors.transparent,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(17),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.all(0),
                 elevation: 0,
               ),
               child: Text(
                 'Join',
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
+                  fontSize: 13,
                 ),
               ),
             ),
@@ -385,18 +380,10 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           children: [
-            Icon(Icons.school_outlined, size: 80, color: Colors.grey.shade300),
-            const SizedBox(height: 16),
-            Text(
-              'No public rooms available right now',
-              style: GoogleFonts.poppins(
-                color: const Color(0xFF718096),
-                fontSize: 14,
-              ),
-            ),
+            // Empty placeholder
           ],
         ),
       ),

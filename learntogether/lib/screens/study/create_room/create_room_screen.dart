@@ -37,13 +37,14 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             fontSize: 20,
           ),
         ),
+        centerTitle: true,
         backgroundColor: const Color(0xFF6399FF),
         elevation: 0,
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
         decoration: const BoxDecoration(
-          color: Color(0xFFF5F7FA),
+          color: Color(0xFFF8F9FE),
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
@@ -54,86 +55,43 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Room Name Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Room Name'),
-                    const SizedBox(height: 12),
-                    _buildInputField(
-                      controller: _controller.nameController,
-                      hint: 'Flutter Beginners Study Room',
-                      showSearch: true,
-                    ),
-                  ],
-                ),
+              _buildSectionTitle('Room Name'),
+              const SizedBox(height: 12),
+              _buildFloatingInput(
+                controller: _controller.nameController,
+                hint: 'Flutter Beginners Study Room',
               ),
+              const SizedBox(height: 24),
+
+              _buildSectionTitle('Room Description'),
+              const SizedBox(height: 12),
+              _buildFloatingInput(
+                controller: _controller.descriptionController,
+                hint: 'Discuss topics, share notes, and learn together',
+                maxLines: 3,
+              ),
+              const SizedBox(height: 24),
+
+              _buildSectionTitle('Subject / Topic'),
+              const SizedBox(height: 12),
+              _buildSubjectChips(), // Kept as chips but maybe inside a container? No, chips are fine stand-alone
               const SizedBox(height: 16),
+              _buildDateTimeSelector(),
+              const SizedBox(height: 24),
 
-              // Room Description Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Room Description'),
-                    const SizedBox(height: 12),
-                    _buildInputField(
-                      controller: _controller.descriptionController,
-                      hint: 'Discuss topics, share notes, and learn together',
-                      maxLines: 3,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
+              _buildSectionTitle('Maximum Participants'),
+              const SizedBox(height: 12),
+              _buildParticipantsSelector(),
+              const SizedBox(height: 24),
 
-              // Subject/Topic Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Subject / Topic'),
-                    const SizedBox(height: 12),
-                    _buildSubjectChips(),
-                    const SizedBox(height: 16),
-                    _buildDateTimeSelector(),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
+              _buildSectionTitle('Room Privacy'),
+              const SizedBox(height: 12),
+              _buildPrivacyOptions(),
+              const SizedBox(height: 32),
 
-              // Maximum Participants Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Maximum Participants'),
-                    const SizedBox(height: 12),
-                    _buildParticipantsSelector(),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Room Privacy Card
-              _buildCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Room Privacy'),
-                    const SizedBox(height: 12),
-                    _buildPrivacyOptions(),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Success Message
               if (_showSuccess) _buildSuccessMessage(),
               if (_showSuccess) const SizedBox(height: 20),
 
-              // Create Button
               _buildCreateButton(),
               const SizedBox(height: 20),
             ],
@@ -143,46 +101,34 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     );
   }
 
-  Widget _buildCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _buildLabel(String text) {
+  Widget _buildSectionTitle(String title) {
     return Text(
-      text,
+      title,
       style: GoogleFonts.poppins(
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         color: const Color(0xFF2D3748),
       ),
     );
   }
 
-  Widget _buildInputField({
+  // New Floating Input Style
+  Widget _buildFloatingInput({
     required TextEditingController controller,
     required String hint,
     int maxLines = 1,
-    bool showSearch = false,
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6399FF).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: TextField(
         controller: controller,
@@ -198,13 +144,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             fontSize: 14,
           ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
-          suffixIcon: showSearch
-              ? const Icon(Icons.search, color: Color(0xFFA0AEC0), size: 20)
-              : null,
+          contentPadding: const EdgeInsets.all(20),
         ),
       ),
     );
@@ -223,22 +163,30 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             });
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? const Color(0xFFE2E8F0)
-                  : const Color(0xFFF7FAFC),
-              borderRadius: BorderRadius.circular(18),
+              color: isSelected ? Colors.white : Colors.white,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected
-                    ? const Color(0xFFCBD5E0)
-                    : const Color(0xFFE2E8F0),
+                    ? const Color(0xFF6399FF)
+                    : Colors.transparent,
+                width: 1.5,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF6399FF).withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Text(
               subject,
               style: GoogleFonts.poppins(
-                color: const Color(0xFF4A5568),
+                color: isSelected
+                    ? const Color(0xFF6399FF)
+                    : const Color(0xFF718096),
                 fontWeight: FontWeight.w500,
                 fontSize: 13,
               ),
@@ -251,11 +199,17 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
 
   Widget _buildDateTimeSelector() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6399FF).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -273,10 +227,10 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               Text(
                 _controller.scheduledTime != null
                     ? '${_controller.scheduledTime!.hour}:${_controller.scheduledTime!.minute.toString().padLeft(2, '0')}'
-                    : 'Opti0rom',
+                    : 'Set Time',
                 style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: const Color(0xFFA0AEC0),
+                  fontSize: 14,
+                  color: const Color(0xFF718096),
                 ),
               ),
               const SizedBox(width: 8),
@@ -299,23 +253,21 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 },
                 child: const Icon(
                   Icons.keyboard_arrow_down,
-                  color: Color(0xFFA0AEC0),
-                  size: 20,
+                  color: Color(0xFF718096),
                 ),
               ),
-              const SizedBox(width: 4),
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _controller.setScheduledTime(null);
-                  });
-                },
-                child: const Icon(
-                  Icons.close,
-                  color: Color(0xFFA0AEC0),
-                  size: 16,
+              if (_controller.scheduledTime != null) ...[
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () =>
+                      setState(() => _controller.setScheduledTime(null)),
+                  child: const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: Color(0xFF718096),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ],
@@ -333,7 +285,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 _controller.maxParticipants == count &&
                 !_controller.isUnlimited;
             return Padding(
-              padding: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.only(right: 12),
               child: GestureDetector(
                 onTap: () {
                   setState(() {
@@ -341,18 +293,18 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   });
                 },
                 child: Container(
-                  width: 48,
-                  height: 48,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF6399FF)
-                        : const Color(0xFFF7FAFC),
+                    color: isSelected ? const Color(0xFF6399FF) : Colors.white,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFF6399FF)
-                          : const Color(0xFFE2E8F0),
-                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF6399FF).withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Center(
                     child: Text(
@@ -360,9 +312,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                       style: GoogleFonts.poppins(
                         color: isSelected
                             ? Colors.white
-                            : const Color(0xFF4A5568),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                            : const Color(0xFF718096),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
                   ),
@@ -370,14 +322,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               ),
             );
           }),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              '—',
-              style: TextStyle(color: Color(0xFFA0AEC0), fontSize: 18),
-            ),
+          const SizedBox(width: 8),
+          const Text(
+            '—',
+            style: TextStyle(color: Color(0xFFCBD5E0), fontSize: 20),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           GestureDetector(
             onTap: () {
               setState(() {
@@ -385,26 +335,28 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               });
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
                 color: _controller.isUnlimited
                     ? const Color(0xFF6399FF)
-                    : const Color(0xFFF7FAFC),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: _controller.isUnlimited
-                      ? const Color(0xFF6399FF)
-                      : const Color(0xFFE2E8F0),
-                ),
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6399FF).withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Text(
                 'Unlimited',
                 style: GoogleFonts.poppins(
                   color: _controller.isUnlimited
                       ? Colors.white
-                      : const Color(0xFF4A5568),
+                      : const Color(0xFF718096),
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
               ),
             ),
@@ -423,7 +375,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           subtitle: '(room code required)',
           privacy: RoomPrivacy.private,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _buildPrivacyOption(
           icon: Icons.group_outlined,
           title: 'Invite Only',
@@ -448,16 +400,21 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFC),
-          borderRadius: BorderRadius.circular(10),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF6399FF)
-                : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.5 : 1,
+            color: isSelected ? const Color(0xFF6399FF) : Colors.transparent,
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6399FF).withOpacity(0.06),
+              blurRadius: 20,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -466,9 +423,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               color: isSelected
                   ? const Color(0xFF6399FF)
                   : const Color(0xFF718096),
-              size: 22,
+              size: 24,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: RichText(
                 text: TextSpan(
@@ -476,7 +433,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF2D3748),
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontSize: 15,
                   ),
                   children: subtitle.isNotEmpty
                       ? [
@@ -493,7 +450,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 ),
               ),
             ),
-            Icon(Icons.chevron_right, color: const Color(0xFFA0AEC0), size: 20),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle,
+                color: Color(0xFF6399FF),
+                size: 20,
+              ),
           ],
         ),
       ),
@@ -505,19 +467,19 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFD4F4DD),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
               color: Color(0xFF6399FF),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check, color: Colors.white, size: 18),
+            child: const Icon(Icons.check, color: Colors.white, size: 20),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,12 +487,11 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 Text(
                   'Room created successfully',
                   style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.bold,
                     color: const Color(0xFF2D3748),
-                    fontSize: 14,
+                    fontSize: 15,
                   ),
                 ),
-                const SizedBox(height: 2),
                 Text(
                   'You can now invite members or start studying',
                   style: GoogleFonts.poppins(
@@ -547,22 +508,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   }
 
   Widget _buildCreateButton() {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      height: 52,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      height: 56, // Taller button
       child: ElevatedButton(
         onPressed: () async {
           final room = await _controller.createRoom();
@@ -584,13 +532,13 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
+          backgroundColor: const Color(0xFF6399FF),
           foregroundColor: Colors.white,
-          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(28),
           ),
-          elevation: 0,
+          elevation: 8,
+          shadowColor: const Color(0xFF6399FF).withOpacity(0.4),
         ),
         child: Text(
           'Create Room',
