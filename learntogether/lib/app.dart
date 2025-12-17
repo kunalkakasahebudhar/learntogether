@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:learntogether/providers/home_provider.dart';
+import 'package:learntogether/providers/auth_provider.dart';
+import 'package:learntogether/providers/profile_provider.dart';
+import 'package:learntogether/providers/study_room_provider.dart';
+import 'package:learntogether/providers/verification_provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 import 'services/navigation_service.dart';
@@ -9,6 +15,10 @@ import 'package:learntogether/screens/intro/onboarding_screen.dart';
 import 'package:learntogether/screens/auth/auth_screen.dart';
 import 'package:learntogether/screens/auth/verification_screen.dart';
 import 'package:learntogether/screens/auth/success_screen.dart';
+import 'package:learntogether/screens/home/home_screen.dart';
+import 'package:learntogether/screens/study/create_room/create_room_screen.dart';
+import 'package:learntogether/screens/study/join_room/join_room_screen.dart';
+import 'package:learntogether/screens/study/upload_notes/upload_notes_screen.dart';
 
 // Root widget (MaterialApp, themes, routes)
 class App extends StatelessWidget {
@@ -16,21 +26,34 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'LearnTogether',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
-      navigatorKey: NavigationService.navigatorKey,
-      initialRoute: AppRoutes.splash,
-      routes: {
-        AppRoutes.splash: (context) => const SplashScreen(),
-        AppRoutes.onboarding: (context) => const OnboardingScreen(),
-        AppRoutes.auth: (context) => const AuthScreen(),
-        AppRoutes.verification: (context) => const VerificationScreen(),
-        AppRoutes.success: (context) => const SuccessScreen(),
-      },
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => HomeProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+        ChangeNotifierProvider(create: (_) => StudyRoomProvider()),
+        ChangeNotifierProvider(create: (_) => VerificationProvider()),
+      ],
+      child: MaterialApp(
+        title: 'LearnTogether',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.light,
+        navigatorKey: NavigationService.navigatorKey,
+        initialRoute: AppRoutes.splash,
+        routes: {
+          AppRoutes.splash: (context) => const SplashScreen(),
+          AppRoutes.onboarding: (context) => const OnboardingScreen(),
+          AppRoutes.auth: (context) => const AuthScreen(),
+          AppRoutes.verification: (context) => const VerificationScreen(),
+          AppRoutes.success: (context) => const SuccessScreen(),
+          AppRoutes.home: (context) => const HomeScreen(),
+          AppRoutes.createRoom: (context) => const CreateRoomScreen(),
+          AppRoutes.joinRoom: (context) => const JoinRoomScreen(),
+          AppRoutes.uploadNotes: (context) => const UploadNotesScreen(),
+        },
+      ),
     );
   }
 }

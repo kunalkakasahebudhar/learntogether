@@ -66,7 +66,7 @@ class SuccessScreen extends StatelessWidget {
                       // Navigate to Login (AuthScreen)
                       Navigator.pushNamedAndRemoveUntil(
                         context,
-                        AppRoutes.auth,
+                        AppRoutes.home,
                         (route) => false,
                       );
                     },

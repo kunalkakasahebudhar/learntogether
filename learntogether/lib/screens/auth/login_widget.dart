@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learntogether/constants/colors.dart';
+import 'package:learntogether/config/app_routes.dart';
 
 class LoginWidget extends StatefulWidget {
   const LoginWidget({super.key});
@@ -107,9 +108,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                   if (_formKey.currentState!.validate()) {
                     // TODO: Implement Login Logic
                     // For now, simulate success or navigate
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Processing Data')),
-                    );
+                    Navigator.pushReplacementNamed(context, AppRoutes.home);
                   }
                 },
                 style: ElevatedButton.styleFrom(
