@@ -1,140 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:learntogether/constants/colors.dart';
-import 'package:learntogether/config/app_routes.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:learntogether/shared/widgets/animated_widgets.dart';
+import 'package:learntogether/core/utils/responsive_helper.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  bool _isPrivacyEnabled = true;
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[50], // Match Home Screen
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 100), // Space for bottom bar
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  _buildSectionCard(
-                    title: 'Personal Information',
-                    children: [
-                      _buildInfoRow(Icons.person, 'Name: Anya Sharma'),
-                      const SizedBox(height: 12),
-                      _buildInfoRow(
-                        Icons.email,
-                        'Email: anya.sharma@email.com',
-                        subtitle: '(555) 123-4567',
-                      ),
-                    ],
+            FadeInAnimation(
+              duration: const Duration(milliseconds: 400),
+              child: _buildHeader(context),
+            ),
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8F9FE),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
                   ),
-                  const SizedBox(height: 20),
-                  _buildSectionCard(
-                    title: 'Activity & Learning',
-                    children: [
-                      _buildMenuRow(
-                        Icons.book,
-                        'My Study Rooms',
-                        trailing: _buildBadge(28),
-                      ),
-                      const Divider(
-                        height: 24,
-                        thickness: 0.5,
-                        color: Colors.grey,
-                      ),
-                      _buildMenuRow(Icons.favorite, 'Favourites / Saved Rooms'),
-                      const Divider(
-                        height: 24,
-                        thickness: 0.5,
-                        color: Colors.grey,
-                      ),
-                      _buildMenuRow(Icons.check_circle, 'Completed Sessions'),
-                    ],
+                ),
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    ResponsiveHelper.getResponsivePadding(context, 20),
+                    ResponsiveHelper.getResponsivePadding(context, 30),
+                    ResponsiveHelper.getResponsivePadding(context, 20),
+                    120,
                   ),
-                  const SizedBox(height: 20),
-                  _buildQuickActions(),
-                  const SizedBox(height: 20),
-                  _buildSectionCard(
-                    title: 'Settings & Support',
+                  child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildSettingsItem(
-                              Icons.notifications,
-                              'Notifications',
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildSettingsItem(
-                              Icons.security,
-                              'Privacy & Security',
-                              hasSwitch: true,
-                            ),
-                          ),
-                        ],
+                      SlideInAnimation(
+                        delay: const Duration(milliseconds: 100),
+                        child: _buildProfileCard(context),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildSettingsItem(
-                              Icons.help_outline,
-                              'Theme',
-                            ),
-                          ), // Keeping generic icon for now
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildSettingsItem(
-                              Icons.feedback,
-                              'Feedback/Help',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Logout logic
-                        // Navigator.pushNamedAndRemoveUntil(context, AppRoutes.auth, (route) => false);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(
-                          0xFF6399FF,
-                        ), // Lighter blue from image
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        'Log Out',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      SizedBox(
+                        height: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          20,
                         ),
                       ),
-                    ),
+                      SlideInAnimation(
+                        delay: const Duration(milliseconds: 200),
+                        child: _buildStatsGrid(context),
+                      ),
+                      SizedBox(
+                        height: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          20,
+                        ),
+                      ),
+                      SlideInAnimation(
+                        delay: const Duration(milliseconds: 300),
+                        child: _buildWeeklyProgress(context),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -143,302 +79,592 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.only(top: 60, bottom: 30, left: 20, right: 20),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF6399FF), AppColors.primaryBlue],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
+  Widget _buildHeader(BuildContext context) {
+    final padding = ResponsiveHelper.getScreenPadding(context);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        padding.left,
+        ResponsiveHelper.getResponsivePadding(context, 10),
+        padding.right,
+        ResponsiveHelper.getResponsivePadding(context, 20),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'My Profile',
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Edit profile', style: GoogleFonts.poppins()),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveHelper.getResponsivePadding(context, 16),
+                vertical: ResponsiveHelper.getResponsivePadding(context, 8),
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.edit,
+                    color: Colors.white,
+                    size: ResponsiveHelper.getIconSize(context, 16),
+                  ),
+                  SizedBox(
+                    width: ResponsiveHelper.getResponsivePadding(context, 6),
+                  ),
+                  Text(
+                    'Edit',
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        14,
+                      ),
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileCard(BuildContext context) {
+    return AnimatedCard(
+      onTap: () {
+        HapticFeedback.lightImpact();
+      },
+      padding: EdgeInsets.all(
+        ResponsiveHelper.getResponsivePadding(context, 24),
+      ),
+      borderRadius: BorderRadius.circular(24),
+      child: Column(
         children: [
           Stack(
             children: [
               Container(
+                width: ResponsiveHelper.getIconSize(context, 100),
+                height: ResponsiveHelper.getIconSize(context, 100),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
+                  color: const Color(0xFFFFF3E0),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundColor: Colors.white24,
-                  backgroundImage: const AssetImage(
-                    'assets/images/profile_pic.png',
+                child: Center(
+                  child: Text(
+                    '👩',
+                    style: TextStyle(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        60,
+                      ),
+                    ),
                   ),
-                  onBackgroundImageError: (_, __) {},
-                  child:
-                      const SizedBox.shrink(), // Fallback handled by bg color if needed
                 ),
               ),
               Positioned(
-                bottom: 0,
                 right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.edit,
-                    color: AppColors.primaryBlue,
-                    size: 16,
+                top: 0,
+                child: PulseAnimation(
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4CAF50),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 20),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
+          Text(
+            'Alex Johnson',
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 22),
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF2D3748),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 4)),
+          Text(
+            'student@university.edu',
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
+              color: const Color(0xFF6B7280),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveHelper.getResponsivePadding(context, 12),
+              vertical: ResponsiveHelper.getResponsivePadding(context, 6),
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xFF4CAF50).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF4CAF50),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(
+                  width: ResponsiveHelper.getResponsivePadding(context, 6),
+                ),
+                Text(
+                  'Online',
+                  style: GoogleFonts.poppins(
+                    fontSize: ResponsiveHelper.getResponsiveFontSize(
+                      context,
+                      13,
+                    ),
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF4CAF50),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 20)),
+          _buildStudyLevel(context),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
+          _buildInterestedSubjects(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStudyLevel(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Study Level',
+          style: GoogleFonts.poppins(
+            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
+            color: const Color(0xFF6B7280),
+          ),
+        ),
+        SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveHelper.getResponsivePadding(context, 16),
+            vertical: ResponsiveHelper.getResponsivePadding(context, 10),
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xFF6B5FFF).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: const Color(0xFF6B5FFF).withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
+              Icon(
+                Icons.school,
+                color: const Color(0xFF6B5FFF),
+                size: ResponsiveHelper.getIconSize(context, 18),
+              ),
+              SizedBox(
+                width: ResponsiveHelper.getResponsivePadding(context, 8),
+              ),
               Text(
-                'Anya Sharma',
+                'College',
                 style: GoogleFonts.poppins(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF6B5FFF),
                 ),
               ),
-              Text(
-                'Student & Community Builder',
-                style: GoogleFonts.poppins(fontSize: 14, color: Colors.white70),
-              ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInterestedSubjects(BuildContext context) {
+    final subjects = ['Mathematics', 'Physics', 'Computer Science'];
+    final colors = [
+      const Color(0xFFE1BEE7),
+      const Color(0xFFBBDEFB),
+      const Color(0xFFC8E6C9),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Interested Subjects',
+          style: GoogleFonts.poppins(
+            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
+            color: const Color(0xFF6B7280),
+          ),
+        ),
+        SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
+        Wrap(
+          spacing: ResponsiveHelper.getResponsivePadding(context, 8),
+          runSpacing: ResponsiveHelper.getResponsivePadding(context, 8),
+          children: List.generate(subjects.length, (index) {
+            return GestureDetector(
+              onTap: () {
+                HapticFeedback.lightImpact();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      subjects[index],
+                      style: GoogleFonts.poppins(),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveHelper.getResponsivePadding(
+                    context,
+                    16,
+                  ),
+                  vertical: ResponsiveHelper.getResponsivePadding(context, 8),
+                ),
+                decoration: BoxDecoration(
+                  color: colors[index],
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  subjects[index],
+                  style: GoogleFonts.poppins(
+                    fontSize: ResponsiveHelper.getResponsiveFontSize(
+                      context,
+                      13,
+                    ),
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF2D3748),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsGrid(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatCard(
+                context,
+                icon: Icons.access_time,
+                value: '180',
+                label: 'Minutes/Week',
+                color: const Color(0xFF6B5FFF),
+                bgColor: const Color(0xFFE8E5FF),
+              ),
+            ),
+            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
+            Expanded(
+              child: _buildStatCard(
+                context,
+                icon: Icons.trending_up,
+                value: '+25%',
+                label: 'Growth',
+                color: const Color(0xFF4CAF50),
+                bgColor: const Color(0xFFE8F5E9),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 12)),
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatCard(
+                context,
+                icon: Icons.calendar_today,
+                value: '12',
+                label: 'Day Streak',
+                color: const Color(0xFFFF9800),
+                bgColor: const Color(0xFFFFF3E0),
+              ),
+            ),
+            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
+            Expanded(
+              child: _buildStatCard(
+                context,
+                icon: Icons.emoji_events,
+                value: '8',
+                label: 'Achievements',
+                color: const Color(0xFFFFA726),
+                bgColor: const Color(0xFFFFF3E0),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(
+    BuildContext context, {
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+    required Color bgColor,
+  }) {
+    return AnimatedCard(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$label: $value', style: GoogleFonts.poppins()),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      },
+      padding: EdgeInsets.all(
+        ResponsiveHelper.getResponsivePadding(context, 20),
+      ),
+      borderRadius: BorderRadius.circular(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(
+              ResponsiveHelper.getResponsivePadding(context, 10),
+            ),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: ResponsiveHelper.getIconSize(context, 24),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 12)),
+          Text(
+            value,
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF2D3748),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 4)),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
+              color: const Color(0xFF6B7280),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionCard({
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+  Widget _buildWeeklyProgress(BuildContext context) {
+    return AnimatedCard(
+      onTap: () {
+        HapticFeedback.lightImpact();
+      },
+      padding: EdgeInsets.all(
+        ResponsiveHelper.getResponsivePadding(context, 20),
       ),
+      borderRadius: BorderRadius.circular(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            'Weekly Progress',
             style: GoogleFonts.poppins(
-              fontSize: 16,
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: const Color(0xFF2D3748),
             ),
           ),
-          const SizedBox(height: 16),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(IconData icon, String text, {String? subtitle}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primaryBlue, size: 16),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                text,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.black87,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              if (subtitle != null)
-                Text(
-                  subtitle,
-                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
-                ),
-            ],
-          ),
-        ),
-        if (subtitle ==
-            null) // Show arrow only for single lines if needed, or consistent
-          const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-      ],
-    );
-  }
-
-  Widget _buildMenuRow(IconData icon, String text, {Widget? trailing}) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primaryBlue, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.black87,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        if (trailing != null)
-          trailing
-        else
-          const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-      ],
-    );
-  }
-
-  Widget _buildBadge(int count) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.primaryBlue,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        count.toString(),
-        style: GoogleFonts.poppins(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: Text(
-            'Quick Actions',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              GestureDetector(
-                onTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.uploadNotes),
-                child: _buildActionChip('Upload Notes', true),
-              ),
-              const SizedBox(width: 12),
-              GestureDetector(
-                onTap: () => Navigator.pushNamed(context, AppRoutes.createRoom),
-                child: _buildActionChip('Create Room', true),
-              ),
-              const SizedBox(width: 12),
-              GestureDetector(
-                onTap: () => Navigator.pushNamed(context, AppRoutes.joinRoom),
-                child: _buildActionChip('Join Room', true),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionChip(String label, bool isPrimary) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF6399FF), AppColors.primaryBlue],
-        ),
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryBlue.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.poppins(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSettingsItem(
-    IconData icon,
-    String title, {
-    bool hasSwitch = false,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.blue.withOpacity(0.7), size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            title,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(fontSize: 12, color: Colors.black87),
-          ),
-        ),
-        if (hasSwitch)
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 20)),
           SizedBox(
-            height: 24,
-            width: 40,
-            child: Switch(
-              value: _isPrivacyEnabled,
-              activeColor: AppColors.primaryBlue,
-              onChanged: (val) {
-                setState(() => _isPrivacyEnabled = val);
-              },
+            height: ResponsiveHelper.getCardHeight(context, 200),
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: 150,
+                barTouchData: BarTouchData(enabled: false),
+                titlesData: FlTitlesData(
+                  show: true,
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        const days = [
+                          'Mon',
+                          'Tue',
+                          'Wed',
+                          'Thu',
+                          'Fri',
+                          'Sat',
+                          'Sun',
+                        ];
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            top: ResponsiveHelper.getResponsivePadding(
+                              context,
+                              8,
+                            ),
+                          ),
+                          child: Text(
+                            days[value.toInt()],
+                            style: GoogleFonts.poppins(
+                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                                context,
+                                10,
+                              ),
+                              color: const Color(0xFF6B7280),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                ),
+                gridData: FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                barGroups: [
+                  _buildBarGroup(0, 90),
+                  _buildBarGroup(1, 120),
+                  _buildBarGroup(2, 60),
+                  _buildBarGroup(3, 100),
+                  _buildBarGroup(4, 150),
+                  _buildBarGroup(5, 130),
+                  _buildBarGroup(6, 80),
+                ],
+              ),
             ),
           ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  SizedBox(
+                    width: ResponsiveHelper.getResponsivePadding(context, 8),
+                  ),
+                  Text(
+                    'Study Time',
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        13,
+                      ),
+                      color: const Color(0xFF6B7280),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                'Total: 640 minutes',
+                style: GoogleFonts.poppins(
+                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF2D3748),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  BarChartGroupData _buildBarGroup(int x, double y) {
+    return BarChartGroupData(
+      x: x,
+      barRods: [
+        BarChartRodData(
+          toY: y,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+          ),
+          width: 20,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(6),
+            topRight: Radius.circular(6),
+          ),
+        ),
       ],
     );
   }

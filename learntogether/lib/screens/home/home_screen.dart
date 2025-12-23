@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/constants/colors.dart';
 import 'package:learntogether/providers/home_provider.dart';
+import 'package:learntogether/providers/message_provider.dart';
+import 'package:learntogether/providers/notification_provider.dart';
 import 'package:learntogether/screens/home/widgets/bottom_nav_bar.dart';
 import 'package:learntogether/screens/profile/profile_screen.dart';
+import 'package:learntogether/screens/messages/messages_screen.dart';
+import 'package:learntogether/screens/meetings/meetings_screen.dart';
+import 'package:learntogether/screens/notifications/notifications_screen.dart';
+import 'package:learntogether/shared/widgets/animated_widgets.dart';
+import 'package:learntogether/core/utils/responsive_helper.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,7 +29,7 @@ class HomeScreen extends StatelessWidget {
             bottom: false,
             child: Stack(
               children: [
-                _buildBody(homeProvider.selectedIndex),
+                _buildBody(context, homeProvider.selectedIndex),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -29,9 +37,9 @@ class HomeScreen extends StatelessWidget {
                   child: CustomBottomNavBar(
                     selectedIndex: homeProvider.selectedIndex,
                     onItemTapped: (index) {
+                      HapticFeedback.lightImpact();
                       homeProvider.setIndex(index);
                     },
-                    onAddTapped: () {},
                   ),
                 ),
               ],
@@ -42,14 +50,17 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBody(int selectedIndex) {
+  Widget _buildBody(BuildContext context, int selectedIndex) {
     switch (selectedIndex) {
       case 0:
-        return _buildHomeContent();
+        return _buildHomeContent(context);
+      case 1:
+        return const MeetingsScreen();
+      case 2:
+        return const MessagesScreen();
       case 3:
         return const ProfileScreen();
       default:
-        // Mock placeholder for other screens
         return Center(
           child: Text(
             'Coming Soon',
@@ -59,36 +70,118 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildHomeContent() {
+  Widget _buildHomeContent(BuildContext context) {
+    final padding = ResponsiveHelper.getScreenPadding(context);
+
     return Column(
       children: [
-        _buildHeader(),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: _buildSearchBar(),
+        FadeInAnimation(
+          duration: const Duration(milliseconds: 400),
+          child: _buildGradientHeader(context),
         ),
-        const SizedBox(height: 20),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              20,
-              0,
-              20,
-              120, // Increased bottom padding for floating nav bar
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              padding.left,
+              ResponsiveHelper.getResponsivePadding(context, 20),
+              padding.right,
+              120,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeroBanner(),
-                const SizedBox(height: 32),
-                _buildSectionHeader('Service categories', onSeeAll: () {}),
-                const SizedBox(height: 16),
-                _buildServiceCategories(),
-                const SizedBox(height: 32),
-                _buildSectionHeader('Popular Study Rooms', onSeeAll: () {}),
-                const SizedBox(height: 16),
-                _buildStudyRoomsList(),
+                SlideInAnimation(
+                  delay: const Duration(milliseconds: 100),
+                  child: _buildStudyGoalCard(context),
+                ),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 24),
+                ),
+                SlideInAnimation(
+                  delay: const Duration(milliseconds: 200),
+                  child: _buildSectionHeader(context, 'Quick Actions'),
+                ),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 16),
+                ),
+                SlideInAnimation(
+                  delay: const Duration(milliseconds: 300),
+                  child: _buildQuickActions(context),
+                ),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 32),
+                ),
+                SlideInAnimation(
+                  delay: const Duration(milliseconds: 400),
+                  child: Consumer<HomeProvider>(
+                    builder: (context, homeProvider, child) {
+                      return Consumer<MessageProvider>(
+                        builder: (context, messageProvider, child) {
+                          return _buildSectionHeaderWithViewAll(
+                            context,
+                            'Online Study Partners',
+                            onViewAll: () {
+                              messageProvider.setDirectChatsSelected(true);
+                              homeProvider.setIndex(2);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Opening Messages',
+                                    style: GoogleFonts.poppins(),
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: const Duration(seconds: 1),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 16),
+                ),
+                _buildOnlineStudyPartners(context),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 32),
+                ),
+                SlideInAnimation(
+                  delay: const Duration(milliseconds: 600),
+                  child: Consumer<HomeProvider>(
+                    builder: (context, homeProvider, child) {
+                      return _buildSectionHeaderWithViewAll(
+                        context,
+                        'Upcoming Sessions',
+                        onViewAll: () {
+                          homeProvider.setIndex(1);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Opening Meetings',
+                                style: GoogleFonts.poppins(),
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 1),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 16),
+                ),
+                _buildUpcomingSessions(context),
               ],
             ),
           ),
@@ -97,39 +190,262 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildGradientHeader(BuildContext context) {
+    final padding = ResponsiveHelper.getScreenPadding(context);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      color: Colors.transparent,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        padding.left,
+        ResponsiveHelper.getResponsivePadding(context, 20),
+        padding.right,
+        ResponsiveHelper.getResponsivePadding(context, 30),
+      ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
+          begin: Alignment.topLeft,
+          end: Alignment.topRight,
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Hello, Alex! 👋',
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        24,
+                      ),
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Consumer<NotificationProvider>(
+                  builder: (context, notificationProvider, child) {
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const NotificationsScreen(),
+                          ),
+                        );
+                      },
+                      child: Stack(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(
+                              ResponsiveHelper.getResponsivePadding(
+                                context,
+                                10,
+                              ),
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.notifications_outlined,
+                              color: Colors.white,
+                              size: ResponsiveHelper.getIconSize(context, 24),
+                            ),
+                          ),
+                          if (notificationProvider.unreadCount > 0)
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: PulseAnimation(
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 18,
+                                    minHeight: 18,
+                                  ),
+                                  child: Text(
+                                    '${notificationProvider.unreadCount}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize:
+                                          ResponsiveHelper.getResponsiveFontSize(
+                                            context,
+                                            10,
+                                          ),
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Let's make today productive!",
+              style: GoogleFonts.poppins(
+                fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
+                color: Colors.white.withOpacity(0.9),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStudyGoalCard(BuildContext context) {
+    return AnimatedCard(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Study goal details', style: GoogleFonts.poppins()),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      },
+      padding: EdgeInsets.all(
+        ResponsiveHelper.getResponsivePadding(context, 20),
+      ),
+      borderRadius: BorderRadius.circular(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'LearnTogether',
-                style: GoogleFonts.poppins(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryBlue,
+              Flexible(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(
+                        ResponsiveHelper.getResponsivePadding(context, 10),
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6B5FFF),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.track_changes,
+                        color: Colors.white,
+                        size: ResponsiveHelper.getIconSize(context, 24),
+                      ),
+                    ),
+                    SizedBox(
+                      width: ResponsiveHelper.getResponsivePadding(context, 12),
+                    ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Today's Study Goal",
+                            style: GoogleFonts.poppins(
+                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                                context,
+                                16,
+                              ),
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF2D3748),
+                            ),
+                          ),
+                          Text(
+                            '45 / 120 minutes',
+                            style: GoogleFonts.poppins(
+                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                                context,
+                                13,
+                              ),
+                              color: AppColors.textGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Text(
-                'Connect. Share. Learn',
+                '38%',
                 style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: AppColors.textGrey,
-                  fontWeight: FontWeight.w500,
+                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF6B5FFF),
                 ),
               ),
             ],
           ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: 0.38,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFE8E8E8),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF6B5FFF),
+              ),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 20)),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildIconButton(Icons.notifications_outlined),
-              const SizedBox(width: 12),
-              _buildIconButton(Icons.send_outlined),
+              Expanded(
+                child: _buildStatItem(
+                  context,
+                  Icons.access_time,
+                  '180',
+                  'This Week',
+                ),
+              ),
+              Expanded(
+                child: _buildStatItem(
+                  context,
+                  Icons.trending_up,
+                  '+25%',
+                  'Growth',
+                ),
+              ),
+              Expanded(
+                child: _buildStatItem(
+                  context,
+                  Icons.local_fire_department,
+                  '12',
+                  'Streak Days',
+                ),
+              ),
             ],
           ),
         ],
@@ -137,168 +453,280 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildIconButton(IconData icon) {
+  Widget _buildStatItem(
+    BuildContext context,
+    IconData icon,
+    String value,
+    String label,
+  ) {
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: ResponsiveHelper.getIconSize(context, 18),
+              color: AppColors.textGrey,
+            ),
+            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 4)),
+            Flexible(
+              child: Text(
+                value,
+                style: GoogleFonts.poppins(
+                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF2D3748),
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 4)),
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
+            color: AppColors.textGrey,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    return Text(
+      title,
+      style: GoogleFonts.poppins(
+        fontSize: ResponsiveHelper.getResponsiveFontSize(context, 18),
+        fontWeight: FontWeight.bold,
+        color: const Color(0xFF2D3748),
+      ),
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    return Consumer<HomeProvider>(
+      builder: (context, homeProvider, child) {
+        return Consumer<MessageProvider>(
+          builder: (context, messageProvider, child2) {
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                // Responsive layout for quick actions
+                final isSmallScreen = constraints.maxWidth < 360;
+
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              messageProvider.setDirectChatsSelected(true);
+                              homeProvider.setIndex(2);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Opening Direct Chats',
+                                    style: GoogleFonts.poppins(),
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: const Duration(seconds: 1),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              );
+                            },
+                            child: _buildQuickActionCard(
+                              context,
+                              Icons.chat_bubble_outline,
+                              isSmallScreen ? 'Chat' : 'One-to-One\nChat',
+                              const Color(0xFF2196F3),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            12,
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              messageProvider.setDirectChatsSelected(false);
+                              homeProvider.setIndex(2);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Opening Study Room Groups',
+                                    style: GoogleFonts.poppins(),
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: const Duration(seconds: 1),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              );
+                            },
+                            child: _buildQuickActionCard(
+                              context,
+                              Icons.groups_outlined,
+                              isSmallScreen ? 'Rooms' : 'Study Rooms',
+                              const Color(0xFF9C27B0),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            12,
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              homeProvider.setIndex(1);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Opening Meetings',
+                                    style: GoogleFonts.poppins(),
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: const Duration(seconds: 1),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              );
+                            },
+                            child: _buildQuickActionCard(
+                              context,
+                              Icons.calendar_today_outlined,
+                              'Meetings',
+                              const Color(0xFFFF5722),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildQuickActionCard(
+    BuildContext context,
+    IconData icon,
+    String title,
+    Color color,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(
+        ResponsiveHelper.getResponsivePadding(context, 16),
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.1),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Icon(icon, color: AppColors.textBlack, size: 22),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      height: 56,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.search, color: AppColors.textGrey, size: 26),
-          const SizedBox(width: 16),
+          Container(
+            padding: EdgeInsets.all(
+              ResponsiveHelper.getResponsivePadding(context, 10),
+            ),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: ResponsiveHelper.getIconSize(context, 24),
+            ),
+          ),
+          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 10)),
           Text(
-            'Search notes, rooms and friends',
-            style: GoogleFonts.poppins(color: AppColors.textGrey, fontSize: 14),
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF2D3748),
+              height: 1.3,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHeroBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Study Together,\nLearn Faster!',
-                  style: GoogleFonts.poppins(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Create or join study rooms anytime',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    'Explore Now',
-                    style: GoogleFonts.poppins(
-                      color: AppColors.primaryBlue,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Expanded(
-          //   flex: 2,
-          //   child: Image.asset( 'assets/images/study_banner.png', ... )
-          // )
-          // Removed image for simplicity in rewrite if asset missing, or use Icon
-          Expanded(
-            flex: 2,
-            child: Container(
-              height: 100,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Icon(
-                Icons.school_rounded,
-                color: Colors.white,
-                size: 60,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title, {required VoidCallback onSeeAll}) {
+  Widget _buildSectionHeaderWithViewAll(
+    BuildContext context,
+    String title, {
+    VoidCallback? onViewAll,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF2D3748),
+        Flexible(
+          child: Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 18),
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF2D3748),
+            ),
           ),
         ),
         GestureDetector(
-          onTap: onSeeAll,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            if (onViewAll != null) {
+              onViewAll();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'View all $title',
+                    style: GoogleFonts.poppins(),
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            }
+          },
           child: Text(
-            'View all >',
+            'View All',
             style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.primaryBlue,
+              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
               fontWeight: FontWeight.w600,
+              color: const Color(0xFF6B5FFF),
             ),
           ),
         ),
@@ -306,225 +734,316 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceCategories() {
+  Widget _buildOnlineStudyPartners(BuildContext context) {
+    final partners = [
+      {
+        'name': 'Sarah Lee',
+        'subject': 'Mathematics',
+        'status': 'Studying',
+        'color': const Color(0xFF4CAF50),
+        'avatar': '👩',
+      },
+      {
+        'name': 'Mike Chen',
+        'subject': 'Physics',
+        'status': 'Available',
+        'color': const Color(0xFF2196F3),
+        'avatar': '👨',
+      },
+      {
+        'name': 'Emma Wilson',
+        'subject': 'Chemistry',
+        'status': 'In a call',
+        'color': const Color(0xFFFF9800),
+        'avatar': '👩',
+      },
+      {
+        'name': 'David Kim',
+        'subject': 'CS',
+        'status': 'Available',
+        'color': const Color(0xFF2196F3),
+        'avatar': '👨',
+      },
+    ];
+
     return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildCategoryCard(Icons.menu_book_rounded, 'Study Rooms'),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildCategoryCard(Icons.file_copy_rounded, 'Notes'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildCategoryCard(Icons.videocam_rounded, 'Collaborate'),
-            ),
-            const SizedBox(width: 16),
-            Expanded(child: _buildCategoryCard(Icons.groups_rounded, 'Groups')),
-          ],
-        ),
-      ],
-    );
-  }
+      children: partners.asMap().entries.map((entry) {
+        final index = entry.key;
+        final partner = entry.value;
 
-  Widget _buildCategoryCard(IconData icon, String title) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.primaryBlue, size: 26),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        return StaggeredListAnimation(
+          index: index,
+          delay: const Duration(milliseconds: 50),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: ResponsiveHelper.getResponsivePadding(context, 12),
+            ),
+            child: AnimatedCard(
+              onTap: () {
+                HapticFeedback.mediumImpact();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Connect with ${partner['name']}',
+                      style: GoogleFonts.poppins(),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              },
+              padding: EdgeInsets.all(
+                ResponsiveHelper.getResponsivePadding(context, 16),
+              ),
+              borderRadius: BorderRadius.circular(16),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: const Color(0xFF2D3748),
+                  Stack(
+                    children: [
+                      Container(
+                        width: ResponsiveHelper.getIconSize(context, 50),
+                        height: ResponsiveHelper.getIconSize(context, 50),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F0F0),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Center(
+                          child: Text(
+                            partner['avatar'] as String,
+                            style: TextStyle(
+                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                                context,
+                                24,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: partner['color'] as Color,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    width: ResponsiveHelper.getResponsivePadding(context, 12),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          partner['name'] as String,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              15,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF2D3748),
+                          ),
+                        ),
+                        Text(
+                          partner['subject'] as String,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              13,
+                            ),
+                            color: AppColors.textGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        12,
+                      ),
+                      vertical: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        6,
+                      ),
+                    ),
+                    decoration: BoxDecoration(
+                      color: (partner['color'] as Color).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      partner['status'] as String,
+                      style: GoogleFonts.poppins(
+                        fontSize: ResponsiveHelper.getResponsiveFontSize(
+                          context,
+                          11,
+                        ),
+                        fontWeight: FontWeight.w600,
+                        color: partner['color'] as Color,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ],
-      ),
+        );
+      }).toList(),
     );
   }
 
-  Widget _buildStudyRoomsList() {
+  Widget _buildUpcomingSessions(BuildContext context) {
+    final sessions = [
+      {
+        'title': 'Physics Study Group',
+        'time': 'Today at 4:00 PM',
+        'icon': Icons.science_outlined,
+        'color': const Color(0xFF2196F3),
+        'buttonText': 'Join',
+      },
+      {
+        'title': 'Math Problem Solving',
+        'time': 'Tomorrow at 10:00 AM',
+        'icon': Icons.calculate_outlined,
+        'color': const Color(0xFF9C27B0),
+        'buttonText': 'Remind',
+      },
+    ];
+
     return Column(
-      children: [
-        _buildStudyRoomCard(
-          'Maths Doubt Solvers Group',
-          18,
-          'Ask doubts, solve together!',
-          const Color(0xFFFFF7E6), // Soft Orange
-          'M',
-          Colors.orange,
-        ),
-        const SizedBox(height: 16),
-        _buildStudyRoomCard(
-          'Physics Enthusiasts',
-          24,
-          'Discuss physics concepts',
-          const Color(0xFFE6F7FF), // Soft Blue
-          'P',
-          Colors.blue,
-        ),
-        const SizedBox(height: 16),
-        _buildStudyRoomCard(
-          'Coding Club',
-          50,
-          'Learn to code together',
-          const Color(0xFFF9F0FF), // Soft Purple
-          'C',
-          Colors.purple,
-        ),
-      ],
-    );
-  }
+      children: sessions.asMap().entries.map((entry) {
+        final index = entry.key;
+        final session = entry.value;
 
-  Widget _buildStudyRoomCard(
-    String title,
-    int friends,
-    String description,
-    Color color,
-    String initial,
-    Color iconColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(16),
+        return StaggeredListAnimation(
+          index: index,
+          delay: const Duration(milliseconds: 50),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: ResponsiveHelper.getResponsivePadding(context, 12),
             ),
-            child: Center(
-              child: Text(
-                initial,
-                style: GoogleFonts.poppins(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: iconColor,
-                ),
+            child: AnimatedCard(
+              padding: EdgeInsets.all(
+                ResponsiveHelper.getResponsivePadding(context, 16),
               ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: const Color(0xFF2D3748),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8F0FE),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        'Live',
-                        style: GoogleFonts.poppins(
-                          fontSize: 10,
-                          color: AppColors.primaryBlue,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '$friends friends',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textGrey,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: AppColors.textGrey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF6399FF),
-              shape: BoxShape.circle,
+              color: (session['color'] as Color).withOpacity(0.05),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6399FF).withOpacity(0.4),
+                  color: (session['color'] as Color).withOpacity(0.1),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
               ],
-            ),
-            child: const Icon(
-              Icons.chevron_right,
-              color: Colors.white,
-              size: 20,
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(
+                      ResponsiveHelper.getResponsivePadding(context, 12),
+                    ),
+                    decoration: BoxDecoration(
+                      color: session['color'] as Color,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      session['icon'] as IconData,
+                      color: Colors.white,
+                      size: ResponsiveHelper.getIconSize(context, 24),
+                    ),
+                  ),
+                  SizedBox(
+                    width: ResponsiveHelper.getResponsivePadding(context, 12),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          session['title'] as String,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              15,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF2D3748),
+                          ),
+                        ),
+                        Text(
+                          session['time'] as String,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              12,
+                            ),
+                            color: AppColors.textGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '${session['buttonText']} - ${session['title']}',
+                            style: GoogleFonts.poppins(),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: session['color'] as Color,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          16,
+                        ),
+                        vertical: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          10,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      session['buttonText'] as String,
+                      style: GoogleFonts.poppins(
+                        fontSize: ResponsiveHelper.getResponsiveFontSize(
+                          context,
+                          12,
+                        ),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
-      ),
+        );
+      }).toList(),
     );
   }
 }

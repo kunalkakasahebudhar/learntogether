@@ -1,102 +1,131 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:learntogether/constants/colors.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:learntogether/core/utils/responsive_helper.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemTapped;
-  final VoidCallback onAddTapped;
 
   const CustomBottomNavBar({
     super.key,
     required this.selectedIndex,
     required this.onItemTapped,
-    required this.onAddTapped,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
     return Container(
-      height: 70,
-      margin: const EdgeInsets.only(
-        left: 16,
-        right: 16,
-        bottom: 20,
-      ), // ADDED MARGIN FOR FLOATING EFFECT
+      height: 70 + bottomPadding,
+      margin: const EdgeInsets.only(left: 0, right: 0, bottom: 0),
       decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(35),
+        color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.15),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(35),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(
-            color: Colors.white.withOpacity(0.75), // Glassy white
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildNavItem(Icons.home_rounded, 0),
-                _buildNavItem(Icons.search_rounded, 1),
-                GestureDetector(
-                  onTap: onAddTapped,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6399FF), Color(0xFF5B8DEE)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF6399FF).withOpacity(0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 26),
-                  ),
-                ),
-                _buildNavItem(Icons.chat_bubble_rounded, 2),
-                _buildNavItem(Icons.person_rounded, 3),
-              ],
+      child: SafeArea(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildNavItem(
+              context: context,
+              icon: Icons.home_outlined,
+              selectedIcon: Icons.home,
+              label: 'Home',
+              index: 0,
             ),
-          ),
+            _buildNavItem(
+              context: context,
+              icon: Icons.chat_bubble_outline,
+              selectedIcon: Icons.chat_bubble,
+              label: 'Chats',
+              index: 2,
+            ),
+            _buildNavItem(
+              context: context,
+              icon: Icons.calendar_today_outlined,
+              selectedIcon: Icons.calendar_today,
+              label: 'Meetings',
+              index: 1,
+            ),
+            _buildNavItem(
+              context: context,
+              icon: Icons.person_outline,
+              selectedIcon: Icons.person,
+              label: 'Profile',
+              index: 3,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildNavItem(IconData icon, int index) {
+  Widget _buildNavItem({
+    required BuildContext context,
+    required IconData icon,
+    required IconData selectedIcon,
+    required String label,
+    required int index,
+  }) {
     bool isSelected = selectedIndex == index;
+
     return GestureDetector(
-      onTap: () => onItemTapped(index),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onItemTapped(index);
+      },
+      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(10),
-        decoration: isSelected
-            ? BoxDecoration(
-                color: const Color(0xFF6399FF).withOpacity(0.1),
-                shape: BoxShape.circle,
-              )
-            : null,
-        child: Icon(
-          icon,
+        curve: Curves.easeInOut,
+        padding: EdgeInsets.symmetric(
+          vertical: ResponsiveHelper.getResponsivePadding(context, 8),
+          horizontal: ResponsiveHelper.getResponsivePadding(context, 12),
+        ),
+        decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF6399FF)
-              : const Color(0xFFA0AEC0), // AppColors.primaryBlue : Grey
-          size: 26,
+              ? const Color(0xFF6B5FFF).withOpacity(0.1)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return ScaleTransition(scale: animation, child: child);
+              },
+              child: Icon(
+                isSelected ? selectedIcon : icon,
+                key: ValueKey<bool>(isSelected),
+                color: isSelected
+                    ? const Color(0xFF6B5FFF)
+                    : const Color(0xFF9CA3AF),
+                size: ResponsiveHelper.getIconSize(context, 24),
+              ),
+            ),
+            SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 4)),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: GoogleFonts.poppins(
+                fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected
+                    ? const Color(0xFF6B5FFF)
+                    : const Color(0xFF9CA3AF),
+              ),
+              child: Text(label),
+            ),
+          ],
         ),
       ),
     );
