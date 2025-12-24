@@ -68,13 +68,13 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF6399FF).withOpacity(0.2),
+                      color: const Color(0xFF6399FF).withValues(alpha: 0.2),
                       width: 1,
                       style: BorderStyle.solid,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6399FF).withOpacity(0.04),
+                        color: const Color(0xFF6399FF).withValues(alpha: 0.04),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -85,7 +85,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6399FF).withOpacity(0.08),
+                          color: const Color(
+                            0xFF6399FF,
+                          ).withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -220,7 +222,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.06),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 5),
           ),
@@ -254,7 +256,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.06),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 5),
           ),
@@ -311,7 +313,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6399FF).withOpacity(0.3),
+                  color: const Color(0xFF6399FF).withValues(alpha: 0.3),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -396,7 +398,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6399FF).withOpacity(0.06),
+              color: const Color(0xFF6399FF).withValues(alpha: 0.06),
               blurRadius: 20,
               offset: const Offset(0, 5),
             ),
@@ -509,14 +511,17 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
               Navigator.pop(context);
             }
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  _controller.errorMessage ?? 'Please fill all required fields',
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    _controller.errorMessage ??
+                        'Please fill all required fields',
+                  ),
+                  backgroundColor: Colors.red,
                 ),
-                backgroundColor: Colors.red,
-              ),
-            );
+              );
+            }
           }
         },
         style: ElevatedButton.styleFrom(
@@ -526,7 +531,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
             borderRadius: BorderRadius.circular(28),
           ),
           elevation: 8,
-          shadowColor: const Color(0xFF6399FF).withOpacity(0.4),
+          shadowColor: const Color(0xFF6399FF).withValues(alpha: 0.4),
         ),
         child: _controller.isLoading
             ? const SizedBox(

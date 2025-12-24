@@ -9,6 +9,7 @@ class Meeting {
   final String hostedBy;
   final String iconColor;
   final String iconEmoji;
+  final bool isCompleted;
 
   Meeting({
     required this.id,
@@ -21,6 +22,7 @@ class Meeting {
     required this.hostedBy,
     required this.iconColor,
     required this.iconEmoji,
+    this.isCompleted = false,
   });
 
   // Get formatted date string
@@ -67,6 +69,7 @@ class Meeting {
       hostedBy: json['hostedBy'] as String,
       iconColor: json['iconColor'] as String,
       iconEmoji: json['iconEmoji'] as String,
+      isCompleted: json['isCompleted'] as bool? ?? false,
     );
   }
 
@@ -83,6 +86,7 @@ class Meeting {
       'hostedBy': hostedBy,
       'iconColor': iconColor,
       'iconEmoji': iconEmoji,
+      'isCompleted': isCompleted,
     };
   }
 }

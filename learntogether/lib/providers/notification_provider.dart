@@ -116,4 +116,48 @@ class NotificationProvider extends ChangeNotifier {
     _notifications.clear();
     notifyListeners();
   }
+
+  // Add notification for new message
+  void addMessageNotification({
+    required String senderName,
+    required String message,
+    required bool isGroup,
+    String? groupName,
+  }) {
+    final notification = NotificationModel(
+      id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
+      title: isGroup
+          ? 'New message in $groupName'
+          : 'New message from $senderName',
+      message: isGroup ? '$senderName: $message' : message,
+      timestamp: DateTime.now(),
+      type: NotificationType.message,
+      isRead: false,
+      icon: isGroup ? Icons.group : Icons.chat_bubble,
+      iconColor: isGroup ? const Color(0xFF9C27B0) : const Color(0xFF2196F3),
+    );
+
+    _notifications.insert(0, notification);
+    notifyListeners();
+  }
+
+  // Add notification for group invite
+  void addGroupInviteNotification({
+    required String groupName,
+    required String inviterName,
+  }) {
+    final notification = NotificationModel(
+      id: 'invite_${DateTime.now().millisecondsSinceEpoch}',
+      title: 'Added to $groupName',
+      message: '$inviterName added you to the group',
+      timestamp: DateTime.now(),
+      type: NotificationType.groupInvite,
+      isRead: false,
+      icon: Icons.group_add,
+      iconColor: const Color(0xFF4CAF50),
+    );
+
+    _notifications.insert(0, notification);
+    notifyListeners();
+  }
 }

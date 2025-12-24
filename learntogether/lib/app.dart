@@ -8,6 +8,9 @@ import 'package:learntogether/providers/verification_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/providers/meeting_provider.dart';
 import 'package:learntogether/providers/notification_provider.dart';
+import 'package:learntogether/providers/chat_provider.dart';
+import 'package:learntogether/providers/contact_provider.dart';
+import 'package:learntogether/providers/app_provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 import 'services/navigation_service.dart';
@@ -39,6 +42,9 @@ class App extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => MessageProvider()),
         ChangeNotifierProvider(create: (_) => MeetingProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
+        ChangeNotifierProvider(create: (_) => ContactProvider()),
+        ChangeNotifierProvider(create: (_) => AppProvider()..startSession()),
       ],
       child: MaterialApp(
         title: 'LearnTogether',

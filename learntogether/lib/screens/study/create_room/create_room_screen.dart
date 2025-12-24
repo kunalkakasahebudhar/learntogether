@@ -124,7 +124,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.06),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 5),
           ),
@@ -175,7 +175,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6399FF).withOpacity(0.05),
+                  color: const Color(0xFF6399FF).withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -205,7 +205,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.06),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 5),
           ),
@@ -300,7 +300,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6399FF).withOpacity(0.1),
+                        color: const Color(0xFF6399FF).withValues(alpha: 0.1),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -343,7 +343,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6399FF).withOpacity(0.1),
+                    color: const Color(0xFF6399FF).withValues(alpha: 0.1),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -410,7 +410,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6399FF).withOpacity(0.06),
+              color: const Color(0xFF6399FF).withValues(alpha: 0.06),
               blurRadius: 20,
               offset: const Offset(0, 5),
             ),
@@ -515,20 +515,24 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         onPressed: () async {
           final room = await _controller.createRoom();
           if (room != null) {
-            setState(() {
-              _showSuccess = true;
-            });
+            if (mounted) {
+              setState(() {
+                _showSuccess = true;
+              });
+            }
             await Future.delayed(const Duration(seconds: 2));
             if (mounted) {
               Navigator.pop(context);
             }
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Please fill all required fields'),
-                backgroundColor: Colors.red,
-              ),
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Please fill all required fields'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
           }
         },
         style: ElevatedButton.styleFrom(
@@ -538,7 +542,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             borderRadius: BorderRadius.circular(28),
           ),
           elevation: 8,
-          shadowColor: const Color(0xFF6399FF).withOpacity(0.4),
+          shadowColor: const Color(0xFF6399FF).withValues(alpha: 0.4),
         ),
         child: Text(
           'Create Room',

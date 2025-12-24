@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 enum MessageType { text, image, voice, file }
 
+enum MessageStatus { sending, sent, delivered, read }
+
 class ChatMessage {
   final String id;
   final String senderId;
@@ -11,6 +13,8 @@ class ChatMessage {
   final MessageType type;
   final DateTime timestamp;
   final bool isSentByMe;
+  final bool isSent;
+  final bool isDelivered;
   final bool isRead;
   final String? mediaUrl;
   final int? voiceDuration; // in seconds
@@ -24,10 +28,19 @@ class ChatMessage {
     required this.type,
     required this.timestamp,
     required this.isSentByMe,
+    this.isSent = true,
+    this.isDelivered = false,
     this.isRead = false,
     this.mediaUrl,
     this.voiceDuration,
   });
+
+  MessageStatus get status {
+    if (!isSent) return MessageStatus.sending;
+    if (!isDelivered) return MessageStatus.sent;
+    if (!isRead) return MessageStatus.delivered;
+    return MessageStatus.read;
+  }
 
   String get timeString {
     final hour = timestamp.hour.toString().padLeft(2, '0');

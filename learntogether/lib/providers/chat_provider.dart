@@ -4,12 +4,26 @@ import 'package:learntogether/models/chat_message.dart';
 class ChatProvider extends ChangeNotifier {
   final Map<String, List<ChatMessage>> _conversations = {};
   final Map<String, bool> _typingStatus = {};
+  String? _currentChatId;
+
+  List<ChatMessage> get currentChatMessages {
+    if (_currentChatId == null) return [];
+    return _conversations[_currentChatId] ?? [];
+  }
 
   List<ChatMessage> getMessages(String chatId) {
     if (!_conversations.containsKey(chatId)) {
       _loadMockMessages(chatId);
     }
     return _conversations[chatId] ?? [];
+  }
+
+  void loadMessages(String chatId) {
+    _currentChatId = chatId;
+    if (!_conversations.containsKey(chatId)) {
+      _loadMockMessages(chatId);
+    }
+    notifyListeners();
   }
 
   bool isTyping(String chatId) {
@@ -67,7 +81,13 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void sendMessage(String chatId, String content, MessageType type) {
+  void sendMessage({
+    required String chatId,
+    required String content,
+    required MessageType type,
+    String? mediaUrl,
+    int? voiceDuration,
+  }) {
     if (!_conversations.containsKey(chatId)) {
       _conversations[chatId] = [];
     }
@@ -82,6 +102,8 @@ class ChatProvider extends ChangeNotifier {
       timestamp: DateTime.now(),
       isSentByMe: true,
       isRead: false,
+      mediaUrl: mediaUrl,
+      voiceDuration: voiceDuration,
     );
 
     _conversations[chatId]!.add(message);
@@ -128,6 +150,20 @@ class ChatProvider extends ChangeNotifier {
       _conversations[chatId] = _conversations[chatId]!
           .map((msg) => msg.copyWith(isRead: true))
           .toList();
+      notifyListeners();
+    }
+  }
+
+  void clearChat(String chatId) {
+    if (_conversations.containsKey(chatId)) {
+      _conversations[chatId] = [];
+      notifyListeners();
+    }
+  }
+
+  void deleteMessage(String chatId, String messageId) {
+    if (_conversations.containsKey(chatId)) {
+      _conversations[chatId]!.removeWhere((msg) => msg.id == messageId);
       notifyListeners();
     }
   }

@@ -1,0 +1,41 @@
+Analyzing learntogether...                                      
+
+   info - Parameter 'message' could be a super parameter - lib\core\errors\app_exceptions.dart:13:3 - use_super_parameters
+   info - Parameter 'message' could be a super parameter - lib\core\errors\app_exceptions.dart:18:3 - use_super_parameters
+   info - Parameter 'message' could be a super parameter - lib\core\errors\app_exceptions.dart:23:3 - use_super_parameters
+warning - Unused import: 'package:flutter/material.dart' - lib\models\chat_message.dart:1:8 - unused_import
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\models\group_chat_model.dart:65:30 - deprecated_member_use
+   info - The private field _savedRooms could be 'final' - lib\providers\study_room_provider.dart:27:19 - prefer_final_fields
+   info - Unnecessary instance of 'Container' - lib\screens\auth\login_widget.dart:215:9 - avoid_unnecessary_containers
+   info - Unnecessary instance of 'Container' - lib\screens\auth\signup_widget.dart:178:9 - avoid_unnecessary_containers
+warning - Unused import: 'package:learntogether/core/utils/responsive_helper.dart' - lib\screens\messages\call_screen.dart:5:8 - unused_import
+warning - The value of the local variable 'messages' isn't used - lib\screens\messages\chat_detail_screen.dart:754:11 - unused_local_variable
+warning - The member 'notifyListeners' can only be used within 'package:flutter/src/foundation/change_notifier.dart' or a test - lib\screens\messages\chat_detail_screen.dart:761:22 - invalid_use_of_visible_for_testing_member
+warning - The member 'notifyListeners' can only be used within instance members of subclasses of 'ChangeNotifier' - lib\screens\messages\chat_detail_screen.dart:761:22 - invalid_use_of_protected_member
+   info - Don't use 'BuildContext's across async gaps - lib\screens\messages\create_group_screen.dart:404:30 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\messages\messages_screen.dart:715:19 - use_build_context_synchronously
+warning - Unused import: 'package:learntogether/core/utils/responsive_helper.dart' - lib\screens\messages\user_profile_screen.dart:4:8 - unused_import
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:174:15 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:175:15 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:185:15 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:186:15 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\study\create_room\create_room_screen.dart:526:34 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\study\upload_notes\upload_notes_screen.dart:512:34 - use_build_context_synchronously
+   info - 'scale' is deprecated and shouldn't be used. Use scaleByVector3, scaleByVector4, or scaleByDouble instead - lib\shared\widgets\animated_widgets.dart:169:40 - deprecated_member_use
+
+flutter : 22 issues found. 
+(ran in 1.9s)
+At line:1 char:1
++ flutter analyze --no-pub 
+2>&1 | Out-File -FilePath 
+issues2.txt -Encod ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~
+    + CategoryInfo          
+    : NotSpecified: (22 is  
+  sues found. (ran in 1.9   
+ s):String) [], RemoteEx    
+ception
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 

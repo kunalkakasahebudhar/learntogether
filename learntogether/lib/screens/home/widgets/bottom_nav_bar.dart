@@ -24,7 +24,7 @@ class CustomBottomNavBar extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -52,7 +52,7 @@ class CustomBottomNavBar extends StatelessWidget {
               context: context,
               icon: Icons.calendar_today_outlined,
               selectedIcon: Icons.calendar_today,
-              label: 'Meetings',
+              label: 'Calendar',
               index: 1,
             ),
             _buildNavItem(
@@ -92,7 +92,7 @@ class CustomBottomNavBar extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF6B5FFF).withOpacity(0.1)
+              ? const Color(0xFF6B5FFF).withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),

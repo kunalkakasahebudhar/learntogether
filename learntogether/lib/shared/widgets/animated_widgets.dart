@@ -71,9 +71,9 @@ class ScaleInAnimation extends StatelessWidget {
   Widget build(BuildContext context) {
     return child
         .animate()
-        .scale(
-          begin: const Offset(0.8, 0.8),
-          end: const Offset(1, 1),
+        .scaleXY(
+          begin: 0.8,
+          end: 1.0,
           delay: delay,
           duration: duration,
           curve: Curves.easeOut,
@@ -97,7 +97,10 @@ class ShimmerAnimation extends StatelessWidget {
   Widget build(BuildContext context) {
     return child
         .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(duration: duration, color: Colors.white.withOpacity(0.3));
+        .shimmer(
+          duration: duration,
+          color: Colors.white.withValues(alpha: 0.3),
+        );
   }
 }
 
@@ -114,15 +117,15 @@ class BounceAnimation extends StatelessWidget {
       onTap: onTap,
       child: child
           .animate(onPlay: (controller) => controller.forward())
-          .scale(
-            begin: const Offset(1, 1),
-            end: const Offset(0.95, 0.95),
+          .scaleXY(
+            begin: 1.0,
+            end: 0.95,
             duration: const Duration(milliseconds: 100),
           )
           .then()
-          .scale(
-            begin: const Offset(0.95, 0.95),
-            end: const Offset(1, 1),
+          .scaleXY(
+            begin: 0.95,
+            end: 1.0,
             duration: const Duration(milliseconds: 100),
           ),
     );
@@ -166,7 +169,9 @@ class _AnimatedCardState extends State<AnimatedCard> {
       onTapCancel: () => setState(() => _isPressed = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        transform: Matrix4.identity()..scale(_isPressed ? 0.97 : 1.0),
+        transform: _isPressed
+            ? Matrix4.diagonal3Values(0.97, 0.97, 1.0)
+            : Matrix4.identity(),
         padding: widget.padding,
         decoration: BoxDecoration(
           color: widget.color ?? Colors.white,
@@ -175,7 +180,9 @@ class _AnimatedCardState extends State<AnimatedCard> {
               widget.boxShadow ??
               [
                 BoxShadow(
-                  color: Colors.black.withOpacity(_isPressed ? 0.02 : 0.05),
+                  color: Colors.black.withValues(
+                    alpha: _isPressed ? 0.02 : 0.05,
+                  ),
                   blurRadius: _isPressed ? 5 : 10,
                   offset: Offset(0, _isPressed ? 2 : 4),
                 ),
@@ -202,9 +209,9 @@ class PulseAnimation extends StatelessWidget {
   Widget build(BuildContext context) {
     return child
         .animate(onPlay: (controller) => controller.repeat())
-        .scale(
-          begin: const Offset(1, 1),
-          end: const Offset(1.1, 1.1),
+        .scaleXY(
+          begin: 1.0,
+          end: 1.1,
           duration: duration,
           curve: Curves.easeInOut,
         );

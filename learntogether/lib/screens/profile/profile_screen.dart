@@ -119,10 +119,10 @@ class ProfileScreen extends StatelessWidget {
                 vertical: ResponsiveHelper.getResponsivePadding(context, 8),
               ),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -229,7 +229,7 @@ class ProfileScreen extends StatelessWidget {
               vertical: ResponsiveHelper.getResponsivePadding(context, 6),
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50).withOpacity(0.1),
+              color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -287,10 +287,10 @@ class ProfileScreen extends StatelessWidget {
             vertical: ResponsiveHelper.getResponsivePadding(context, 10),
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFF6B5FFF).withOpacity(0.1),
+            color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFF6B5FFF).withOpacity(0.3),
+              color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
               width: 1,
             ),
           ),

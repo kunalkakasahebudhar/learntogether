@@ -106,7 +106,7 @@ class NotificationsScreen extends StatelessWidget {
                           ResponsiveHelper.getResponsivePadding(context, 8),
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
@@ -141,7 +141,7 @@ class NotificationsScreen extends StatelessWidget {
                                 context,
                                 14,
                               ),
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
                           ),
                         ],
@@ -177,10 +177,10 @@ class NotificationsScreen extends StatelessWidget {
                             ),
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.3),
+                              color: Colors.white.withValues(alpha: 0.3),
                               width: 1,
                             ),
                           ),
@@ -281,7 +281,7 @@ class NotificationsScreen extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -319,7 +319,7 @@ class NotificationsScreen extends StatelessWidget {
               Icon(
                 Icons.notifications_none,
                 size: ResponsiveHelper.getIconSize(context, 80),
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha: 0.3),
               ),
               SizedBox(
                 height: ResponsiveHelper.getResponsivePadding(context, 16),
@@ -430,8 +430,8 @@ class NotificationsScreen extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: notification.isRead
-                ? Colors.black.withOpacity(0.05)
-                : const Color(0xFF6B5FFF).withOpacity(0.1),
+                ? Colors.black.withValues(alpha: 0.05)
+                : const Color(0xFF6B5FFF).withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -443,7 +443,7 @@ class NotificationsScreen extends StatelessWidget {
               width: ResponsiveHelper.getIconSize(context, 48),
               height: ResponsiveHelper.getIconSize(context, 48),
               decoration: BoxDecoration(
-                color: notification.iconColor.withOpacity(0.1),
+                color: notification.iconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(

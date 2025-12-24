@@ -7,6 +7,9 @@ import 'package:learntogether/models/message_model.dart';
 import 'package:learntogether/models/group_chat_model.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
+import 'package:learntogether/screens/messages/chat_detail_screen.dart';
+import 'package:learntogether/screens/messages/select_contact_screen.dart';
+import 'package:learntogether/screens/messages/create_group_screen.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({super.key});
@@ -125,15 +128,15 @@ class MessagesScreen extends StatelessWidget {
         vertical: ResponsiveHelper.getResponsivePadding(context, 14),
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         children: [
           Icon(
             Icons.search,
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
             size: ResponsiveHelper.getIconSize(context, 22),
           ),
           SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
@@ -147,7 +150,7 @@ class MessagesScreen extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: 'Search messages...',
                 hintStyle: GoogleFonts.poppins(
-                  color: Colors.white.withOpacity(0.6),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 15),
                 ),
                 border: InputBorder.none,
@@ -228,7 +231,7 @@ class MessagesScreen extends StatelessWidget {
           boxShadow: [
             if (isSelected)
               BoxShadow(
-                color: const Color(0xFF6B5FFF).withOpacity(0.3),
+                color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -287,7 +290,7 @@ class MessagesScreen extends StatelessWidget {
               Icon(
                 Icons.chat_bubble_outline,
                 size: ResponsiveHelper.getIconSize(context, 80),
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha: 0.3),
               ),
               SizedBox(
                 height: ResponsiveHelper.getResponsivePadding(context, 16),
@@ -334,7 +337,7 @@ class MessagesScreen extends StatelessWidget {
               Icon(
                 Icons.groups_outlined,
                 size: ResponsiveHelper.getIconSize(context, 80),
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha: 0.3),
               ),
               SizedBox(
                 height: ResponsiveHelper.getResponsivePadding(context, 16),
@@ -369,15 +372,15 @@ class MessagesScreen extends StatelessWidget {
     return AnimatedCard(
       onTap: () {
         HapticFeedback.mediumImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Open chat with ${message.senderName}',
-              style: GoogleFonts.poppins(),
-            ),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChatDetailScreen(
+              chatId: message.id,
+              chatName: message.senderName,
+              chatAvatar: message.senderAvatar,
+              isOnline: message.isOnline,
+              isGroup: false,
             ),
           ),
         );
@@ -527,15 +530,15 @@ class MessagesScreen extends StatelessWidget {
     return AnimatedCard(
       onTap: () {
         HapticFeedback.mediumImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Open group: ${group.name}',
-              style: GoogleFonts.poppins(),
-            ),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChatDetailScreen(
+              chatId: group.id,
+              chatName: group.name,
+              chatAvatar: '👥',
+              isOnline: false,
+              isGroup: true,
             ),
           ),
         );
@@ -551,7 +554,7 @@ class MessagesScreen extends StatelessWidget {
             height: ResponsiveHelper.getIconSize(context, 56),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [group.iconColor, group.iconColor.withOpacity(0.7)],
+                colors: [group.iconColor, group.iconColor.withValues(alpha: 0.7)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -679,43 +682,73 @@ class MessagesScreen extends StatelessWidget {
   }
 
   Widget _buildFloatingActionButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Create new chat', style: GoogleFonts.poppins()),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+    return Consumer<MessageProvider>(
+      builder: (context, messageProvider, child) {
+        return GestureDetector(
+          onTap: () async {
+            HapticFeedback.mediumImpact();
+
+            if (messageProvider.isDirectChatsSelected) {
+              // Open contact selector for new chat
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const SelectContactScreen(isForGroup: false),
+                ),
+              );
+            } else {
+              // Open contact selector for new group
+              final selectedIds = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const SelectContactScreen(isForGroup: true),
+                ),
+              );
+
+              if (selectedIds != null &&
+                  selectedIds is List<String> &&
+                  selectedIds.isNotEmpty) {
+                // Navigate to create group screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        CreateGroupScreen(selectedContactIds: selectedIds),
+                  ),
+                );
+              }
+            }
+          },
+          child: Container(
+            width: ResponsiveHelper.getIconSize(context, 60),
+            height: ResponsiveHelper.getIconSize(context, 60),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF6B5FFF).withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Icon(
+              messageProvider.isDirectChatsSelected
+                  ? Icons.chat
+                  : Icons.group_add,
+              color: Colors.white,
+              size: ResponsiveHelper.getIconSize(context, 28),
             ),
           ),
         );
       },
-      child: Container(
-        width: ResponsiveHelper.getIconSize(context, 60),
-        height: ResponsiveHelper.getIconSize(context, 60),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6B5FFF).withOpacity(0.4),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Icon(
-          Icons.add,
-          color: Colors.white,
-          size: ResponsiveHelper.getIconSize(context, 28),
-        ),
-      ),
     );
   }
 }

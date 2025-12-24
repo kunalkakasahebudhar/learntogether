@@ -73,7 +73,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6399FF).withOpacity(0.08),
+                      color: const Color(0xFF6399FF).withValues(alpha: 0.08),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -207,7 +207,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
         color: const Color(0xFF6399FF),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.4),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.4),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -219,7 +219,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
           if (code.isNotEmpty) {
             setState(() => _isLoading = true);
             final success = await _controller.joinRoomByCode(code);
-            setState(() => _isLoading = false);
+            if (mounted) {
+              setState(() => _isLoading = false);
+            }
 
             if (success && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -268,12 +270,12 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
     final isFlutter = subjectsString.toLowerCase().contains('flutter');
 
     final Color iconBgColor = isMath
-        ? const Color(0xFF48BB78).withOpacity(0.12) // Green tint
+        ? const Color(0xFF48BB78).withValues(alpha: 0.12) // Green tint
         : (isFlutter
-              ? const Color(0xFF4299E1).withOpacity(0.12)
+              ? const Color(0xFF4299E1).withValues(alpha: 0.12)
               : const Color(
                   0xFF48BB78,
-                ).withOpacity(0.12)); // Default to green tint like Pi
+                ).withValues(alpha: 0.12)); // Default to green tint like Pi
 
     final Color iconColor = isMath
         ? const Color(0xFF48BB78) // Green
@@ -290,7 +292,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withOpacity(0.06),
+            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -342,7 +344,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               onPressed: () async {
                 setState(() => _isLoading = true);
                 final success = await _controller.joinRoomById(room.id);
-                setState(() => _isLoading = false);
+                if (mounted) {
+                  setState(() => _isLoading = false);
+                }
 
                 if (success && mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(

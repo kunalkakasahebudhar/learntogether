@@ -8,81 +8,67 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
 
-class MeetingsScreen extends StatelessWidget {
+class MeetingsScreen extends StatefulWidget {
   const MeetingsScreen({super.key});
+
+  @override
+  State<MeetingsScreen> createState() => _MeetingsScreenState();
+}
+
+class _MeetingsScreenState extends State<MeetingsScreen> {
+  DateTime _selectedDay = DateTime.now();
+  DateTime _focusedDay = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
     return Consumer<MeetingProvider>(
       builder: (context, meetingProvider, child) {
-        return Stack(
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+        return Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Column(
+            children: [
+              FadeInAnimation(
+                duration: const Duration(milliseconds: 400),
+                child: _buildHeader(context),
               ),
-              child: Column(
-                children: [
-                  FadeInAnimation(
-                    duration: const Duration(milliseconds: 400),
-                    child: _buildHeader(context, meetingProvider),
-                  ),
-                  Expanded(
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF8F9FE),
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: ResponsiveHelper.getResponsivePadding(
-                              context,
-                              20,
-                            ),
-                          ),
-                          SlideInAnimation(
-                            delay: const Duration(milliseconds: 200),
-                            child: _buildTabSelector(context, meetingProvider),
-                          ),
-                          SizedBox(
-                            height: ResponsiveHelper.getResponsivePadding(
-                              context,
-                              20,
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildMeetingsList(context, meetingProvider),
-                          ),
-                        ],
-                      ),
+              Expanded(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF8F9FE),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(30),
+                      topRight: Radius.circular(30),
                     ),
                   ),
-                ],
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          20,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildCalendarView(context, meetingProvider),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            Positioned(
-              right: ResponsiveHelper.getResponsivePadding(context, 20),
-              bottom: 100,
-              child: ScaleInAnimation(
-                delay: const Duration(milliseconds: 600),
-                child: _buildFloatingActionButton(context),
-              ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildHeader(BuildContext context, MeetingProvider meetingProvider) {
+  Widget _buildHeader(BuildContext context) {
     final padding = ResponsiveHelper.getScreenPadding(context);
 
     return SafeArea(
@@ -98,7 +84,7 @@ class MeetingsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Study Meetings',
+              'Calendar',
               style: GoogleFonts.poppins(
                 fontSize: ResponsiveHelper.getResponsiveFontSize(context, 28),
                 fontWeight: FontWeight.bold,
@@ -111,201 +97,105 @@ class MeetingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTabSelector(
-    BuildContext context,
-    MeetingProvider meetingProvider,
-  ) {
-    final padding = ResponsiveHelper.getScreenPadding(context);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: padding.left),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildTab(
-              context,
-              'Upcoming',
-              meetingProvider.isUpcomingSelected,
-              () {
-                HapticFeedback.lightImpact();
-                meetingProvider.setUpcomingSelected(true);
-              },
-            ),
-          ),
-          SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
-          Expanded(
-            child: _buildTab(
-              context,
-              'Calendar',
-              !meetingProvider.isUpcomingSelected,
-              () {
-                HapticFeedback.lightImpact();
-                meetingProvider.setUpcomingSelected(false);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTab(
-    BuildContext context,
-    String label,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          vertical: ResponsiveHelper.getResponsivePadding(context, 14),
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(
-            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
-            fontWeight: FontWeight.w600,
-            color: isSelected
-                ? const Color(0xFF2D3748)
-                : const Color(0xFF9CA3AF),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMeetingsList(
-    BuildContext context,
-    MeetingProvider meetingProvider,
-  ) {
-    if (meetingProvider.isUpcomingSelected) {
-      return _buildUpcomingList(context, meetingProvider);
-    } else {
-      return _buildCalendarView(context, meetingProvider);
-    }
-  }
-
-  Widget _buildUpcomingList(
-    BuildContext context,
-    MeetingProvider meetingProvider,
-  ) {
-    final meetings = meetingProvider.meetings;
-    final padding = ResponsiveHelper.getScreenPadding(context);
-
-    if (meetings.isEmpty) {
-      return Center(
-        child: FadeInAnimation(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.event_outlined,
-                size: ResponsiveHelper.getIconSize(context, 80),
-                color: Colors.grey.withOpacity(0.3),
-              ),
-              SizedBox(
-                height: ResponsiveHelper.getResponsivePadding(context, 16),
-              ),
-              Text(
-                'No meetings scheduled',
-                style: GoogleFonts.poppins(
-                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
-                  color: Colors.grey,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return ListView.builder(
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(padding.left, 0, padding.right, 120),
-      itemCount: meetings.length,
-      itemBuilder: (context, index) {
-        return StaggeredListAnimation(
-          index: index,
-          child: _buildMeetingCard(context, meetings[index], meetingProvider),
-        );
-      },
-    );
-  }
-
   Widget _buildCalendarView(
     BuildContext context,
     MeetingProvider meetingProvider,
   ) {
-    final now = DateTime.now();
-    final todayMeetings = meetingProvider.meetings
+    final selectedDayGoals = meetingProvider.meetings
         .where(
           (m) =>
-              m.date.year == now.year &&
-              m.date.month == now.month &&
-              m.date.day == now.day,
+              m.date.year == _selectedDay.year &&
+              m.date.month == _selectedDay.month &&
+              m.date.day == _selectedDay.day,
         )
         .toList();
     final padding = ResponsiveHelper.getScreenPadding(context);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(padding.left, 0, padding.right, 120),
+      padding: EdgeInsets.fromLTRB(padding.left, 0, padding.right, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SlideInAnimation(
             delay: const Duration(milliseconds: 100),
-            child: _buildCalendar(context),
+            child: _buildCalendar(context, meetingProvider),
           ),
           SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 24)),
           SlideInAnimation(
             delay: const Duration(milliseconds: 200),
-            child: Text(
-              'Meetings Today',
-              style: GoogleFonts.poppins(
-                fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF2D3748),
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _isToday(_selectedDay)
+                      ? "Today's Goals"
+                      : 'Goals for ${_formatDate(_selectedDay)}',
+                  style: GoogleFonts.poppins(
+                    fontSize: ResponsiveHelper.getResponsiveFontSize(
+                      context,
+                      16,
+                    ),
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF2D3748),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _showAddGoalDialog(context, meetingProvider),
+                  icon: const Icon(Icons.add_circle, color: Color(0xFF6B5FFF)),
+                  tooltip: 'Add Goal',
+                ),
+              ],
             ),
           ),
           SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 12)),
-          if (todayMeetings.isEmpty)
+          if (selectedDayGoals.isEmpty)
             Center(
               child: Padding(
                 padding: EdgeInsets.all(
                   ResponsiveHelper.getResponsivePadding(context, 20),
                 ),
-                child: Text(
-                  'No meetings today',
-                  style: GoogleFonts.poppins(
-                    fontSize: ResponsiveHelper.getResponsiveFontSize(
-                      context,
-                      14,
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.task_alt,
+                      size: ResponsiveHelper.getIconSize(context, 60),
+                      color: Colors.grey.withValues(alpha: 0.3),
                     ),
-                    color: const Color(0xFF9CA3AF),
-                  ),
+                    SizedBox(
+                      height: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        12,
+                      ),
+                    ),
+                    Text(
+                      'No goals for this day',
+                      style: GoogleFonts.poppins(
+                        fontSize: ResponsiveHelper.getResponsiveFontSize(
+                          context,
+                          14,
+                        ),
+                        color: const Color(0xFF9CA3AF),
+                      ),
+                    ),
+                    SizedBox(
+                      height: ResponsiveHelper.getResponsivePadding(context, 8),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          _showAddGoalDialog(context, meetingProvider),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(
+                        'Add a goal',
+                        style: GoogleFonts.poppins(fontSize: 14),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )
           else
-            ...todayMeetings.asMap().entries.map(
+            ...selectedDayGoals.asMap().entries.map(
               (entry) => StaggeredListAnimation(
                 index: entry.key,
                 delay: const Duration(milliseconds: 50),
@@ -313,7 +203,7 @@ class MeetingsScreen extends StatelessWidget {
                   padding: EdgeInsets.only(
                     bottom: ResponsiveHelper.getResponsivePadding(context, 12),
                   ),
-                  child: _buildTodayMeetingCard(context, entry.value),
+                  child: _buildGoalCard(context, entry.value, meetingProvider),
                 ),
               ),
             ),
@@ -322,9 +212,7 @@ class MeetingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCalendar(BuildContext context) {
-    final now = DateTime.now();
-
+  Widget _buildCalendar(BuildContext context, MeetingProvider meetingProvider) {
     return Container(
       padding: EdgeInsets.all(
         ResponsiveHelper.getResponsivePadding(context, 16),
@@ -334,7 +222,7 @@ class MeetingsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -343,10 +231,27 @@ class MeetingsScreen extends StatelessWidget {
       child: TableCalendar(
         firstDay: DateTime.utc(2020, 1, 1),
         lastDay: DateTime.utc(2030, 12, 31),
-        focusedDay: now,
+        focusedDay: _focusedDay,
         calendarFormat: CalendarFormat.month,
         selectedDayPredicate: (day) {
-          return isSameDay(day, now);
+          return isSameDay(_selectedDay, day);
+        },
+        onDaySelected: (selectedDay, focusedDay) {
+          setState(() {
+            _selectedDay = selectedDay;
+            _focusedDay = focusedDay;
+          });
+          HapticFeedback.lightImpact();
+        },
+        eventLoader: (day) {
+          return meetingProvider.meetings
+              .where(
+                (m) =>
+                    m.date.year == day.year &&
+                    m.date.month == day.month &&
+                    m.date.day == day.day,
+              )
+              .toList();
         },
         headerStyle: HeaderStyle(
           formatButtonVisible: false,
@@ -381,7 +286,7 @@ class MeetingsScreen extends StatelessWidget {
         ),
         calendarStyle: CalendarStyle(
           todayDecoration: const BoxDecoration(
-            color: Color(0xFF6B5FFF),
+            color: Color(0xFF4CAF50),
             shape: BoxShape.circle,
           ),
           selectedDecoration: const BoxDecoration(
@@ -410,27 +315,24 @@ class MeetingsScreen extends StatelessWidget {
             color: const Color(0xFF9CA3AF),
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
+          markerDecoration: const BoxDecoration(
+            color: Color(0xFF6B5FFF),
+            shape: BoxShape.circle,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTodayMeetingCard(BuildContext context, Meeting meeting) {
+  Widget _buildGoalCard(
+    BuildContext context,
+    Meeting goal,
+    MeetingProvider provider,
+  ) {
     return AnimatedCard(
       onTap: () {
         HapticFeedback.mediumImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Meeting: ${meeting.title}',
-              style: GoogleFonts.poppins(),
-            ),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
+        _showEditGoalDialog(context, provider, goal);
       },
       padding: EdgeInsets.all(
         ResponsiveHelper.getResponsivePadding(context, 16),
@@ -438,7 +340,7 @@ class MeetingsScreen extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF6B5FFF).withOpacity(0.1),
+          color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
           blurRadius: 10,
           offset: const Offset(0, 4),
         ),
@@ -459,7 +361,7 @@ class MeetingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  meeting.title,
+                  goal.title,
                   style: GoogleFonts.poppins(
                     fontSize: ResponsiveHelper.getResponsiveFontSize(
                       context,
@@ -469,293 +371,327 @@ class MeetingsScreen extends StatelessWidget {
                     color: const Color(0xFF2D3748),
                   ),
                 ),
-                Text(
-                  meeting.time,
-                  style: GoogleFonts.poppins(
-                    fontSize: ResponsiveHelper.getResponsiveFontSize(
-                      context,
-                      12,
+                if (goal.time.isNotEmpty)
+                  Text(
+                    goal.time,
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        12,
+                      ),
+                      color: const Color(0xFF6B5FFF),
                     ),
-                    color: const Color(0xFF6B5FFF),
                   ),
-                ),
               ],
             ),
           ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              _showDeleteConfirmation(context, provider, goal);
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildMeetingCard(
-    BuildContext context,
-    Meeting meeting,
-    MeetingProvider provider,
-  ) {
-    Color getIconColor() {
-      switch (meeting.iconColor) {
-        case 'blue':
-          return const Color(0xFF6B9FFF);
-        case 'purple':
-          return const Color(0xFFB794F6);
-        case 'green':
-          return const Color(0xFF48BB78);
-        default:
-          return const Color(0xFF6B5FFF);
-      }
-    }
+  void _showAddGoalDialog(BuildContext context, MeetingProvider provider) {
+    final titleController = TextEditingController();
+    final timeController = TextEditingController();
 
-    return AnimatedCard(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Meeting details: ${meeting.title}',
-              style: GoogleFonts.poppins(),
-            ),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
-      },
-      padding: EdgeInsets.all(
-        ResponsiveHelper.getResponsivePadding(context, 20),
-      ),
-      borderRadius: BorderRadius.circular(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: ResponsiveHelper.getIconSize(context, 50),
-                height: ResponsiveHelper.getIconSize(context, 50),
-                decoration: BoxDecoration(
-                  color: getIconColor().withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Center(
-                  child: Text(
-                    meeting.iconEmoji,
-                    style: TextStyle(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        24,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: ResponsiveHelper.getResponsivePadding(context, 14),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      meeting.title,
-                      style: GoogleFonts.poppins(
-                        fontSize: ResponsiveHelper.getResponsiveFontSize(
-                          context,
-                          16,
-                        ),
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF2D3748),
-                      ),
-                    ),
-                    Text(
-                      meeting.subtitle,
-                      style: GoogleFonts.poppins(
-                        fontSize: ResponsiveHelper.getResponsiveFontSize(
-                          context,
-                          13,
-                        ),
-                        color: const Color(0xFF6B7280),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (meeting.dateString == 'Today')
-                ElevatedButton(
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    provider.joinMeeting(meeting.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Joining ${meeting.title}...',
-                          style: GoogleFonts.poppins(),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6B5FFF),
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        16,
-                      ),
-                      vertical: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        10,
-                      ),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Join Now',
-                    style: GoogleFonts.poppins(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        12,
-                      ),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )
-              else
-                OutlinedButton(
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    provider.setReminder(meeting.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Reminder set for ${meeting.title}',
-                          style: GoogleFonts.poppins(),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF6B7280),
-                    side: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        12,
-                      ),
-                      vertical: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        10,
-                      ),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'Remind',
-                    style: GoogleFonts.poppins(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        12,
-                      ),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
-          _buildInfoRow(context, Icons.calendar_today, meeting.dateString),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
-          _buildInfoRow(
-            context,
-            Icons.access_time,
-            '${meeting.time} • ${meeting.duration}',
-          ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
-          _buildInfoRow(
-            context,
-            Icons.people,
-            '${meeting.participants} participants',
-          ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
-          _buildInfoRow(context, Icons.person, 'Hosted by ${meeting.hostedBy}'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: ResponsiveHelper.getIconSize(context, 16),
-          color: const Color(0xFF6B7280),
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Add Goal',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
-        SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 8)),
-        Flexible(
-          child: Text(
-            text,
-            style: GoogleFonts.poppins(
-              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
-              color: const Color(0xFF6B7280),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleController,
+              decoration: InputDecoration(
+                labelText: 'Goal/Task',
+                labelStyle: GoogleFonts.poppins(),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF6B5FFF),
+                    width: 2,
+                  ),
+                ),
+              ),
+              autofocus: true,
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFloatingActionButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Create new meeting', style: GoogleFonts.poppins()),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
-      },
-      child: Container(
-        width: ResponsiveHelper.getIconSize(context, 60),
-        height: ResponsiveHelper.getIconSize(context, 60),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6B5FFF).withOpacity(0.4),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
+            const SizedBox(height: 16),
+            TextField(
+              controller: timeController,
+              decoration: InputDecoration(
+                labelText: 'Time (Optional)',
+                labelStyle: GoogleFonts.poppins(),
+                hintText: 'e.g., 10:00 AM',
+                hintStyle: GoogleFonts.poppins(color: Colors.grey),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF6B5FFF),
+                    width: 2,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
-        child: Icon(
-          Icons.add,
-          color: Colors.white,
-          size: ResponsiveHelper.getIconSize(context, 28),
-        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.poppins(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (titleController.text.trim().isNotEmpty) {
+                final newGoal = Meeting(
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  title: titleController.text.trim(),
+                  subtitle: '',
+                  date: _selectedDay,
+                  time: timeController.text.trim(),
+                  duration: '',
+                  participants: 0,
+                  hostedBy: '',
+                  iconEmoji: '🎯',
+                  iconColor: 'purple',
+                );
+                provider.addMeeting(newGoal);
+                Navigator.pop(context);
+                HapticFeedback.mediumImpact();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Goal added!', style: GoogleFonts.poppins()),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6B5FFF),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text('Add', style: GoogleFonts.poppins()),
+          ),
+        ],
       ),
     );
+  }
+
+  void _showEditGoalDialog(
+    BuildContext context,
+    MeetingProvider provider,
+    Meeting goal,
+  ) {
+    final titleController = TextEditingController(text: goal.title);
+    final timeController = TextEditingController(text: goal.time);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Edit Goal',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleController,
+              decoration: InputDecoration(
+                labelText: 'Goal/Task',
+                labelStyle: GoogleFonts.poppins(),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF6B5FFF),
+                    width: 2,
+                  ),
+                ),
+              ),
+              autofocus: true,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: timeController,
+              decoration: InputDecoration(
+                labelText: 'Time (Optional)',
+                labelStyle: GoogleFonts.poppins(),
+                hintText: 'e.g., 10:00 AM',
+                hintStyle: GoogleFonts.poppins(color: Colors.grey),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF6B5FFF),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.poppins(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (titleController.text.trim().isNotEmpty) {
+                final updatedGoal = Meeting(
+                  id: goal.id,
+                  title: titleController.text.trim(),
+                  subtitle: goal.subtitle,
+                  date: goal.date,
+                  time: timeController.text.trim(),
+                  duration: goal.duration,
+                  participants: goal.participants,
+                  hostedBy: goal.hostedBy,
+                  iconEmoji: goal.iconEmoji,
+                  iconColor: goal.iconColor,
+                );
+                provider.updateMeeting(updatedGoal);
+                Navigator.pop(context);
+                HapticFeedback.mediumImpact();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Goal updated!',
+                      style: GoogleFonts.poppins(),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6B5FFF),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text('Update', style: GoogleFonts.poppins()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(
+    BuildContext context,
+    MeetingProvider provider,
+    Meeting goal,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Delete Goal',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Are you sure you want to delete this goal?',
+          style: GoogleFonts.poppins(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.poppins(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              provider.deleteMeeting(goal.id);
+              Navigator.pop(context);
+              HapticFeedback.mediumImpact();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Goal deleted!', style: GoogleFonts.poppins()),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text('Delete', style: GoogleFonts.poppins()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  String _formatDate(DateTime date) {
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}';
   }
 }

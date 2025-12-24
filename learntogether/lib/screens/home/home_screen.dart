@@ -6,11 +6,15 @@ import 'package:learntogether/constants/colors.dart';
 import 'package:learntogether/providers/home_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/providers/notification_provider.dart';
+import 'package:learntogether/providers/meeting_provider.dart';
+import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/screens/home/widgets/bottom_nav_bar.dart';
 import 'package:learntogether/screens/profile/profile_screen.dart';
 import 'package:learntogether/screens/messages/messages_screen.dart';
+import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 import 'package:learntogether/screens/meetings/meetings_screen.dart';
 import 'package:learntogether/screens/notifications/notifications_screen.dart';
+import 'package:learntogether/screens/home/today_goals_screen.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
 
@@ -148,40 +152,6 @@ class HomeScreen extends StatelessWidget {
                   height: ResponsiveHelper.getResponsivePadding(context, 16),
                 ),
                 _buildOnlineStudyPartners(context),
-                SizedBox(
-                  height: ResponsiveHelper.getResponsivePadding(context, 32),
-                ),
-                SlideInAnimation(
-                  delay: const Duration(milliseconds: 600),
-                  child: Consumer<HomeProvider>(
-                    builder: (context, homeProvider, child) {
-                      return _buildSectionHeaderWithViewAll(
-                        context,
-                        'Upcoming Sessions',
-                        onViewAll: () {
-                          homeProvider.setIndex(1);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Opening Meetings',
-                                style: GoogleFonts.poppins(),
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                              duration: const Duration(seconds: 1),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                SizedBox(
-                  height: ResponsiveHelper.getResponsivePadding(context, 16),
-                ),
-                _buildUpcomingSessions(context),
               ],
             ),
           ),
@@ -255,7 +225,7 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -311,7 +281,7 @@ class HomeScreen extends StatelessWidget {
               "Let's make today productive!",
               style: GoogleFonts.poppins(
                 fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -322,134 +292,157 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildStudyGoalCard(BuildContext context) {
-    return AnimatedCard(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Study goal details', style: GoogleFonts.poppins()),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+    return Consumer<MeetingProvider>(
+      builder: (context, meetingProvider, child) {
+        final todayGoals = meetingProvider.getTodayGoals();
+        final completionPercentage = meetingProvider
+            .getTodayCompletionPercentage();
+        final completedCount = todayGoals.where((g) => g.isCompleted).length;
+        final totalGoals = todayGoals.length;
+
+        return AnimatedCard(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const TodayGoalsScreen()),
+            );
+          },
+          padding: EdgeInsets.all(
+            ResponsiveHelper.getResponsivePadding(context, 20),
+          ),
+          borderRadius: BorderRadius.circular(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(
+                            ResponsiveHelper.getResponsivePadding(context, 10),
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6B5FFF),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.track_changes,
+                            color: Colors.white,
+                            size: ResponsiveHelper.getIconSize(context, 24),
+                          ),
+                        ),
+                        SizedBox(
+                          width: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            12,
+                          ),
+                        ),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Today's Study Goals",
+                                style: GoogleFonts.poppins(
+                                  fontSize:
+                                      ResponsiveHelper.getResponsiveFontSize(
+                                        context,
+                                        16,
+                                      ),
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF2D3748),
+                                ),
+                              ),
+                              Text(
+                                totalGoals == 0
+                                    ? 'No goals set'
+                                    : '$completedCount / $totalGoals completed',
+                                style: GoogleFonts.poppins(
+                                  fontSize:
+                                      ResponsiveHelper.getResponsiveFontSize(
+                                        context,
+                                        13,
+                                      ),
+                                  color: AppColors.textGrey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${(completionPercentage * 100).toInt()}%',
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        24,
+                      ),
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF6B5FFF),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: ResponsiveHelper.getResponsivePadding(context, 16),
+              ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: completionPercentage,
+                  minHeight: 8,
+                  backgroundColor: const Color(0xFFE8E8E8),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFF6B5FFF),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: ResponsiveHelper.getResponsivePadding(context, 20),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Consumer<AppProvider>(
+                      builder: (context, appProvider, child) {
+                        return _buildStatItem(
+                          context,
+                          Icons.access_time,
+                          '${appProvider.getCurrentSessionMinutes()}',
+                          'Minutes Today',
+                        );
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildStatItem(
+                      context,
+                      Icons.task_alt,
+                      '$completedCount',
+                      'Completed',
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildStatItem(
+                      context,
+                      Icons.flag_outlined,
+                      '$totalGoals',
+                      'Total Goals',
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },
-      padding: EdgeInsets.all(
-        ResponsiveHelper.getResponsivePadding(context, 20),
-      ),
-      borderRadius: BorderRadius.circular(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(
-                        ResponsiveHelper.getResponsivePadding(context, 10),
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6B5FFF),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.track_changes,
-                        color: Colors.white,
-                        size: ResponsiveHelper.getIconSize(context, 24),
-                      ),
-                    ),
-                    SizedBox(
-                      width: ResponsiveHelper.getResponsivePadding(context, 12),
-                    ),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Today's Study Goal",
-                            style: GoogleFonts.poppins(
-                              fontSize: ResponsiveHelper.getResponsiveFontSize(
-                                context,
-                                16,
-                              ),
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF2D3748),
-                            ),
-                          ),
-                          Text(
-                            '45 / 120 minutes',
-                            style: GoogleFonts.poppins(
-                              fontSize: ResponsiveHelper.getResponsiveFontSize(
-                                context,
-                                13,
-                              ),
-                              color: AppColors.textGrey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                '38%',
-                style: GoogleFonts.poppins(
-                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF6B5FFF),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 16)),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: 0.38,
-              minHeight: 8,
-              backgroundColor: const Color(0xFFE8E8E8),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF6B5FFF),
-              ),
-            ),
-          ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 20)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: _buildStatItem(
-                  context,
-                  Icons.access_time,
-                  '180',
-                  'This Week',
-                ),
-              ),
-              Expanded(
-                child: _buildStatItem(
-                  context,
-                  Icons.trending_up,
-                  '+25%',
-                  'Growth',
-                ),
-              ),
-              Expanded(
-                child: _buildStatItem(
-                  context,
-                  Icons.local_fire_department,
-                  '12',
-                  'Streak Days',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -642,7 +635,7 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -781,15 +774,16 @@ class HomeScreen extends StatelessWidget {
             child: AnimatedCard(
               onTap: () {
                 HapticFeedback.mediumImpact();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Connect with ${partner['name']}',
-                      style: GoogleFonts.poppins(),
-                    ),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                // Navigate to chat with this partner
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ChatDetailScreen(
+                      chatId: 'user${index + 1}', // Use consistent IDs
+                      chatName: partner['name'] as String,
+                      chatAvatar: partner['avatar'] as String,
+                      isOnline: true,
+                      isGroup: false,
                     ),
                   ),
                 );
@@ -879,7 +873,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     decoration: BoxDecoration(
-                      color: (partner['color'] as Color).withOpacity(0.1),
+                      color: (partner['color'] as Color).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -891,150 +885,6 @@ class HomeScreen extends StatelessWidget {
                         ),
                         fontWeight: FontWeight.w600,
                         color: partner['color'] as Color,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildUpcomingSessions(BuildContext context) {
-    final sessions = [
-      {
-        'title': 'Physics Study Group',
-        'time': 'Today at 4:00 PM',
-        'icon': Icons.science_outlined,
-        'color': const Color(0xFF2196F3),
-        'buttonText': 'Join',
-      },
-      {
-        'title': 'Math Problem Solving',
-        'time': 'Tomorrow at 10:00 AM',
-        'icon': Icons.calculate_outlined,
-        'color': const Color(0xFF9C27B0),
-        'buttonText': 'Remind',
-      },
-    ];
-
-    return Column(
-      children: sessions.asMap().entries.map((entry) {
-        final index = entry.key;
-        final session = entry.value;
-
-        return StaggeredListAnimation(
-          index: index,
-          delay: const Duration(milliseconds: 50),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveHelper.getResponsivePadding(context, 12),
-            ),
-            child: AnimatedCard(
-              padding: EdgeInsets.all(
-                ResponsiveHelper.getResponsivePadding(context, 16),
-              ),
-              color: (session['color'] as Color).withOpacity(0.05),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: (session['color'] as Color).withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(
-                      ResponsiveHelper.getResponsivePadding(context, 12),
-                    ),
-                    decoration: BoxDecoration(
-                      color: session['color'] as Color,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      session['icon'] as IconData,
-                      color: Colors.white,
-                      size: ResponsiveHelper.getIconSize(context, 24),
-                    ),
-                  ),
-                  SizedBox(
-                    width: ResponsiveHelper.getResponsivePadding(context, 12),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          session['title'] as String,
-                          style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              15,
-                            ),
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF2D3748),
-                          ),
-                        ),
-                        Text(
-                          session['time'] as String,
-                          style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              12,
-                            ),
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      HapticFeedback.mediumImpact();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '${session['buttonText']} - ${session['title']}',
-                            style: GoogleFonts.poppins(),
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: session['color'] as Color,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveHelper.getResponsivePadding(
-                          context,
-                          16,
-                        ),
-                        vertical: ResponsiveHelper.getResponsivePadding(
-                          context,
-                          10,
-                        ),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      session['buttonText'] as String,
-                      style: GoogleFonts.poppins(
-                        fontSize: ResponsiveHelper.getResponsiveFontSize(
-                          context,
-                          12,
-                        ),
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

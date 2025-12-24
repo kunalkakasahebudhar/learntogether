@@ -190,4 +190,148 @@ class MessageProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void addGroupChat(GroupChat group) {
+    _groupChats.insert(0, group);
+    notifyListeners();
+  }
+
+  void removeGroupChat(String groupId) {
+    _groupChats.removeWhere((group) => group.id == groupId);
+    notifyListeners();
+  }
+
+  // Create or update a direct chat
+  void createOrUpdateDirectChat({
+    required String chatId,
+    required String senderName,
+    required String senderAvatar,
+    required String lastMessage,
+    bool isOnline = false,
+    int unreadCount = 0,
+  }) {
+    final existingIndex = _messages.indexWhere((m) => m.id == chatId);
+
+    final message = Message(
+      id: chatId,
+      senderId: chatId,
+      senderName: senderName,
+      senderAvatar: senderAvatar,
+      lastMessage: lastMessage,
+      timestamp: DateTime.now(),
+      unreadCount: unreadCount,
+      isOnline: isOnline,
+    );
+
+    if (existingIndex != -1) {
+      // Update existing chat
+      _messages[existingIndex] = message;
+      // Move to top
+      final chat = _messages.removeAt(existingIndex);
+      _messages.insert(0, chat);
+    } else {
+      // Create new chat at top
+      _messages.insert(0, message);
+    }
+
+    notifyListeners();
+  }
+
+  // Mark all messages in a chat as read
+  void markChatAsRead(String chatId) {
+    final index = _messages.indexWhere((m) => m.id == chatId);
+    if (index != -1 && _messages[index].unreadCount > 0) {
+      _messages[index] = Message(
+        id: _messages[index].id,
+        senderId: _messages[index].senderId,
+        senderName: _messages[index].senderName,
+        senderAvatar: _messages[index].senderAvatar,
+        lastMessage: _messages[index].lastMessage,
+        timestamp: _messages[index].timestamp,
+        unreadCount: 0, // Clear unread count
+        isOnline: _messages[index].isOnline,
+      );
+      notifyListeners();
+    }
+  }
+
+  // Update last message when sending
+  void updateLastMessage(String chatId, String message) {
+    final index = _messages.indexWhere((m) => m.id == chatId);
+    if (index != -1) {
+      _messages[index] = Message(
+        id: _messages[index].id,
+        senderId: _messages[index].senderId,
+        senderName: _messages[index].senderName,
+        senderAvatar: _messages[index].senderAvatar,
+        lastMessage: message,
+        timestamp: DateTime.now(),
+        unreadCount: _messages[index].unreadCount,
+        isOnline: _messages[index].isOnline,
+      );
+      // Move to top
+      final chat = _messages.removeAt(index);
+      _messages.insert(0, chat);
+      notifyListeners();
+    }
+  }
+
+  // Add unread count when receiving message
+  void incrementUnreadCount(String chatId) {
+    final index = _messages.indexWhere((m) => m.id == chatId);
+    if (index != -1) {
+      _messages[index] = Message(
+        id: _messages[index].id,
+        senderId: _messages[index].senderId,
+        senderName: _messages[index].senderName,
+        senderAvatar: _messages[index].senderAvatar,
+        lastMessage: _messages[index].lastMessage,
+        timestamp: _messages[index].timestamp,
+        unreadCount: _messages[index].unreadCount + 1,
+        isOnline: _messages[index].isOnline,
+      );
+      notifyListeners();
+    }
+  }
+
+  // Mark group chat as read
+  void markGroupAsRead(String groupId) {
+    final index = _groupChats.indexWhere((g) => g.id == groupId);
+    if (index != -1 && _groupChats[index].unreadCount > 0) {
+      _groupChats[index] = GroupChat(
+        id: _groupChats[index].id,
+        name: _groupChats[index].name,
+        icon: _groupChats[index].icon,
+        iconColor: _groupChats[index].iconColor,
+        lastMessage: _groupChats[index].lastMessage,
+        lastMessageSender: _groupChats[index].lastMessageSender,
+        timestamp: _groupChats[index].timestamp,
+        memberCount: _groupChats[index].memberCount,
+        unreadCount: 0, // Clear unread count
+      );
+      notifyListeners();
+    }
+  }
+
+  // Update group last message
+  void updateGroupLastMessage(String groupId, String message, String sender) {
+    final index = _groupChats.indexWhere((g) => g.id == groupId);
+    if (index != -1) {
+      _groupChats[index] = GroupChat(
+        id: _groupChats[index].id,
+        name: _groupChats[index].name,
+        icon: _groupChats[index].icon,
+        iconColor: _groupChats[index].iconColor,
+        lastMessage: message,
+        lastMessageSender: sender,
+        timestamp: DateTime.now(),
+        memberCount: _groupChats[index].memberCount,
+        unreadCount: _groupChats[index].unreadCount,
+      );
+      // Move to top
+      final group = _groupChats.removeAt(index);
+      _groupChats.insert(0, group);
+      notifyListeners();
+    }
+  }
 }
