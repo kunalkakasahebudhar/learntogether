@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/providers/home_provider.dart';
 import 'package:learntogether/providers/auth_provider.dart';
@@ -66,6 +67,11 @@ class App extends StatelessWidget {
               Locale('fr', 'FR'),
               Locale('de', 'DE'),
               Locale('hi', 'IN'),
+            ],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
             ],
             navigatorKey: NavigationService.navigatorKey,
             initialRoute: AppRoutes.splash,
