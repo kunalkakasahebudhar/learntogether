@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 enum MessageType { text, image, voice, file }
 
 enum MessageStatus { sending, sent, delivered, read }

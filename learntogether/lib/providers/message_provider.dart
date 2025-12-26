@@ -39,7 +39,7 @@ class MessageProvider extends ChangeNotifier {
         lastMessage: 'Thanks for the help!',
         timestamp: now.subtract(const Duration(minutes: 2)),
         unreadCount: 2,
-        isOnline: true,
+        isOnline: true, // Online
       ),
       Message(
         id: '2',
@@ -49,7 +49,7 @@ class MessageProvider extends ChangeNotifier {
         lastMessage: 'Can you share the notes?',
         timestamp: now.subtract(const Duration(minutes: 15)),
         unreadCount: 0,
-        isOnline: true,
+        isOnline: false, // Offline
       ),
       Message(
         id: '3',
@@ -59,7 +59,7 @@ class MessageProvider extends ChangeNotifier {
         lastMessage: 'See you in the study room!',
         timestamp: now.subtract(const Duration(hours: 1)),
         unreadCount: 1,
-        isOnline: false,
+        isOnline: false, // Offline
       ),
       Message(
         id: '4',
@@ -69,7 +69,7 @@ class MessageProvider extends ChangeNotifier {
         lastMessage: 'Great explanation!',
         timestamp: now.subtract(const Duration(hours: 3)),
         unreadCount: 0,
-        isOnline: true,
+        isOnline: true, // Online
       ),
       Message(
         id: '5',
@@ -79,7 +79,7 @@ class MessageProvider extends ChangeNotifier {
         lastMessage: "Let's schedule a session",
         timestamp: now.subtract(const Duration(days: 1)),
         unreadCount: 0,
-        isOnline: false,
+        isOnline: false, // Offline
       ),
     ];
     notifyListeners();
@@ -331,6 +331,24 @@ class MessageProvider extends ChangeNotifier {
       // Move to top
       final group = _groupChats.removeAt(index);
       _groupChats.insert(0, group);
+      notifyListeners();
+    }
+  }
+
+  // Toggle user online/offline status
+  void toggleUserOnlineStatus(String userId, bool isOnline) {
+    final index = _messages.indexWhere((m) => m.senderId == userId);
+    if (index != -1) {
+      _messages[index] = Message(
+        id: _messages[index].id,
+        senderId: _messages[index].senderId,
+        senderName: _messages[index].senderName,
+        senderAvatar: _messages[index].senderAvatar,
+        lastMessage: _messages[index].lastMessage,
+        timestamp: _messages[index].timestamp,
+        unreadCount: _messages[index].unreadCount,
+        isOnline: isOnline,
+      );
       notifyListeners();
     }
   }

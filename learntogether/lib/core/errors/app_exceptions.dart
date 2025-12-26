@@ -10,16 +10,16 @@ class AppException implements Exception {
 }
 
 class NetworkException extends AppException {
-  NetworkException([String message = 'Network error occurred'])
-    : super(message, code: 'NETWORK_ERROR');
+  NetworkException([super.message = 'Network error occurred'])
+    : super(code: 'NETWORK_ERROR');
 }
 
 class AuthException extends AppException {
-  AuthException([String message = 'Authentication failed'])
-    : super(message, code: 'AUTH_ERROR');
+  AuthException([super.message = 'Authentication failed'])
+    : super(code: 'AUTH_ERROR');
 }
 
 class ValidationException extends AppException {
-  ValidationException([String message = 'Validation failed'])
-    : super(message, code: 'VALIDATION_ERROR');
+  ValidationException([super.message = 'Validation failed'])
+    : super(code: 'VALIDATION_ERROR');
 }

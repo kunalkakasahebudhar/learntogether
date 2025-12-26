@@ -131,7 +131,11 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.search, color: Colors.white.withValues(alpha: 0.8), size: 22),
+            Icon(
+              Icons.search,
+              color: Colors.white.withValues(alpha: 0.8),
+              size: 22,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(

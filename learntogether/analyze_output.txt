@@ -1,0 +1,14 @@
+﻿Analyzing learntogether...                                      
+
+   info - The private field _savedRooms could be 'final' - lib\providers\study_room_provider.dart:27:19 - prefer_final_fields
+   info - Unnecessary instance of 'Container' - lib\screens\auth\signup_widget.dart:178:9 - avoid_unnecessary_containers
+   info - Don't use 'BuildContext's across async gaps - lib\screens\messages\create_group_screen.dart:404:30 - use_build_context_synchronously
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:182:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:183:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:197:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\controllers\profile_controller.dart:198:19 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_screen.dart:483:17 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_screen.dart:485:17 - deprecated_member_use
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_screen.dart:513:17 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\profile\settings_screen.dart:515:17 - deprecated_member_use
+

@@ -16,7 +16,8 @@ class ProfileController {
 
   // Initialize profile screen
   Future<void> initialize() async {
-    await profileProvider.loadUserData();
+    // Profile data is already loaded in ProfileProvider
+    debugPrint('Profile initialized');
   }
 
   // Handle edit profile tap
@@ -60,12 +61,14 @@ class ProfileController {
 
   // Handle notifications toggle
   void onNotificationsToggled(bool value) {
-    profileProvider.toggleNotifications(value);
+    // TODO: Implement notifications toggle in ProfileProvider
+    debugPrint('Notifications toggled: $value');
   }
 
   // Handle privacy toggle
   void onPrivacyToggled(bool value) {
-    profileProvider.togglePrivacy(value);
+    // TODO: Implement privacy toggle in ProfileProvider
+    debugPrint('Privacy toggled: $value');
   }
 
   // Handle theme tap
@@ -84,8 +87,7 @@ class ProfileController {
   Future<void> onLogoutTapped(BuildContext context) async {
     final confirmed = await showLogoutConfirmDialog(context);
     if (confirmed == true) {
-      await profileProvider.logout();
-      // TODO: Navigate to auth screen
+      // TODO: Implement logout in AuthProvider
       debugPrint('User logged out');
     }
   }
@@ -94,20 +96,22 @@ class ProfileController {
   Future<void> updateProfile({
     String? name,
     String? email,
-    String? phone,
-    String? bio,
+    String? avatar,
+    String? studyLevel,
+    List<String>? interestedSubjects,
   }) async {
     profileProvider.updateProfile(
       name: name,
       email: email,
-      phone: phone,
-      bio: bio,
+      avatar: avatar,
+      studyLevel: studyLevel,
+      interestedSubjects: interestedSubjects,
     );
   }
 
-  // Update profile image
-  Future<void> updateProfileImage(String imagePath) async {
-    profileProvider.updateProfileImage(imagePath);
+  // Update profile image (avatar)
+  Future<void> updateProfileImage(String avatar) async {
+    profileProvider.updateAvatar(avatar);
   }
 
   // Show upload notes dialog
@@ -161,36 +165,50 @@ class ProfileController {
 
   // Show theme dialog
   void showThemeDialog(BuildContext context) {
+    String selectedTheme = 'Light'; // Default theme
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Select Theme'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              title: const Text('Light'),
-              value: 'Light',
-              groupValue: profileProvider.selectedTheme,
-              onChanged: (value) {
-                if (value != null) {
-                  profileProvider.changeTheme(value);
-                  Navigator.pop(context);
-                }
-              },
-            ),
-            RadioListTile<String>(
-              title: const Text('Dark'),
-              value: 'Dark',
-              groupValue: profileProvider.selectedTheme,
-              onChanged: (value) {
-                if (value != null) {
-                  profileProvider.changeTheme(value);
-                  Navigator.pop(context);
-                }
-              },
-            ),
-          ],
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<String>(
+                  title: const Text('Light'),
+                  value: 'Light',
+                  groupValue: selectedTheme,
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        selectedTheme = value;
+                      });
+                      // TODO: Implement theme change
+                      debugPrint('Theme changed to: $value');
+                      Navigator.pop(context);
+                    }
+                  },
+                ),
+                RadioListTile<String>(
+                  title: const Text('Dark'),
+                  value: 'Dark',
+                  groupValue: selectedTheme,
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        selectedTheme = value;
+                      });
+                      // TODO: Implement theme change
+                      debugPrint('Theme changed to: $value');
+                      Navigator.pop(context);
+                    }
+                  },
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

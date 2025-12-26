@@ -62,7 +62,11 @@ class GroupChat {
       'id': id,
       'name': name,
       'iconCode': icon.codePoint,
-      'iconColor': iconColor.value,
+      'iconColor':
+          (iconColor.a * 255).round() << 24 |
+          (iconColor.r * 255).round() << 16 |
+          (iconColor.g * 255).round() << 8 |
+          (iconColor.b * 255).round(),
       'lastMessage': lastMessage,
       'lastMessageSender': lastMessageSender,
       'timestamp': timestamp.toIso8601String(),

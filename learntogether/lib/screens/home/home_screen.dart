@@ -5,15 +5,14 @@ import 'package:provider/provider.dart';
 import 'package:learntogether/constants/colors.dart';
 import 'package:learntogether/providers/home_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
-import 'package:learntogether/providers/notification_provider.dart';
 import 'package:learntogether/providers/meeting_provider.dart';
 import 'package:learntogether/providers/app_provider.dart';
+import 'package:learntogether/providers/profile_provider.dart';
 import 'package:learntogether/screens/home/widgets/bottom_nav_bar.dart';
 import 'package:learntogether/screens/profile/profile_screen.dart';
 import 'package:learntogether/screens/messages/messages_screen.dart';
 import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 import 'package:learntogether/screens/meetings/meetings_screen.dart';
-import 'package:learntogether/screens/notifications/notifications_screen.dart';
 import 'package:learntogether/screens/home/today_goals_screen.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
@@ -184,108 +183,46 @@ class HomeScreen extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Consumer<ProfileProvider>(
+          builder: (context, profileProvider, child) {
+            final firstName = profileProvider.userProfile.name.split(' ').first;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Text(
-                    'Hello, Alex! 👋',
-                    style: GoogleFonts.poppins(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        24,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Hello, $firstName! 👋',
+                        style: GoogleFonts.poppins(
+                          fontSize: ResponsiveHelper.getResponsiveFontSize(
+                            context,
+                            24,
+                          ),
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Let's make today productive!",
+                  style: GoogleFonts.poppins(
+                    fontSize: ResponsiveHelper.getResponsiveFontSize(
+                      context,
+                      14,
+                    ),
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                Consumer<NotificationProvider>(
-                  builder: (context, notificationProvider, child) {
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const NotificationsScreen(),
-                          ),
-                        );
-                      },
-                      child: Stack(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(
-                              ResponsiveHelper.getResponsivePadding(
-                                context,
-                                10,
-                              ),
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.notifications_outlined,
-                              color: Colors.white,
-                              size: ResponsiveHelper.getIconSize(context, 24),
-                            ),
-                          ),
-                          if (notificationProvider.unreadCount > 0)
-                            Positioned(
-                              right: 8,
-                              top: 8,
-                              child: PulseAnimation(
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  constraints: const BoxConstraints(
-                                    minWidth: 18,
-                                    minHeight: 18,
-                                  ),
-                                  child: Text(
-                                    '${notificationProvider.unreadCount}',
-                                    style: GoogleFonts.poppins(
-                                      fontSize:
-                                          ResponsiveHelper.getResponsiveFontSize(
-                                            context,
-                                            10,
-                                          ),
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "Let's make today productive!",
-              style: GoogleFonts.poppins(
-                fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
-                color: Colors.white.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

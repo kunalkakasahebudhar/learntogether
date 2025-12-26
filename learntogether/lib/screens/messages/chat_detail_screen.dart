@@ -817,14 +817,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   void _markAllMessagesAsRead() {
     // Mark all messages in this chat as read
     final chatProvider = context.read<ChatProvider>();
-    final messages = chatProvider.currentChatMessages;
 
     // This will trigger the ChatProvider to mark messages as read
     // The actual implementation would update message status to read
     Future.delayed(const Duration(milliseconds: 500), () {
       // Simulate marking messages as read
       if (mounted) {
-        chatProvider.notifyListeners();
+        chatProvider.markAsRead(widget.chatId);
       }
     });
   }

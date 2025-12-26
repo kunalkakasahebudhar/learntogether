@@ -130,7 +130,10 @@ class MessagesScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: Row(
         children: [
@@ -554,7 +557,10 @@ class MessagesScreen extends StatelessWidget {
             height: ResponsiveHelper.getIconSize(context, 56),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [group.iconColor, group.iconColor.withValues(alpha: 0.7)],
+                colors: [
+                  group.iconColor,
+                  group.iconColor.withValues(alpha: 0.7),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -711,13 +717,15 @@ class MessagesScreen extends StatelessWidget {
                   selectedIds is List<String> &&
                   selectedIds.isNotEmpty) {
                 // Navigate to create group screen
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        CreateGroupScreen(selectedContactIds: selectedIds),
-                  ),
-                );
+                if (context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          CreateGroupScreen(selectedContactIds: selectedIds),
+                    ),
+                  );
+                }
               }
             }
           },

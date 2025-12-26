@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:learntogether/core/utils/responsive_helper.dart';
 
 enum CallState { connecting, ringing, connected, ended }
 

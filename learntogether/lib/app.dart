@@ -7,10 +7,11 @@ import 'package:learntogether/providers/study_room_provider.dart';
 import 'package:learntogether/providers/verification_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/providers/meeting_provider.dart';
-import 'package:learntogether/providers/notification_provider.dart';
 import 'package:learntogether/providers/chat_provider.dart';
 import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/app_provider.dart';
+import 'package:learntogether/providers/achievement_provider.dart';
+import 'package:learntogether/providers/settings_provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 import 'services/navigation_service.dart';
@@ -34,6 +35,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ProfileProvider()),
@@ -41,29 +43,44 @@ class App extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => VerificationProvider()),
         ChangeNotifierProvider(create: (_) => MessageProvider()),
         ChangeNotifierProvider(create: (_) => MeetingProvider()),
-        ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => ContactProvider()),
         ChangeNotifierProvider(create: (_) => AppProvider()..startSession()),
+        ChangeNotifierProvider(create: (_) => AchievementProvider()),
       ],
-      child: MaterialApp(
-        title: 'LearnTogether',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.light,
-        navigatorKey: NavigationService.navigatorKey,
-        initialRoute: AppRoutes.splash,
-        routes: {
-          AppRoutes.splash: (context) => const SplashScreen(),
-          AppRoutes.onboarding: (context) => const OnboardingScreen(),
-          AppRoutes.auth: (context) => const AuthScreen(),
-          AppRoutes.verification: (context) => const VerificationScreen(),
-          AppRoutes.success: (context) => const SuccessScreen(),
-          AppRoutes.home: (context) => const HomeScreen(),
-          AppRoutes.createRoom: (context) => const CreateRoomScreen(),
-          AppRoutes.joinRoom: (context) => const JoinRoomScreen(),
-          AppRoutes.uploadNotes: (context) => const UploadNotesScreen(),
+      child: Consumer<SettingsProvider>(
+        builder: (context, settingsProvider, child) {
+          return MaterialApp(
+            title: 'LearnTogether',
+            debugShowCheckedModeBanner: false,
+            theme: settingsProvider.isDarkMode
+                ? AppTheme.darkTheme
+                : AppTheme.lightTheme,
+            themeMode: settingsProvider.isDarkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
+            locale: settingsProvider.locale,
+            supportedLocales: const [
+              Locale('en', 'US'),
+              Locale('es', 'ES'),
+              Locale('fr', 'FR'),
+              Locale('de', 'DE'),
+              Locale('hi', 'IN'),
+            ],
+            navigatorKey: NavigationService.navigatorKey,
+            initialRoute: AppRoutes.splash,
+            routes: {
+              AppRoutes.splash: (context) => const SplashScreen(),
+              AppRoutes.onboarding: (context) => const OnboardingScreen(),
+              AppRoutes.auth: (context) => const AuthScreen(),
+              AppRoutes.verification: (context) => const VerificationScreen(),
+              AppRoutes.success: (context) => const SuccessScreen(),
+              AppRoutes.home: (context) => const HomeScreen(),
+              AppRoutes.createRoom: (context) => const CreateRoomScreen(),
+              AppRoutes.joinRoom: (context) => const JoinRoomScreen(),
+              AppRoutes.uploadNotes: (context) => const UploadNotesScreen(),
+            },
+          );
         },
       ),
     );

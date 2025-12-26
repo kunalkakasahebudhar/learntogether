@@ -212,42 +212,34 @@ class _LoginWidgetState extends State<LoginWidget> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          // Removing manual decoration for Container here to let TextFormField handle decoration
-          // But maintaining standard look. TextFormField's behavior with errorText changes height.
-          // Let's keep it simple: Use TextFormField inside standard decoration or just rely on InputDecorator.
-          // For design matching: The original design had a filled grey box.
-          // TextFormField default error display pushes layout.
-          // We can use `filled: true` and `fillColor`.
-          child: TextFormField(
-            controller: controller,
-            obscureText: isObscured,
-            validator: validator,
-            style: GoogleFonts.poppins(fontSize: 14),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: GoogleFonts.poppins(color: Colors.grey),
-              filled: true,
-              fillColor: const Color(0xFFF5F5F5),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-              suffixIcon: isPassword
-                  ? IconButton(
-                      icon: Icon(
-                        isObscured ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
-                        size: 20,
-                      ),
-                      onPressed: onToggleVisibility,
-                    )
-                  : null,
+        TextFormField(
+          controller: controller,
+          obscureText: isObscured,
+          validator: validator,
+          style: GoogleFonts.poppins(fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: GoogleFonts.poppins(color: Colors.grey),
+            filled: true,
+            fillColor: const Color(0xFFF5F5F5),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
             ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            suffixIcon: isPassword
+                ? IconButton(
+                    icon: Icon(
+                      isObscured ? Icons.visibility_off : Icons.visibility,
+                      color: Colors.grey,
+                      size: 20,
+                    ),
+                    onPressed: onToggleVisibility,
+                  )
+                : null,
           ),
         ),
       ],

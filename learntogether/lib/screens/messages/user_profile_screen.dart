@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 
 class UserProfileScreen extends StatelessWidget {
