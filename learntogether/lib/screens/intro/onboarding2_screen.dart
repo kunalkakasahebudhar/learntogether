@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:learntogether/constants/colors.dart';
 
 class Onboarding2Screen extends StatelessWidget {
   const Onboarding2Screen({super.key});
@@ -38,7 +37,7 @@ class Onboarding2Screen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: AppColors.textGrey,
+              color: Theme.of(context).textTheme.bodySmall?.color,
               height: 1.5,
             ),
           ),

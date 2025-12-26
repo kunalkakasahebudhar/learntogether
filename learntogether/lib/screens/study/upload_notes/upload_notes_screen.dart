@@ -43,9 +43,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF8F9FE),
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
           ),
@@ -65,7 +65,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 32),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: const Color(0xFF6399FF).withValues(alpha: 0.2),
@@ -74,7 +74,11 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6399FF).withValues(alpha: 0.04),
+                        color: Colors.black.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.3
+                              : 0.04,
+                        ),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -102,7 +106,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
-                          color: const Color(0xFF2D3748),
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -110,7 +114,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                         'PDF, DOC, PPT, Images',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
-                          color: const Color(0xFFA0AEC0),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
 
@@ -139,7 +143,9 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                                   _controller.selectedFileName!,
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
-                                    color: const Color(0xFF2D3748),
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -206,7 +212,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
       style: GoogleFonts.poppins(
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: const Color(0xFF2D3748),
+        color: Theme.of(context).textTheme.titleLarge?.color,
       ),
     );
   }
@@ -232,7 +238,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
         controller: controller,
         style: GoogleFonts.poppins(
           fontSize: 14,
-          color: const Color(0xFF2D3748),
+          color: Theme.of(context).textTheme.bodyLarge?.color,
         ),
         decoration: InputDecoration(
           hintText: hint,
@@ -285,7 +291,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                 subject,
                 style: GoogleFonts.poppins(
                   fontSize: 14,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
               ),
             );
@@ -390,7 +396,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? const Color(0xFF6399FF) : Colors.transparent,
@@ -422,7 +428,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                     title,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF2D3748),
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                       fontSize: 14,
                     ),
                   ),
@@ -475,7 +481,7 @@ class _UploadNotesScreenState extends State<UploadNotesScreen> {
                   'Notes uploaded successfully',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontSize: 15,
                   ),
                 ),

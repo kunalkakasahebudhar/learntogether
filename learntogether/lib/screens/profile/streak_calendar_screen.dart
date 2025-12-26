@@ -108,9 +108,9 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
               _buildHeader(context, currentStreak),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -216,11 +216,15 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -234,7 +238,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.titleLarge?.color,
             ),
           ),
           const SizedBox(height: 12),
@@ -275,7 +279,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
           label,
           style: GoogleFonts.poppins(
             fontSize: 12,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
       ],
@@ -285,11 +289,15 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
   Widget _buildCalendar(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -308,7 +316,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
           titleTextStyle: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleLarge?.color,
           ),
           leftChevronIcon: const Icon(
             Icons.chevron_left,
@@ -323,12 +331,12 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
           weekdayStyle: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
           weekendStyle: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
         calendarStyle: CalendarStyle(
@@ -342,15 +350,17 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
           ),
           defaultTextStyle: GoogleFonts.poppins(
             fontSize: 14,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
           weekendTextStyle: GoogleFonts.poppins(
             fontSize: 14,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
           outsideTextStyle: GoogleFonts.poppins(
             fontSize: 14,
-            color: const Color(0xFF9CA3AF),
+            color: Theme.of(
+              context,
+            ).textTheme.bodySmall?.color?.withValues(alpha: 0.5),
           ),
         ),
         calendarBuilders: CalendarBuilders(
@@ -408,9 +418,9 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
                 fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                 color: isSelected
                     ? Colors.white
-                    : isFuture
-                    ? const Color(0xFF9CA3AF)
-                    : const Color(0xFF2D3748),
+                    : Theme.of(context).textTheme.bodyLarge?.color?.withValues(
+                        alpha: isFuture ? 0.3 : 1.0,
+                      ),
               ),
             ),
           ),
@@ -446,7 +456,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -458,7 +468,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF9CA3AF),
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
           ],
@@ -469,11 +479,15 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -489,7 +503,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.titleLarge?.color,
                 ),
               ),
               Container(
@@ -586,7 +600,7 @@ class _StreakCalendarScreenState extends State<StreakCalendarScreen> {
             label,
             style: GoogleFonts.poppins(
               fontSize: 11,
-              color: const Color(0xFF6B7280),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
         ],

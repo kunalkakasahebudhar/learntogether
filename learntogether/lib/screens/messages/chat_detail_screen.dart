@@ -76,7 +76,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(context),
       body: Column(
         children: [
@@ -115,9 +115,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
       elevation: 0,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Color(0xFF2D3748)),
+        icon: Icon(
+          Icons.arrow_back,
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        ),
         onPressed: () => Navigator.pop(context),
       ),
       title: GestureDetector(
@@ -143,7 +146,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -179,7 +184,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF2D3748),
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -218,7 +223,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ),
         // More Options
         PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: Color(0xFF2D3748)),
+          icon: Icon(
+            Icons.more_vert,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
           onSelected: (value) {
             HapticFeedback.lightImpact();
             _handleMenuAction(value);
@@ -285,7 +293,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF2D3748),
+                color: Theme.of(context).textTheme.titleLarge?.color,
               ),
             ),
             const SizedBox(height: 8),
@@ -293,7 +301,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               'Start the conversation!',
               style: GoogleFonts.poppins(
                 fontSize: 14,
-                color: const Color(0xFF9CA3AF),
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
           ],
@@ -318,7 +326,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Center(
@@ -359,7 +367,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         message.timeString,
                         style: GoogleFonts.poppins(
                           fontSize: 11,
-                          color: const Color(0xFF9CA3AF),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                       if (isSentByMe) ...[
@@ -403,7 +411,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isSentByMe ? null : Colors.white,
+        color: isSentByMe ? null : Theme.of(context).cardColor,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(16),
           topRight: const Radius.circular(16),
@@ -412,7 +420,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -422,7 +434,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         message.content,
         style: GoogleFonts.poppins(
           fontSize: 14,
-          color: isSentByMe ? Colors.white : const Color(0xFF2D3748),
+          color: isSentByMe
+              ? Colors.white
+              : Theme.of(context).textTheme.bodyLarge?.color,
         ),
       ),
     );
@@ -461,7 +475,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   message.content,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: isSentByMe ? Colors.white : const Color(0xFF2D3748),
+                    color: isSentByMe
+                        ? Colors.white
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
               ),
@@ -482,11 +498,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isSentByMe ? null : Colors.white,
+        color: isSentByMe ? null : Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -514,7 +534,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             '${message.voiceDuration ?? 0}s',
             style: GoogleFonts.poppins(
               fontSize: 12,
-              color: isSentByMe ? Colors.white : const Color(0xFF2D3748),
+              color: isSentByMe
+                  ? Colors.white
+                  : Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
         ],
@@ -533,11 +555,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isSentByMe ? null : Colors.white,
+        color: isSentByMe ? null : Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -567,15 +593,20 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: isSentByMe ? Colors.white : const Color(0xFF2D3748),
+                  color: isSentByMe
+                      ? Colors.white
+                      : Theme.of(context).textTheme.bodyLarge?.color,
                 ),
               ),
               Text(
                 'Document',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  color: (isSentByMe ? Colors.white : const Color(0xFF2D3748))
-                      .withValues(alpha: 0.7),
+                  color:
+                      (isSentByMe
+                              ? Colors.white
+                              : Theme.of(context).textTheme.bodyLarge?.color)
+                          ?.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -588,18 +619,28 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   Widget _buildMessageStatusIcon(ChatMessage message) {
     switch (message.status) {
       case MessageStatus.sending:
-        return const SizedBox(
+        return SizedBox(
           width: 14,
           height: 14,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF9CA3AF)),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Theme.of(context).dividerColor,
+            ),
           ),
         );
       case MessageStatus.sent:
-        return const Icon(Icons.check, size: 16, color: Color(0xFF9CA3AF));
+        return Icon(
+          Icons.check,
+          size: 16,
+          color: Theme.of(context).textTheme.bodySmall?.color,
+        );
       case MessageStatus.delivered:
-        return const Icon(Icons.done_all, size: 16, color: Color(0xFF9CA3AF));
+        return Icon(
+          Icons.done_all,
+          size: 16,
+          color: Theme.of(context).textTheme.bodySmall?.color,
+        );
       case MessageStatus.read:
         return const Icon(
           Icons.done_all,
@@ -615,10 +656,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ResponsiveHelper.getResponsivePadding(context, 16),
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -636,7 +681,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F0),
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -652,16 +697,19 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FE),
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
                   controller: _messageController,
-                  style: GoogleFonts.poppins(fontSize: 14),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Type a message...',
                     hintStyle: GoogleFonts.poppins(
-                      color: const Color(0xFF9CA3AF),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -694,7 +742,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         )
                       : null,
                   color: _messageController.text.trim().isEmpty
-                      ? const Color(0xFFE0E0E0)
+                      ? Theme.of(context).dividerColor.withValues(alpha: 0.1)
                       : null,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: _messageController.text.trim().isNotEmpty
@@ -713,7 +761,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   Icons.send,
                   color: _messageController.text.trim().isNotEmpty
                       ? Colors.white
-                      : const Color(0xFF9CA3AF),
+                      : Theme.of(context).textTheme.bodySmall?.color,
                   size: 20,
                 ),
               ),
@@ -833,9 +881,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
@@ -848,7 +896,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -916,7 +964,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             label,
             style: GoogleFonts.poppins(
               fontSize: 12,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
         ],

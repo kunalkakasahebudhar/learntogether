@@ -65,7 +65,10 @@ class HomeScreen extends StatelessWidget {
         return Center(
           child: Text(
             'Coming Soon',
-            style: GoogleFonts.poppins(fontSize: 18, color: AppColors.textGrey),
+            style: GoogleFonts.poppins(
+              fontSize: 18,
+              color: Theme.of(context).textTheme.bodySmall?.color,
+            ),
           ),
         );
     }
@@ -304,7 +307,9 @@ class HomeScreen extends StatelessWidget {
                                         context,
                                         13,
                                       ),
-                                  color: AppColors.textGrey,
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.color,
                                 ),
                               ),
                             ],
@@ -334,9 +339,11 @@ class HomeScreen extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: completionPercentage,
                   minHeight: 8,
-                  backgroundColor: const Color(0xFFE8E8E8),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF6B5FFF),
+                  backgroundColor: Theme.of(
+                    context,
+                  ).dividerColor.withValues(alpha: 0.1),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
@@ -397,7 +404,7 @@ class HomeScreen extends StatelessWidget {
             Icon(
               icon,
               size: ResponsiveHelper.getIconSize(context, 18),
-              color: AppColors.textGrey,
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
             SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 4)),
             Flexible(
@@ -406,7 +413,7 @@ class HomeScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
               ),
             ),
@@ -417,7 +424,7 @@ class HomeScreen extends StatelessWidget {
           label,
           style: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
-            color: AppColors.textGrey,
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
           textAlign: TextAlign.center,
         ),
@@ -741,7 +748,9 @@ class HomeScreen extends StatelessWidget {
                         width: ResponsiveHelper.getIconSize(context, 50),
                         height: ResponsiveHelper.getIconSize(context, 50),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F0F0),
+                          color: Theme.of(
+                            context,
+                          ).dividerColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(

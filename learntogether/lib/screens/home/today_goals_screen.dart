@@ -12,12 +12,15 @@ class TodayGoalsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF2D3748)),
+          icon: Icon(
+            Icons.arrow_back,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -25,7 +28,7 @@ class TodayGoalsScreen extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),
       ),
@@ -57,7 +60,9 @@ class TodayGoalsScreen extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF2D3748),
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge?.color,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -65,7 +70,9 @@ class TodayGoalsScreen extends StatelessWidget {
                                 '$completedCount / ${todayGoals.length} completed',
                                 style: GoogleFonts.poppins(
                                   fontSize: 13,
-                                  color: const Color(0xFF9CA3AF),
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.color,
                                 ),
                               ),
                             ],
@@ -75,7 +82,7 @@ class TodayGoalsScreen extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF6B5FFF),
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ],
@@ -86,9 +93,11 @@ class TodayGoalsScreen extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: completionPercentage,
                           minHeight: 10,
-                          backgroundColor: const Color(0xFFE8E8E8),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF6B5FFF),
+                          backgroundColor: Theme.of(
+                            context,
+                          ).dividerColor.withValues(alpha: 0.1),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -114,7 +123,9 @@ class TodayGoalsScreen extends StatelessWidget {
                               'No goals for today',
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
-                                color: const Color(0xFF9CA3AF),
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.color,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -122,7 +133,9 @@ class TodayGoalsScreen extends StatelessWidget {
                               'Add goals in the Calendar tab',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
-                                color: const Color(0xFF9CA3AF),
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.color,
                               ),
                             ),
                           ],
@@ -163,7 +176,9 @@ class TodayGoalsScreen extends StatelessWidget {
     return AnimatedCard(
       padding: const EdgeInsets.all(16),
       borderRadius: BorderRadius.circular(16),
-      color: goal.isCompleted ? const Color(0xFFF0F9FF) : Colors.white,
+      color: goal.isCompleted
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05)
+          : Theme.of(context).cardColor,
       child: Row(
         children: [
           // Checkbox
@@ -177,12 +192,12 @@ class TodayGoalsScreen extends StatelessWidget {
               height: 24,
               decoration: BoxDecoration(
                 color: goal.isCompleted
-                    ? const Color(0xFF6B5FFF)
+                    ? Theme.of(context).colorScheme.primary
                     : Colors.transparent,
                 border: Border.all(
                   color: goal.isCompleted
-                      ? const Color(0xFF6B5FFF)
-                      : const Color(0xFFE0E0E0),
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).dividerColor,
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(6),
@@ -204,8 +219,8 @@ class TodayGoalsScreen extends StatelessWidget {
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: goal.isCompleted
-                        ? const Color(0xFF9CA3AF)
-                        : const Color(0xFF2D3748),
+                        ? Theme.of(context).textTheme.bodySmall?.color
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                     decoration: goal.isCompleted
                         ? TextDecoration.lineThrough
                         : null,
@@ -216,7 +231,7 @@ class TodayGoalsScreen extends StatelessWidget {
                     goal.time,
                     style: GoogleFonts.poppins(
                       fontSize: 13,
-                      color: const Color(0xFF9CA3AF),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
               ],
@@ -246,9 +261,11 @@ class TodayGoalsScreen extends StatelessWidget {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: goal.isCompleted
-                  ? const Color(0xFFE0E0E0)
-                  : const Color(0xFF6B5FFF),
-              foregroundColor: Colors.white,
+                  ? Theme.of(context).dividerColor.withValues(alpha: 0.1)
+                  : Theme.of(context).colorScheme.primary,
+              foregroundColor: goal.isCompleted
+                  ? Theme.of(context).textTheme.bodyLarge?.color
+                  : Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

@@ -54,9 +54,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF8F9FE),
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
           ),
@@ -69,11 +69,15 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               // Room Code Input (Floating Card Look)
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6399FF).withValues(alpha: 0.08),
+                      color: Colors.black.withValues(
+                        alpha: Theme.of(context).brightness == Brightness.dark
+                            ? 0.3
+                            : 0.08,
+                      ),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -84,7 +88,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                   textAlign: TextAlign.start,
                   style: GoogleFonts.poppins(
                     fontSize: 16,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
@@ -148,7 +152,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                   style: GoogleFonts.poppins(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.titleLarge?.color,
                   ),
                 ),
               ),
@@ -288,11 +292,15 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6399FF).withValues(alpha: 0.06),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.06,
+            ),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -320,7 +328,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
                 const SizedBox(height: 4),

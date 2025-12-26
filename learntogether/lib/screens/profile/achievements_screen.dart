@@ -11,7 +11,6 @@ class AchievementsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -28,10 +27,8 @@ class AchievementsScreen extends StatelessWidget {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF0F0F1E)
-                        : const Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -186,7 +183,7 @@ class AchievementsScreen extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: TabBar(
@@ -235,9 +232,7 @@ class AchievementsScreen extends StatelessWidget {
           'No achievements yet',
           style: GoogleFonts.poppins(
             fontSize: 16,
-            color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.grey[400]
-                : Colors.grey,
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
       );
@@ -274,7 +269,10 @@ class AchievementsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'No unlocked achievements yet',
-              style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey),
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                color: Theme.of(context).textTheme.bodySmall?.color,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -309,7 +307,6 @@ class AchievementsScreen extends StatelessWidget {
     final progress = provider.getProgress(achievement);
     final progressText = provider.getProgressText(achievement);
     final isUnlocked = achievement.isUnlocked;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: () {
@@ -320,12 +317,12 @@ class AchievementsScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF16213E) : Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isUnlocked
                 ? const Color(0xFFFFD700)
-                : Colors.grey.withValues(alpha: 0.2),
+                : Theme.of(context).dividerColor.withValues(alpha: 0.1),
             width: isUnlocked ? 2 : 1,
           ),
           boxShadow: [
@@ -376,10 +373,8 @@ class AchievementsScreen extends StatelessWidget {
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: isUnlocked
-                                ? (isDark
-                                      ? Colors.white
-                                      : const Color(0xFF2D3748))
-                                : Colors.grey,
+                                ? Theme.of(context).textTheme.bodyLarge?.color
+                                : Theme.of(context).textTheme.bodySmall?.color,
                           ),
                         ),
                       ),
@@ -397,8 +392,9 @@ class AchievementsScreen extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 13,
                       color: isUnlocked
-                          ? const Color(0xFF6B7280)
-                          : Colors.grey.withValues(alpha: 0.7),
+                          ? Theme.of(context).textTheme.bodySmall?.color
+                          : Theme.of(context).textTheme.bodySmall?.color
+                                ?.withValues(alpha: 0.7),
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -452,9 +448,8 @@ class AchievementsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Dialog(
-          backgroundColor: isDark ? const Color(0xFF16213E) : Colors.white,
+          backgroundColor: Theme.of(context).cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
@@ -485,7 +480,7 @@ class AchievementsScreen extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -494,7 +489,7 @@ class AchievementsScreen extends StatelessWidget {
                   achievement.description,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: const Color(0xFF6B7280),
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -534,9 +529,7 @@ class AchievementsScreen extends StatelessWidget {
                     'Progress: ${provider.getProgressText(achievement)}',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      color: isDark
-                          ? Colors.grey[400]
-                          : const Color(0xFF6B7280),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                   const SizedBox(height: 12),

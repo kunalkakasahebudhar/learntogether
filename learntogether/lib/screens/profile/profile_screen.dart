@@ -280,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 profile.email,
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
-                  color: const Color(0xFF6B7280),
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                 ),
               ),
               SizedBox(
@@ -347,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               'Study Level',
               style: GoogleFonts.poppins(
                 fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
-                color: const Color(0xFF6B7280),
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
             SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
@@ -409,7 +409,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     value: '${appProvider.weeklyTotal}',
                     label: 'Minutes/Week',
                     color: const Color(0xFF6B5FFF),
-                    bgColor: const Color(0xFFE8E5FF),
+                    bgColor: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.1),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -430,7 +432,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 value: '+25%',
                 label: 'Growth',
                 color: const Color(0xFF4CAF50),
-                bgColor: const Color(0xFFE8F5E9),
+                bgColor: Theme.of(
+                  context,
+                ).colorScheme.secondary.withValues(alpha: 0.1),
               ),
             ),
           ],
@@ -445,7 +449,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 value: '12',
                 label: 'Day Streak',
                 color: const Color(0xFFFF9800),
-                bgColor: const Color(0xFFFFF3E0),
+                bgColor: const Color(0xFFFF9800).withValues(alpha: 0.1),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -466,7 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     value: '${achievementProvider.unlockedCount}',
                     label: 'Achievements',
                     color: const Color(0xFFFFA726),
-                    bgColor: const Color(0xFFFFF3E0),
+                    bgColor: const Color(0xFFFFA726).withValues(alpha: 0.1),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -538,7 +542,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: GoogleFonts.poppins(
               fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
           SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 4)),
@@ -546,7 +550,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label,
             style: GoogleFonts.poppins(
               fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
-              color: const Color(0xFF6B7280),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
         ],
@@ -651,7 +655,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     barTouchData: BarTouchData(
                       enabled: true,
                       touchTooltipData: BarTouchTooltipData(
-                        getTooltipColor: (group) => const Color(0xFF2D3748),
+                        getTooltipColor: (group) =>
+                            Theme.of(context).brightness == Brightness.dark
+                            ? Theme.of(context).cardColor
+                            : const Color(0xFF2D3748),
                         tooltipRoundedRadius: 8,
                         getTooltipItem: (group, groupIndex, rod, rodIndex) {
                           final days = [
@@ -712,7 +719,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         : FontWeight.normal,
                                     color: isToday
                                         ? const Color(0xFF6B5FFF)
-                                        : const Color(0xFF6B7280),
+                                        : Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall?.color,
                                   ),
                                 ),
                               );
@@ -776,7 +785,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             context,
                             13,
                           ),
-                          color: const Color(0xFF6B7280),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                     ],

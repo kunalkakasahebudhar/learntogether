@@ -60,9 +60,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               _buildHeader(context),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -132,7 +132,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleLarge?.color,
           ),
         ),
         const SizedBox(height: 16),
@@ -145,7 +145,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3E0),
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: const Color(0xFF6B5FFF),
@@ -186,7 +188,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             'Tap to change avatar',
             style: GoogleFonts.poppins(
               fontSize: ResponsiveHelper.getResponsiveFontSize(context, 12),
-              color: const Color(0xFF6B7280),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
         ),
@@ -203,7 +205,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleMedium?.color,
           ),
         ),
         const SizedBox(height: 8),
@@ -212,9 +214,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: GoogleFonts.poppins(fontSize: 16),
           decoration: InputDecoration(
             hintText: 'Enter your name',
-            hintStyle: GoogleFonts.poppins(color: const Color(0xFF9CA3AF)),
+            hintStyle: GoogleFonts.poppins(
+              color: Theme.of(context).textTheme.bodySmall?.color,
+            ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Theme.of(context).cardColor,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -238,7 +242,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleMedium?.color,
           ),
         ),
         const SizedBox(height: 8),
@@ -248,9 +252,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: 'Enter your email',
-            hintStyle: GoogleFonts.poppins(color: const Color(0xFF9CA3AF)),
+            hintStyle: GoogleFonts.poppins(
+              color: Theme.of(context).textTheme.bodySmall?.color,
+            ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Theme.of(context).cardColor,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -274,7 +280,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleMedium?.color,
           ),
         ),
         const SizedBox(height: 8),
@@ -296,12 +302,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF6B5FFF) : Colors.white,
+                  color: isSelected
+                      ? const Color(0xFF6B5FFF)
+                      : Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
                         ? const Color(0xFF6B5FFF)
-                        : const Color(0xFFE5E7EB),
+                        : Theme.of(context).dividerColor,
                     width: 2,
                   ),
                 ),
@@ -310,7 +318,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                    color: isSelected
+                        ? Colors.white
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
               ),
@@ -356,9 +366,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       isScrollControlled: true,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
@@ -370,7 +380,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -380,7 +390,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF2D3748),
+                color: Theme.of(context).textTheme.titleLarge?.color,
               ),
             ),
             const SizedBox(height: 20),
@@ -391,7 +401,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     TabBar(
                       labelColor: const Color(0xFF6B5FFF),
-                      unselectedLabelColor: const Color(0xFF9CA3AF),
+                      unselectedLabelColor: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.color,
                       indicatorColor: const Color(0xFF6B5FFF),
                       labelStyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
@@ -443,7 +455,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             decoration: BoxDecoration(
               color: isSelected
                   ? const Color(0xFF6B5FFF).withValues(alpha: 0.2)
-                  : const Color(0xFFF3F4F6),
+                  : Theme.of(context).dividerColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isSelected

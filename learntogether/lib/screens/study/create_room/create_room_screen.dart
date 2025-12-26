@@ -43,9 +43,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 10),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF8F9FE),
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(30),
             topRight: Radius.circular(30),
           ),
@@ -107,7 +107,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       style: GoogleFonts.poppins(
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: const Color(0xFF2D3748),
+        color: Theme.of(context).textTheme.titleLarge?.color,
       ),
     );
   }
@@ -135,7 +135,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         maxLines: maxLines,
         style: GoogleFonts.poppins(
           fontSize: 14,
-          color: const Color(0xFF2D3748),
+          color: Theme.of(context).textTheme.bodyLarge?.color,
         ),
         decoration: InputDecoration(
           hintText: hint,
@@ -165,7 +165,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.white : Colors.white,
+              color: isSelected
+                  ? Theme.of(context).cardColor
+                  : Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected
@@ -175,7 +177,11 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF6399FF).withValues(alpha: 0.05),
+                  color: Colors.black.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark
+                        ? 0.2
+                        : 0.05,
+                  ),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -218,7 +224,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
             'Date & Time',
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -296,11 +302,17 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF6399FF) : Colors.white,
+                    color: isSelected
+                        ? const Color(0xFF6399FF)
+                        : Theme.of(context).cardColor,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6399FF).withValues(alpha: 0.1),
+                        color: Colors.black.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.3
+                              : 0.1,
+                        ),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -339,11 +351,15 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               decoration: BoxDecoration(
                 color: _controller.isUnlimited
                     ? const Color(0xFF6399FF)
-                    : Colors.white,
+                    : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6399FF).withValues(alpha: 0.1),
+                    color: Colors.black.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.3
+                          : 0.1,
+                    ),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -402,7 +418,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? const Color(0xFF6399FF) : Colors.transparent,
@@ -410,7 +426,11 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6399FF).withValues(alpha: 0.06),
+              color: Colors.black.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.3
+                    : 0.06,
+              ),
               blurRadius: 20,
               offset: const Offset(0, 5),
             ),
@@ -431,7 +451,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 text: TextSpan(
                   text: title,
                   style: GoogleFonts.poppins(
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -488,7 +508,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   'Room created successfully',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontSize: 15,
                   ),
                 ),
