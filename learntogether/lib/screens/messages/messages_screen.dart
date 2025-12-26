@@ -36,9 +36,9 @@ class MessagesScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF8F9FE),
-                        borderRadius: BorderRadius.only(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(30),
                           topRight: Radius.circular(30),
                         ),
@@ -448,7 +448,7 @@ class MessagesScreen extends StatelessWidget {
                             16,
                           ),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2D3748),
+                          color: Theme.of(context).textTheme.titleMedium?.color,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -589,7 +589,7 @@ class MessagesScreen extends StatelessWidget {
                             16,
                           ),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2D3748),
+                          color: Theme.of(context).textTheme.titleMedium?.color,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

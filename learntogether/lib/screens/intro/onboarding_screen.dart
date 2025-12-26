@@ -69,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   top: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(

@@ -41,9 +41,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             Expanded(
               child: Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF8F9FE),
-                  borderRadius: BorderRadius.only(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
                   ),
@@ -270,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 22),
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.titleLarge?.color,
                 ),
               ),
               SizedBox(
@@ -591,7 +591,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         16,
                       ),
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2D3748),
+                      color: Theme.of(context).textTheme.headlineSmall?.color,
                     ),
                   ),
                   Container(
@@ -789,7 +789,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         13,
                       ),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF2D3748),
+                      color: Theme.of(context).textTheme.headlineSmall?.color,
                     ),
                   ),
                 ],

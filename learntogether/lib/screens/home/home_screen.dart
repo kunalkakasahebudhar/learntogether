@@ -25,9 +25,7 @@ class HomeScreen extends StatelessWidget {
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
         return Scaffold(
-          backgroundColor: const Color(
-            0xFFF8F9FE,
-          ), // Light Blue Grey Background
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SafeArea(
             bottom: false,
             child: Stack(
@@ -291,7 +289,9 @@ class HomeScreen extends StatelessWidget {
                                         16,
                                       ),
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF2D3748),
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge?.color,
                                 ),
                               ),
                               Text(
@@ -431,7 +431,7 @@ class HomeScreen extends StatelessWidget {
       style: GoogleFonts.poppins(
         fontSize: ResponsiveHelper.getResponsiveFontSize(context, 18),
         fontWeight: FontWeight.bold,
-        color: const Color(0xFF2D3748),
+        color: Theme.of(context).textTheme.headlineSmall?.color,
       ),
     );
   }
@@ -568,11 +568,15 @@ class HomeScreen extends StatelessWidget {
         ResponsiveHelper.getResponsivePadding(context, 16),
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -602,7 +606,7 @@ class HomeScreen extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.titleSmall?.color,
               height: 1.3,
             ),
             maxLines: 2,
@@ -627,7 +631,7 @@ class HomeScreen extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: ResponsiveHelper.getResponsiveFontSize(context, 18),
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.headlineSmall?.color,
             ),
           ),
         ),
@@ -782,7 +786,9 @@ class HomeScreen extends StatelessWidget {
                               15,
                             ),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF2D3748),
+                            color: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.color,
                           ),
                         ),
                         Text(

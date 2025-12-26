@@ -133,18 +133,18 @@ class _LoginWidgetState extends State<LoginWidget> {
             // OR Divider
             Row(
               children: [
-                const Expanded(child: Divider(color: Color(0xFFE0E0E0))),
+                Expanded(child: Divider(color: Theme.of(context).dividerColor)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                     'Or',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      color: AppColors.textGrey,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                 ),
-                const Expanded(child: Divider(color: Color(0xFFE0E0E0))),
+                Expanded(child: Divider(color: Theme.of(context).dividerColor)),
               ],
             ),
             const SizedBox(height: 20),
@@ -208,7 +208,9 @@ class _LoginWidgetState extends State<LoginWidget> {
           style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            color: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
           ),
         ),
         const SizedBox(height: 8),
@@ -221,7 +223,9 @@ class _LoginWidgetState extends State<LoginWidget> {
             hintText: hint,
             hintStyle: GoogleFonts.poppins(color: Colors.grey),
             filled: true,
-            fillColor: const Color(0xFFF5F5F5),
+            fillColor: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white.withValues(alpha: 0.05)
+                : const Color(0xFFF5F5F5),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,

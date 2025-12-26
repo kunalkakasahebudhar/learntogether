@@ -39,9 +39,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
               ),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -137,7 +137,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                       16,
                     ),
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.titleMedium?.color,
                   ),
                 ),
                 IconButton(
@@ -175,7 +175,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                           context,
                           14,
                         ),
-                        color: const Color(0xFF9CA3AF),
+                        color: Theme.of(context).textTheme.titleMedium?.color,
                       ),
                     ),
                     SizedBox(
@@ -304,7 +304,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           defaultTextStyle: GoogleFonts.poppins(
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           weekendTextStyle: GoogleFonts.poppins(
@@ -368,7 +368,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                       14,
                     ),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.titleMedium?.color,
                   ),
                 ),
                 if (goal.time.isNotEmpty)
