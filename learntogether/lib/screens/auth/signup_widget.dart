@@ -171,7 +171,9 @@ class _SignupWidgetState extends State<SignupWidget> {
           style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            color: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
           ),
         ),
         const SizedBox(height: 8),
@@ -185,7 +187,9 @@ class _SignupWidgetState extends State<SignupWidget> {
               hintText: hint,
               hintStyle: GoogleFonts.poppins(color: Colors.grey),
               filled: true,
-              fillColor: const Color(0xFFF5F5F5),
+              fillColor: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : const Color(0xFFF5F5F5),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,

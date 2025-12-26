@@ -108,9 +108,9 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
               _buildHeader(context, monthlyTotal),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -208,11 +208,15 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.3
+                    : 0.05,
+              ),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -237,7 +241,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF2D3748),
+                color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
             ),
             IconButton(
@@ -293,7 +297,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
           border: isCurrentWeek
               ? Border.all(color: const Color(0xFF6B5FFF), width: 2)
@@ -302,7 +306,11 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
             BoxShadow(
               color: isCurrentWeek
                   ? const Color(0xFF6B5FFF).withValues(alpha: 0.2)
-                  : Colors.black.withValues(alpha: 0.05),
+                  : Colors.black.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.3
+                          : 0.05,
+                    ),
               blurRadius: isCurrentWeek ? 15 : 10,
               offset: const Offset(0, 2),
             ),
@@ -324,7 +332,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF2D3748),
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
                         ),
                         if (isCurrentWeek) ...[
@@ -423,7 +431,9 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                     0.0,
                     1.0,
                   ), // Goal: 420 min/week (60 min/day)
-                  backgroundColor: const Color(0xFFF3F4F6),
+                  backgroundColor: Theme.of(
+                    context,
+                  ).dividerColor.withValues(alpha: 0.1),
                   valueColor: AlwaysStoppedAnimation<Color>(
                     total >= 420
                         ? const Color(0xFF4CAF50)
@@ -440,7 +450,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                     '${((total / 420) * 100).toStringAsFixed(0)}% of weekly goal',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
-                      color: const Color(0xFF6B7280),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                   Text(
@@ -465,6 +475,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -482,7 +493,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -515,7 +526,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                       'Total Minutes',
                       style: GoogleFonts.poppins(
                         fontSize: 14,
-                        color: const Color(0xFF6B7280),
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
                   ],
@@ -600,7 +611,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
             label,
             style: GoogleFonts.poppins(
               fontSize: 11,
-              color: const Color(0xFF6B7280),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
         ],

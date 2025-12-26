@@ -16,11 +16,14 @@ class SuccessScreen extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 24),
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color:
+                      (Theme.of(context).textTheme.bodyLarge?.color ??
+                              Colors.black)
+                          .withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -45,7 +48,7 @@ class SuccessScreen extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textBlack,
+                    color: Theme.of(context).textTheme.headlineSmall?.color,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -54,7 +57,7 @@ class SuccessScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: AppColors.textGrey,
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
                 // Done Button

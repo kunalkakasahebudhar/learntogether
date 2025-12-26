@@ -174,15 +174,24 @@ class _AnimatedCardState extends State<AnimatedCard> {
             : Matrix4.identity(),
         padding: widget.padding,
         decoration: BoxDecoration(
-          color: widget.color ?? Colors.white,
+          color: widget.color ?? Theme.of(context).cardColor,
           borderRadius: widget.borderRadius ?? BorderRadius.circular(16),
           boxShadow:
               widget.boxShadow ??
               [
                 BoxShadow(
-                  color: Colors.black.withValues(
-                    alpha: _isPressed ? 0.02 : 0.05,
-                  ),
+                  color:
+                      (Theme.of(context).brightness == Brightness.dark
+                              ? Colors.black
+                              : Colors.black)
+                          .withValues(
+                            alpha: _isPressed
+                                ? 0.02
+                                : (Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? 0.3
+                                      : 0.05),
+                          ),
                   blurRadius: _isPressed ? 5 : 10,
                   offset: Offset(0, _isPressed ? 2 : 4),
                 ),

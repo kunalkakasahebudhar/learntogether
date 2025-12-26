@@ -36,9 +36,9 @@ class MessagesScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF8F9FE),
-                        borderRadius: BorderRadius.only(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(30),
                           topRight: Radius.circular(30),
                         ),
@@ -128,10 +128,10 @@ class MessagesScreen extends StatelessWidget {
         vertical: ResponsiveHelper.getResponsivePadding(context, 14),
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.3),
+          color: Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -229,7 +229,7 @@ class MessagesScreen extends StatelessWidget {
                   end: Alignment.bottomRight,
                 )
               : null,
-          color: isSelected ? null : Colors.white,
+          color: isSelected ? null : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             if (isSelected)
@@ -302,7 +302,7 @@ class MessagesScreen extends StatelessWidget {
                 'No messages yet',
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
-                  color: Colors.grey,
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                 ),
               ),
             ],
@@ -349,7 +349,7 @@ class MessagesScreen extends StatelessWidget {
                 'No groups yet',
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
-                  color: Colors.grey,
+                  color: Theme.of(context).textTheme.bodySmall?.color,
                 ),
               ),
             ],
@@ -400,7 +400,7 @@ class MessagesScreen extends StatelessWidget {
                 width: ResponsiveHelper.getIconSize(context, 56),
                 height: ResponsiveHelper.getIconSize(context, 56),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F0),
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
@@ -425,7 +425,10 @@ class MessagesScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFF4CAF50),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(
+                        color: Theme.of(context).cardColor,
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),
@@ -448,7 +451,7 @@ class MessagesScreen extends StatelessWidget {
                             16,
                           ),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2D3748),
+                          color: Theme.of(context).textTheme.titleMedium?.color,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -460,7 +463,7 @@ class MessagesScreen extends StatelessWidget {
                           context,
                           12,
                         ),
-                        color: const Color(0xFF9CA3AF),
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
                   ],
@@ -589,7 +592,7 @@ class MessagesScreen extends StatelessWidget {
                             16,
                           ),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2D3748),
+                          color: Theme.of(context).textTheme.titleMedium?.color,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -605,7 +608,7 @@ class MessagesScreen extends StatelessWidget {
                           context,
                           12,
                         ),
-                        color: const Color(0xFF9CA3AF),
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
                   ],
@@ -676,7 +679,7 @@ class MessagesScreen extends StatelessWidget {
                       context,
                       12,
                     ),
-                    color: const Color(0xFF9CA3AF),
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
               ],

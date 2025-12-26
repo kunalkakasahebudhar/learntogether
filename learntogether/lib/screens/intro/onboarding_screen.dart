@@ -69,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   top: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(
@@ -151,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textGrey,
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
           ),

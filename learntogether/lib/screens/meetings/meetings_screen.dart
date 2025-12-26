@@ -39,9 +39,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
               ),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -137,7 +137,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                       16,
                     ),
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.titleMedium?.color,
                   ),
                 ),
                 IconButton(
@@ -175,7 +175,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                           context,
                           14,
                         ),
-                        color: const Color(0xFF9CA3AF),
+                        color: Theme.of(context).textTheme.titleMedium?.color,
                       ),
                     ),
                     SizedBox(
@@ -218,11 +218,15 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
         ResponsiveHelper.getResponsivePadding(context, 16),
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -259,16 +263,16 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
           titleTextStyle: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleLarge?.color,
           ),
           leftChevronIcon: Icon(
             Icons.chevron_left,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
             size: ResponsiveHelper.getIconSize(context, 24),
           ),
           rightChevronIcon: Icon(
             Icons.chevron_right,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
             size: ResponsiveHelper.getIconSize(context, 24),
           ),
         ),
@@ -276,12 +280,12 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
           weekdayStyle: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 12),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
           weekendStyle: GoogleFonts.poppins(
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 12),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF6B7280),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
         calendarStyle: CalendarStyle(
@@ -304,15 +308,17 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           defaultTextStyle: GoogleFonts.poppins(
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           weekendTextStyle: GoogleFonts.poppins(
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.titleLarge?.color,
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           outsideTextStyle: GoogleFonts.poppins(
-            color: const Color(0xFF9CA3AF),
+            color: Theme.of(
+              context,
+            ).textTheme.bodySmall?.color?.withValues(alpha: 0.5),
             fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
           ),
           markerDecoration: const BoxDecoration(
@@ -340,7 +346,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       borderRadius: BorderRadius.circular(16),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
+          color: Theme.of(context).colorScheme.primary.withValues(
+            alpha: Theme.of(context).brightness == Brightness.dark ? 0.3 : 0.1,
+          ),
           blurRadius: 10,
           offset: const Offset(0, 4),
         ),
@@ -368,7 +376,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                       14,
                     ),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.titleMedium?.color,
                   ),
                 ),
                 if (goal.time.isNotEmpty)
@@ -379,7 +387,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                         context,
                         12,
                       ),
-                      color: const Color(0xFF6B5FFF),
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
               ],

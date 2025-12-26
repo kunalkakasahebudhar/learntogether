@@ -339,11 +339,15 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
         width: 160,
         height: 160,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
+              color: Colors.black.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.4
+                    : 0.2,
+              ),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),

@@ -21,10 +21,14 @@ class CustomBottomNavBar extends StatelessWidget {
       height: 70 + bottomPadding,
       margin: const EdgeInsets.only(left: 0, right: 0, bottom: 0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.08,
+            ),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -109,7 +113,7 @@ class CustomBottomNavBar extends StatelessWidget {
                 key: ValueKey<bool>(isSelected),
                 color: isSelected
                     ? const Color(0xFF6B5FFF)
-                    : const Color(0xFF9CA3AF),
+                    : Theme.of(context).textTheme.bodySmall?.color,
                 size: ResponsiveHelper.getIconSize(context, 24),
               ),
             ),
@@ -121,7 +125,7 @@ class CustomBottomNavBar extends StatelessWidget {
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
                     ? const Color(0xFF6B5FFF)
-                    : const Color(0xFF9CA3AF),
+                    : Theme.of(context).textTheme.bodySmall?.color,
               ),
               child: Text(label),
             ),

@@ -42,7 +42,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -165,7 +165,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
   Widget _buildSelectedContactsChips() {
     return Container(
       height: 80,
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       child: Consumer<ContactProvider>(
         builder: (context, contactProvider, child) {
           return ListView.builder(
@@ -188,7 +188,9 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                           width: 50,
                           height: 50,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0F0F0),
+                            color: Theme.of(
+                              context,
+                            ).dividerColor.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -237,7 +239,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
 
   Widget _buildNewContactTile() {
     return Container(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: Container(
@@ -254,14 +256,14 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),
         subtitle: Text(
           'Add a new contact',
           style: GoogleFonts.poppins(
             fontSize: 14,
-            color: const Color(0xFF9CA3AF),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
         ),
         onTap: () {
@@ -276,7 +278,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
     final isSelected = _selectedContacts.contains(contact.id);
 
     return Container(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       margin: const EdgeInsets.only(bottom: 1),
       child: ListTile(
         leading: Stack(
@@ -285,7 +287,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -305,7 +307,10 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF4CAF50),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
+                    border: Border.all(
+                      color: Theme.of(context).cardColor,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -316,14 +321,14 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF2D3748),
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),
         subtitle: Text(
           contact.about ?? contact.phoneNumber,
           style: GoogleFonts.poppins(
             fontSize: 14,
-            color: const Color(0xFF9CA3AF),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -382,19 +387,28 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Add New Contact',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.titleLarge?.color,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
+              style: GoogleFonts.poppins(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
               decoration: InputDecoration(
                 labelText: 'Name',
-                labelStyle: GoogleFonts.poppins(),
+                labelStyle: GoogleFonts.poppins(
+                  color: Theme.of(context).textTheme.bodySmall?.color,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -403,9 +417,14 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: phoneController,
+              style: GoogleFonts.poppins(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
               decoration: InputDecoration(
                 labelText: 'Phone Number',
-                labelStyle: GoogleFonts.poppins(),
+                labelStyle: GoogleFonts.poppins(
+                  color: Theme.of(context).textTheme.bodySmall?.color,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -428,15 +447,17 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                   phoneController.text.isNotEmpty) {
                 // Add contact logic here
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Contact added successfully',
-                      style: GoogleFonts.poppins(),
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Contact added successfully',
+                        style: GoogleFonts.poppins(),
+                      ),
+                      behavior: SnackBarBehavior.floating,
                     ),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+                  );
+                }
               }
             },
             style: ElevatedButton.styleFrom(

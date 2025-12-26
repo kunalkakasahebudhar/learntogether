@@ -48,7 +48,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -78,7 +78,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         style: GoogleFonts.poppins(
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
         ),
       ),
     );
@@ -86,7 +86,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   Widget _buildGroupHeader() {
     return Container(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
@@ -96,10 +96,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               width: 70,
               height: 70,
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
+                color: Theme.of(context).dividerColor.withOpacity(0.1),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
+                  color: const Color(0xFF6B5FFF).withOpacity(0.3),
                   width: 2,
                 ),
               ),
@@ -118,17 +118,21 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
               decoration: InputDecoration(
                 hintText: 'Group name',
                 hintStyle: GoogleFonts.poppins(color: const Color(0xFF9CA3AF)),
                 border: UnderlineInputBorder(
                   borderSide: BorderSide(
-                    color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
+                    color: const Color(0xFF6B5FFF).withOpacity(0.3),
                   ),
                 ),
-                focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Color(0xFF6B5FFF), width: 2),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).cardColor,
+                    width: 2,
+                  ),
                 ),
               ),
               maxLength: 25,
@@ -142,7 +146,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   Widget _buildGroupMembers() {
     return Expanded(
       child: Container(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -194,8 +198,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                         leading: Container(
                           width: 50,
                           height: 50,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF0F0F0),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).dividerColor.withOpacity(0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -210,7 +216,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF2D3748),
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
                         ),
                         subtitle: Text(
@@ -251,9 +257,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
@@ -266,7 +272,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: Theme.of(context).dividerColor.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -276,6 +282,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
               ),
             ),
             const SizedBox(height: 20),
@@ -303,7 +310,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? const Color(0xFF6B5FFF).withValues(alpha: 0.1)
-                          : const Color(0xFFF0F0F0),
+                          : Theme.of(
+                              context,
+                            ).dividerColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected

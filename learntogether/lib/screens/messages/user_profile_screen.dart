@@ -34,9 +34,9 @@ class UserProfileScreen extends StatelessWidget {
               _buildHeader(context),
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F9FE),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
@@ -98,11 +98,15 @@ class UserProfileScreen extends StatelessWidget {
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: Colors.black.withValues(
+                        alpha: Theme.of(context).brightness == Brightness.dark
+                            ? 0.3
+                            : 0.1,
+                      ),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -134,7 +138,7 @@ class UserProfileScreen extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
           const SizedBox(height: 8),
@@ -152,7 +156,7 @@ class UserProfileScreen extends StatelessWidget {
             '@${userName.toLowerCase().replaceAll(' ', '_')}',
             style: GoogleFonts.poppins(
               fontSize: 14,
-              color: const Color(0xFF6B7280),
+              color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
         ],
@@ -252,17 +256,19 @@ class UserProfileScreen extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF2D3748),
+              color: Theme.of(context).textTheme.titleLarge?.color,
             ),
           ),
           const SizedBox(height: 16),
           _buildInfoCard(
+            context,
             icon: Icons.info_outline,
             title: 'Bio',
             subtitle: 'Passionate learner | Love to study together 📚',
           ),
           const SizedBox(height: 12),
           _buildInfoCard(
+            context,
             icon: Icons.email_outlined,
             title: 'Email',
             subtitle:
@@ -270,12 +276,14 @@ class UserProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _buildInfoCard(
+            context,
             icon: Icons.school_outlined,
             title: 'Education',
             subtitle: 'Computer Science Student',
           ),
           const SizedBox(height: 12),
           _buildInfoCard(
+            context,
             icon: Icons.location_on_outlined,
             title: 'Location',
             subtitle: 'New York, USA',
@@ -285,7 +293,8 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoCard({
+  Widget _buildInfoCard(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -293,11 +302,15 @@ class UserProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.3
+                  : 0.05,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -322,7 +335,7 @@ class UserProfileScreen extends StatelessWidget {
                   title,
                   style: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: const Color(0xFF9CA3AF),
+                    color: Theme.of(context).textTheme.bodySmall?.color,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -331,7 +344,7 @@ class UserProfileScreen extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF2D3748),
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
               ],
@@ -356,7 +369,7 @@ class UserProfileScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF2D3748),
+                  color: Theme.of(context).textTheme.titleLarge?.color,
                 ),
               ),
               TextButton(
@@ -384,11 +397,17 @@ class UserProfileScreen extends StatelessWidget {
                   width: 100,
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.image, size: 40, color: Colors.grey),
+                  child: Center(
+                    child: Icon(
+                      Icons.image,
+                      size: 40,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                    ),
                   ),
                 );
               },
@@ -404,9 +423,9 @@ class UserProfileScreen extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
@@ -419,7 +438,7 @@ class UserProfileScreen extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

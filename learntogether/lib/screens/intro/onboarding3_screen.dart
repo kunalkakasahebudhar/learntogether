@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:learntogether/constants/colors.dart';
 
 class Onboarding3Screen extends StatelessWidget {
   const Onboarding3Screen({super.key});
@@ -28,7 +27,7 @@ class Onboarding3Screen extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.textBlack,
+              color: Theme.of(context).textTheme.headlineSmall?.color,
               height: 1.2,
             ),
           ),

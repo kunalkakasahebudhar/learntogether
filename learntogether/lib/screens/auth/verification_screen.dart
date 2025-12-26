@@ -61,7 +61,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                     style: GoogleFonts.poppins(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                     ),
                   ),
                   Text(
@@ -84,7 +84,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   vertical: 20,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(
@@ -104,7 +104,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         style: GoogleFonts.poppins(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textBlack,
+                          color: Theme.of(
+                            context,
+                          ).textTheme.headlineSmall?.color,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -113,7 +115,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         textAlign: TextAlign.center,
                         style: GoogleFonts.poppins(
                           fontSize: 14,
-                          color: AppColors.textGrey,
+                          color: Theme.of(
+                            context,
+                          ).textTheme.headlineSmall?.color,
                         ),
                       ),
                       const SizedBox(height: 40),
@@ -125,10 +129,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           return Container(
                             width: 50,
                             height: 60,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F5),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : const Color(0xFFF5F5F5),
                             child: TextField(
                               controller: _controllers[index],
                               focusNode: _focusNodes[index],
