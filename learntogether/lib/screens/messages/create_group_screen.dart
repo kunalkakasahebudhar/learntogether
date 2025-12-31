@@ -6,6 +6,7 @@ import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/models/group_chat_model.dart';
 import 'package:learntogether/screens/messages/select_contact_screen.dart';
+import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 
 class CreateGroupScreen extends StatefulWidget {
   final List<String> selectedContactIds;
@@ -403,25 +404,37 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     // Ensure Groups tab is selected
     context.read<MessageProvider>().setDirectChatsSelected(false);
 
-    // Navigate back to messages screen (pop twice: CreateGroup -> SelectContact -> Messages)
-    Navigator.pop(context); // Pop CreateGroupScreen
-    Navigator.pop(context); // Pop SelectContactScreen
-
     // Show success message
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Group "${newGroup.name}" created successfully! 🎉',
-              style: GoogleFonts.poppins(),
-            ),
-            backgroundColor: const Color(0xFF4CAF50),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
-    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Group "${newGroup.name}" created successfully! 🎉',
+          style: GoogleFonts.poppins(),
+        ),
+        backgroundColor: const Color(0xFF4CAF50),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    // Store navigator reference before popping
+    final navigator = Navigator.of(context);
+
+    // Pop back to Messages screen
+    navigator.pop(); // Pop CreateGroupScreen
+    navigator.pop(); // Pop SelectContactScreen
+
+    // Navigate to chat screen using the stored navigator
+    navigator.push(
+      MaterialPageRoute(
+        builder: (context) => ChatDetailScreen(
+          chatId: newGroup.id,
+          chatName: newGroup.name,
+          chatAvatar: _selectedIcon,
+          isOnline: false,
+          isGroup: true,
+        ),
+      ),
+    );
   }
 }

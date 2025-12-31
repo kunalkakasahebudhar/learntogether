@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/providers/contact_provider.dart';
+import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/models/contact_model.dart';
 import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
@@ -360,7 +361,20 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               }
             });
           } else {
-            // Open chat with this contact
+            // Create or update the direct chat in MessageProvider
+            context.read<MessageProvider>().createOrUpdateDirectChat(
+              chatId: contact.id,
+              senderName: contact.name,
+              senderAvatar: contact.avatar,
+              lastMessage: 'Tap to start chatting',
+              isOnline: contact.isOnline,
+              unreadCount: 0,
+            );
+
+            // Switch to Direct Chats tab
+            context.read<MessageProvider>().setDirectChatsSelected(true);
+
+            // Navigate back and then to chat screen
             Navigator.pop(context);
             Navigator.push(
               context,

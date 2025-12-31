@@ -846,15 +846,25 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       type: MessageType.text,
     );
 
-    // Create or update chat in messages list
-    context.read<MessageProvider>().createOrUpdateDirectChat(
-      chatId: widget.chatId,
-      senderName: widget.chatName,
-      senderAvatar: widget.chatAvatar,
-      lastMessage: text,
-      isOnline: widget.isOnline,
-      unreadCount: 0, // No unread since we're in the chat
-    );
+    // Update the chat in messages list based on chat type
+    if (widget.isGroup) {
+      // Update group chat
+      context.read<MessageProvider>().updateGroupLastMessage(
+        widget.chatId,
+        text,
+        'You',
+      );
+    } else {
+      // Create or update direct chat
+      context.read<MessageProvider>().createOrUpdateDirectChat(
+        chatId: widget.chatId,
+        senderName: widget.chatName,
+        senderAvatar: widget.chatAvatar,
+        lastMessage: text,
+        isOnline: widget.isOnline,
+        unreadCount: 0, // No unread since we're in the chat
+      );
+    }
 
     _messageController.clear();
 
