@@ -97,6 +97,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Logout method
+  Future<void> logout() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // TODO: Implement actual logout API call if needed (e.g., Firebase signout)
+      await Future.delayed(const Duration(milliseconds: 500)); // Simulate work
+
+      reset();
+    } catch (e) {
+      _errorMessage = 'Logout failed: ${e.toString()}';
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   // Clear error
   void clearError() {
     _errorMessage = null;

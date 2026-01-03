@@ -146,9 +146,13 @@ class MessagesScreen extends StatelessWidget {
           Expanded(
             child: TextField(
               onChanged: (value) => messageProvider.searchMessages(value),
+              cursorColor: Colors.white,
+              cursorWidth: 2.0,
               style: GoogleFonts.poppins(
                 color: Colors.white,
                 fontSize: ResponsiveHelper.getResponsiveFontSize(context, 15),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
               ),
               decoration: InputDecoration(
                 hintText: 'Search messages...',
@@ -157,6 +161,10 @@ class MessagesScreen extends StatelessWidget {
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 15),
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                fillColor: Colors.transparent,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:learntogether/providers/profile_provider.dart';
 import 'package:learntogether/providers/auth_provider.dart';
+import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/config/app_routes.dart';
+import 'package:provider/provider.dart';
 
 /// Controller for ProfileScreen
 /// Handles business logic and coordinates between UI and providers
@@ -87,8 +89,22 @@ class ProfileController {
   Future<void> onLogoutTapped(BuildContext context) async {
     final confirmed = await showLogoutConfirmDialog(context);
     if (confirmed == true) {
-      // TODO: Implement logout in AuthProvider
-      debugPrint('User logged out');
+      if (context.mounted) {
+        final appProvider = Provider.of<AppProvider>(context, listen: false);
+
+        // End study session
+        appProvider.endSession();
+
+        // Perform logout
+        await authProvider.logout();
+
+        if (context.mounted) {
+          // Navigate to login/auth screen and clear stack
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(AppRoutes.auth, (route) => false);
+        }
+      }
     }
   }
 

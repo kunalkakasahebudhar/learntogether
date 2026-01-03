@@ -4,6 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/providers/settings_provider.dart';
+import 'package:learntogether/providers/auth_provider.dart';
+import 'package:learntogether/providers/app_provider.dart';
+import 'package:learntogether/config/app_routes.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -100,15 +103,6 @@ class SettingsScreen extends StatelessWidget {
                             icon: Icons.tune_outlined,
                             children: [
                               _buildLanguageTile(context, settingsProvider),
-                              _buildSwitchTile(
-                                context,
-                                title: 'Auto-play Videos',
-                                subtitle: 'Automatically play videos in feed',
-                                value: settingsProvider.autoPlayVideos,
-                                onChanged: (value) {
-                                  settingsProvider.toggleAutoPlayVideos(value);
-                                },
-                              ),
                             ],
                           ),
                           const SizedBox(height: 24),
@@ -153,11 +147,6 @@ class SettingsScreen extends StatelessWidget {
                                 context,
                                 title: 'Version',
                                 value: '1.0.0',
-                              ),
-                              _buildInfoTile(
-                                context,
-                                title: 'Build',
-                                value: '100',
                               ),
                             ],
                           ),
@@ -488,8 +477,76 @@ class SettingsScreen extends StatelessWidget {
                 },
               );
             }),
+            const Divider(),
+            ListTile(
+              title: Text('Custom Time', style: GoogleFonts.poppins()),
+              leading: Radio<int>(
+                value: -1,
+                groupValue:
+                    [30, 60, 90, 120].contains(provider.dailyGoalMinutes)
+                    ? 0
+                    : -1,
+                onChanged: (value) {
+                  _showCustomGoalInputDialog(context, provider);
+                },
+              ),
+              onTap: () => _showCustomGoalInputDialog(context, provider),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showCustomGoalInputDialog(
+    BuildContext context,
+    SettingsProvider provider,
+  ) {
+    final TextEditingController controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Custom Goal',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Minutes',
+            hintText: 'Enter minutes',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: GoogleFonts.poppins()),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final minutes = int.tryParse(controller.text);
+              if (minutes != null && minutes > 0) {
+                provider.setDailyGoal(minutes);
+                Navigator.pop(context); // Close input dialog
+                Navigator.pop(context); // Close selection dialog
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6B5FFF),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text(
+              'Set Goal',
+              style: GoogleFonts.poppins(color: Colors.white),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -546,9 +603,29 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
+            onPressed: () async {
+              // Show loading if needed, or just perform logout
+              final authProvider = Provider.of<AuthProvider>(
+                context,
+                listen: false,
+              );
+              final appProvider = Provider.of<AppProvider>(
+                context,
+                listen: false,
+              );
+
+              // End study session
+              appProvider.endSession();
+
               // Perform logout
+              await authProvider.logout();
+
+              if (context.mounted) {
+                // Navigate to login/auth screen and clear stack
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.auth, (route) => false);
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFEF5350),

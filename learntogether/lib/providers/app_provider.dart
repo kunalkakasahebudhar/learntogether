@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:learntogether/services/notification_service.dart';
 
 class AppProvider extends ChangeNotifier {
   DateTime? _sessionStartTime;
   int _totalMinutesToday = 0;
   DateTime _lastTrackedDate = DateTime.now();
+  bool _goalCompletedNotified = false;
 
   // Store daily minutes for the past 7 days (index 0 = today, 6 = 6 days ago)
   final List<int> _dailyMinutes = List.filled(7, 0);
@@ -48,6 +50,21 @@ class AppProvider extends ChangeNotifier {
     _updateTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
       updateSessionTime();
     });
+  }
+
+  void checkGoalCompletion(int goalMinutes) {
+    if (_goalCompletedNotified) return;
+
+    final currentTotal = getCurrentSessionMinutes();
+    if (currentTotal >= goalMinutes && goalMinutes > 0) {
+      _goalCompletedNotified = true;
+      NotificationService.showNotification(
+        id: 1,
+        title: 'Daily Goal Achieved! 🎉',
+        body:
+            'Congratulations! You have completed your study goal of $goalMinutes minutes.',
+      );
+    }
   }
 
   void endSession() {
@@ -103,6 +120,7 @@ class AppProvider extends ChangeNotifier {
       }
 
       _totalMinutesToday = 0;
+      _goalCompletedNotified = false;
       _lastTrackedDate = now;
       notifyListeners();
     }

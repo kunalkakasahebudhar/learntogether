@@ -98,6 +98,10 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                       fontSize: 15,
                     ),
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    fillColor: Colors.transparent,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 20,
