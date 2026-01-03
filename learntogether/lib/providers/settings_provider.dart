@@ -5,7 +5,6 @@ class SettingsProvider extends ChangeNotifier {
   String _selectedLanguage = 'English';
   bool _notificationsEnabled = true;
   bool _soundEnabled = true;
-  bool _autoPlayVideos = false;
   int _dailyGoalMinutes = 60;
 
   // Getters
@@ -13,7 +12,6 @@ class SettingsProvider extends ChangeNotifier {
   String get selectedLanguage => _selectedLanguage;
   bool get notificationsEnabled => _notificationsEnabled;
   bool get soundEnabled => _soundEnabled;
-  bool get autoPlayVideos => _autoPlayVideos;
   int get dailyGoalMinutes => _dailyGoalMinutes;
 
   // Get locale based on selected language
@@ -50,11 +48,6 @@ class SettingsProvider extends ChangeNotifier {
 
   void toggleSound(bool value) {
     _soundEnabled = value;
-    notifyListeners();
-  }
-
-  void toggleAutoPlayVideos(bool value) {
-    _autoPlayVideos = value;
     notifyListeners();
   }
 

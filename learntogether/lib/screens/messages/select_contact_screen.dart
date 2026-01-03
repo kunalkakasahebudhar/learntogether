@@ -152,6 +152,10 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                     fontSize: 15,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  fillColor: Colors.transparent,
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -459,15 +463,38 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
             onPressed: () {
               if (nameController.text.isNotEmpty &&
                   phoneController.text.isNotEmpty) {
-                // Add contact logic here
+                final avatars = [
+                  '👤',
+                  '🧑',
+                  '👱',
+                  '👨',
+                  '👩',
+                  '🤖',
+                  '🐱',
+                  '🐶',
+                ];
+                final newContact = Contact(
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  name: nameController.text.trim(),
+                  phoneNumber: phoneController.text.trim(),
+                  avatar: (avatars..shuffle()).first,
+                  email:
+                      '${nameController.text.trim().toLowerCase().replaceAll(' ', '.')}@example.com',
+                  isOnline: false,
+                  about: 'Available',
+                );
+
+                context.read<ContactProvider>().addContact(newContact);
                 Navigator.pop(context);
+
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Contact added successfully',
+                        'Contact "${newContact.name}" added successfully! 🎉',
                         style: GoogleFonts.poppins(),
                       ),
+                      backgroundColor: const Color(0xFF4CAF50),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );

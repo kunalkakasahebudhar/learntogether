@@ -13,6 +13,7 @@ import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/providers/achievement_provider.dart';
 import 'package:learntogether/providers/settings_provider.dart';
+import 'package:learntogether/providers/focus_provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 import 'services/navigation_service.dart';
@@ -27,6 +28,7 @@ import 'package:learntogether/screens/home/home_screen.dart';
 import 'package:learntogether/screens/study/create_room/create_room_screen.dart';
 import 'package:learntogether/screens/study/join_room/join_room_screen.dart';
 import 'package:learntogether/screens/study/upload_notes/upload_notes_screen.dart';
+import 'package:learntogether/screens/focus/focus_screen.dart';
 
 // Root widget (MaterialApp, themes, routes)
 class App extends StatelessWidget {
@@ -48,6 +50,7 @@ class App extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ContactProvider()),
         ChangeNotifierProvider(create: (_) => AppProvider()..startSession()),
         ChangeNotifierProvider(create: (_) => AchievementProvider()),
+        ChangeNotifierProvider(create: (_) => FocusProvider()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
@@ -85,6 +88,7 @@ class App extends StatelessWidget {
               AppRoutes.createRoom: (context) => const CreateRoomScreen(),
               AppRoutes.joinRoom: (context) => const JoinRoomScreen(),
               AppRoutes.uploadNotes: (context) => const UploadNotesScreen(),
+              AppRoutes.focus: (context) => const FocusScreen(),
             },
           );
         },

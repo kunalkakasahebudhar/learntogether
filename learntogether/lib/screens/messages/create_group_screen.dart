@@ -422,7 +422,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
     // Pop back to Messages screen
     navigator.pop(); // Pop CreateGroupScreen
-    navigator.pop(); // Pop SelectContactScreen
 
     // Navigate to chat screen using the stored navigator
     navigator.push(

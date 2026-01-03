@@ -47,17 +47,18 @@ class CustomBottomNavBar extends StatelessWidget {
             ),
             _buildNavItem(
               context: context,
-              icon: Icons.chat_bubble_outline,
-              selectedIcon: Icons.chat_bubble,
-              label: 'Chats',
-              index: 2,
-            ),
-            _buildNavItem(
-              context: context,
               icon: Icons.calendar_today_outlined,
               selectedIcon: Icons.calendar_today,
               label: 'Calendar',
               index: 1,
+            ),
+            _buildFocusNavItem(context),
+            _buildNavItem(
+              context: context,
+              icon: Icons.chat_bubble_outline,
+              selectedIcon: Icons.chat_bubble,
+              label: 'Chats',
+              index: 2,
             ),
             _buildNavItem(
               context: context,
@@ -130,6 +131,44 @@ class CustomBottomNavBar extends StatelessWidget {
               child: Text(label),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFocusNavItem(BuildContext context) {
+    bool isSelected = selectedIndex == 4;
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.heavyImpact();
+        onItemTapped(4);
+      },
+      child: Transform.translate(
+        offset: const Offset(0, -10),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
+              ),
+            ],
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: Icon(
+            isSelected ? Icons.timer : Icons.timer_outlined,
+            color: Colors.white,
+            size: ResponsiveHelper.getIconSize(context, 28),
+          ),
         ),
       ),
     );

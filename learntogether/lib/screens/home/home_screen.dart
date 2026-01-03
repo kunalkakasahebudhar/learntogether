@@ -13,15 +13,23 @@ import 'package:learntogether/screens/profile/profile_screen.dart';
 import 'package:learntogether/screens/messages/messages_screen.dart';
 import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 import 'package:learntogether/screens/meetings/meetings_screen.dart';
+import 'package:learntogether/screens/focus/focus_screen.dart';
 import 'package:learntogether/screens/home/today_goals_screen.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
+
+import 'package:learntogether/providers/settings_provider.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Check goal completion whenever HomeScreen builds
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final appProvider = Provider.of<AppProvider>(context);
+    appProvider.checkGoalCompletion(settingsProvider.dailyGoalMinutes);
+
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
         return Scaffold(
@@ -61,6 +69,8 @@ class HomeScreen extends StatelessWidget {
         return const MessagesScreen();
       case 3:
         return const ProfileScreen();
+      case 4:
+        return const FocusScreen();
       default:
         return Center(
           child: Text(
