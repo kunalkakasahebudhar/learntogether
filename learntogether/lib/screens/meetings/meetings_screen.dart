@@ -7,6 +7,7 @@ import 'package:learntogether/models/meeting_model.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
+import 'package:learntogether/screens/meetings/video_call_screen.dart';
 
 class MeetingsScreen extends StatefulWidget {
   const MeetingsScreen({super.key});
@@ -392,6 +393,24 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                   ),
               ],
             ),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.videocam,
+              color: Color(0xFF6B5FFF),
+              size: 24,
+            ),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => VideoCallScreen(
+                    channelName: goal.title.replaceAll(' ', '_').toLowerCase(),
+                  ),
+                ),
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
