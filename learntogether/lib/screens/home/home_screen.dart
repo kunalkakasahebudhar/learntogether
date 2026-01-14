@@ -8,6 +8,7 @@ import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/providers/meeting_provider.dart';
 import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/providers/profile_provider.dart';
+import 'package:learntogether/models/user_profile.dart';
 import 'package:learntogether/screens/home/widgets/bottom_nav_bar.dart';
 import 'package:learntogether/screens/profile/profile_screen.dart';
 import 'package:learntogether/screens/messages/messages_screen.dart';
@@ -686,176 +687,183 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildOnlineStudyPartners(BuildContext context) {
-    final partners = [
-      {
-        'name': 'Sarah Lee',
-        'subject': 'Mathematics',
-        'status': 'Studying',
-        'color': const Color(0xFF4CAF50),
-        'avatar': '👩',
-      },
-      {
-        'name': 'Mike Chen',
-        'subject': 'Physics',
-        'status': 'Available',
-        'color': const Color(0xFF2196F3),
-        'avatar': '👨',
-      },
-      {
-        'name': 'Emma Wilson',
-        'subject': 'Chemistry',
-        'status': 'In a call',
-        'color': const Color(0xFFFF9800),
-        'avatar': '👩',
-      },
-      {
-        'name': 'David Kim',
-        'subject': 'CS',
-        'status': 'Available',
-        'color': const Color(0xFF2196F3),
-        'avatar': '👨',
-      },
-    ];
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
 
-    return Column(
-      children: partners.asMap().entries.map((entry) {
-        final index = entry.key;
-        final partner = entry.value;
+    return StreamBuilder<List<UserProfile>>(
+      stream: profileProvider.studyPartnersStream,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-        return StaggeredListAnimation(
-          index: index,
-          delay: const Duration(milliseconds: 50),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveHelper.getResponsivePadding(context, 12),
+        final partners = snapshot.data ?? [];
+
+        if (partners.isEmpty) {
+          return Center(
+            child: Text(
+              'No study partners found nearby',
+              style: GoogleFonts.poppins(color: AppColors.textGrey),
             ),
-            child: AnimatedCard(
-              onTap: () {
-                HapticFeedback.mediumImpact();
-                // Navigate to chat with this partner
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ChatDetailScreen(
-                      chatId: 'user${index + 1}', // Use consistent IDs
-                      chatName: partner['name'] as String,
-                      chatAvatar: partner['avatar'] as String,
-                      isOnline: true,
-                      isGroup: false,
-                    ),
-                  ),
-                );
-              },
-              padding: EdgeInsets.all(
-                ResponsiveHelper.getResponsivePadding(context, 16),
-              ),
-              borderRadius: BorderRadius.circular(16),
-              child: Row(
-                children: [
-                  Stack(
-                    children: [
-                      Container(
-                        width: ResponsiveHelper.getIconSize(context, 50),
-                        height: ResponsiveHelper.getIconSize(context, 50),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).dividerColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
+          );
+        }
+
+        return Column(
+          children: partners.asMap().entries.map((entry) {
+            final index = entry.key;
+            final partner = entry.value;
+
+            return StaggeredListAnimation(
+              index: index,
+              delay: const Duration(milliseconds: 50),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: ResponsiveHelper.getResponsivePadding(context, 12),
+                ),
+                child: AnimatedCard(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ChatDetailScreen(
+                          chatId: partner
+                              .email, // Using email as ID for now or true UID if available
+                          chatName: partner.name,
+                          chatAvatar: partner.avatar,
+                          isOnline: true,
+                          isGroup: false,
                         ),
-                        child: Center(
-                          child: Text(
-                            partner['avatar'] as String,
-                            style: TextStyle(
-                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                      ),
+                    );
+                  },
+                  padding: EdgeInsets.all(
+                    ResponsiveHelper.getResponsivePadding(context, 16),
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Row(
+                    children: [
+                      Stack(
+                        children: [
+                          Container(
+                            width: ResponsiveHelper.getIconSize(context, 50),
+                            height: ResponsiveHelper.getIconSize(context, 50),
+                            decoration: BoxDecoration(
+                              color: Theme.of(
                                 context,
-                                24,
+                              ).dividerColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Center(
+                              child: Text(
+                                partner.avatar,
+                                style: TextStyle(
+                                  fontSize:
+                                      ResponsiveHelper.getResponsiveFontSize(
+                                        context,
+                                        24,
+                                      ),
+                                ),
                               ),
                             ),
                           ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4CAF50),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        width: ResponsiveHelper.getResponsivePadding(
+                          context,
+                          12,
                         ),
                       ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: partner['color'] as Color,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              partner.name,
+                              style: GoogleFonts.poppins(
+                                fontSize:
+                                    ResponsiveHelper.getResponsiveFontSize(
+                                      context,
+                                      15,
+                                    ),
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.titleMedium?.color,
+                              ),
+                            ),
+                            Text(
+                              partner.interestedSubjects.isNotEmpty
+                                  ? partner.interestedSubjects.join(', ')
+                                  : partner.studyLevel,
+                              style: GoogleFonts.poppins(
+                                fontSize:
+                                    ResponsiveHelper.getResponsiveFontSize(
+                                      context,
+                                      13,
+                                    ),
+                                color: AppColors.textGrey,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            12,
+                          ),
+                          vertical: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            6,
+                          ),
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Available',
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              11,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF4CAF50),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(
-                    width: ResponsiveHelper.getResponsivePadding(context, 12),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          partner['name'] as String,
-                          style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              15,
-                            ),
-                            fontWeight: FontWeight.w600,
-                            color: Theme.of(
-                              context,
-                            ).textTheme.titleMedium?.color,
-                          ),
-                        ),
-                        Text(
-                          partner['subject'] as String,
-                          style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              13,
-                            ),
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        12,
-                      ),
-                      vertical: ResponsiveHelper.getResponsivePadding(
-                        context,
-                        6,
-                      ),
-                    ),
-                    decoration: BoxDecoration(
-                      color: (partner['color'] as Color).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      partner['status'] as String,
-                      style: GoogleFonts.poppins(
-                        fontSize: ResponsiveHelper.getResponsiveFontSize(
-                          context,
-                          11,
-                        ),
-                        fontWeight: FontWeight.w600,
-                        color: partner['color'] as Color,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          }).toList(),
         );
-      }).toList(),
+      },
     );
   }
 }

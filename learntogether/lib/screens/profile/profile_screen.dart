@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:learntogether/models/user_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -443,19 +444,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Row(
           children: [
             Expanded(
-              child: _buildStatCard(
-                context,
-                icon: Icons.calendar_today,
-                value: '12',
-                label: 'Day Streak',
-                color: const Color(0xFFFF9800),
-                bgColor: const Color(0xFFFF9800).withValues(alpha: 0.1),
-                onTap: () {
-                  Navigator.push(
+              child: Consumer<ProfileProvider>(
+                builder: (context, profileProvider, child) {
+                  return _buildStatCard(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => const StreakCalendarScreen(),
-                    ),
+                    icon: Icons.calendar_today,
+                    value: '${profileProvider.userProfile.streakDays}',
+                    label: 'Day Streak',
+                    color: const Color(0xFFFF9800),
+                    bgColor: const Color(0xFFFF9800).withValues(alpha: 0.1),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const StreakCalendarScreen(),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

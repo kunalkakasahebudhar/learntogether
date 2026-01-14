@@ -1,98 +1,50 @@
 import 'package:flutter/foundation.dart';
 import 'package:learntogether/models/contact_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ContactProvider with ChangeNotifier {
-  final List<Contact> _contacts = [];
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  List<Contact> _contacts = [];
   List<Contact> _filteredContacts = [];
   String _searchQuery = '';
+  bool _isLoading = false;
 
   List<Contact> get contacts =>
       _searchQuery.isEmpty ? _contacts : _filteredContacts;
 
+  bool get isLoading => _isLoading;
+
   ContactProvider() {
-    _loadMockContacts();
+    _listenToContacts();
   }
 
-  void _loadMockContacts() {
-    _contacts.addAll([
-      Contact(
-        id: '1',
-        name: 'Sarah Wilson',
-        avatar: '👩',
-        phoneNumber: '+1 234 567 8901',
-        email: 'sarah.wilson@example.com',
-        isOnline: true,
-        about: 'Passionate learner | Love to study together 📚',
-      ),
-      Contact(
-        id: '2',
-        name: 'John Smith',
-        avatar: '👨',
-        phoneNumber: '+1 234 567 8902',
-        email: 'john.smith@example.com',
-        isOnline: false,
-        lastSeen: '2 hours ago',
-        about: 'Computer Science Student',
-      ),
-      Contact(
-        id: '3',
-        name: 'Emma Davis',
-        avatar: '👧',
-        phoneNumber: '+1 234 567 8903',
-        email: 'emma.davis@example.com',
-        isOnline: true,
-        about: 'Math enthusiast 🔢',
-      ),
-      Contact(
-        id: '4',
-        name: 'Michael Brown',
-        avatar: '🧑',
-        phoneNumber: '+1 234 567 8904',
-        email: 'michael.brown@example.com',
-        isOnline: false,
-        lastSeen: 'yesterday',
-        about: 'Engineering student',
-      ),
-      Contact(
-        id: '5',
-        name: 'Lisa Anderson',
-        avatar: '👩‍🦰',
-        phoneNumber: '+1 234 567 8905',
-        email: 'lisa.anderson@example.com',
-        isOnline: true,
-        about: 'Biology major 🧬',
-      ),
-      Contact(
-        id: '6',
-        name: 'David Lee',
-        avatar: '👨‍💼',
-        phoneNumber: '+1 234 567 8906',
-        email: 'david.lee@example.com',
-        isOnline: false,
-        lastSeen: '5 minutes ago',
-        about: 'Physics lover ⚛️',
-      ),
-      Contact(
-        id: '7',
-        name: 'Sophie Taylor',
-        avatar: '👩‍🎓',
-        phoneNumber: '+1 234 567 8907',
-        email: 'sophie.taylor@example.com',
-        isOnline: true,
-        about: 'Chemistry student 🧪',
-      ),
-      Contact(
-        id: '8',
-        name: 'James Wilson',
-        avatar: '👨‍🔬',
-        phoneNumber: '+1 234 567 8908',
-        email: 'james.wilson@example.com',
-        isOnline: false,
-        lastSeen: '1 hour ago',
-        about: 'Research enthusiast',
-      ),
-    ]);
+  void _listenToContacts() {
+    _isLoading = true;
     notifyListeners();
+
+    _db.collection('users').snapshots().listen((snapshot) {
+      final currentUid = _auth.currentUser?.uid;
+      _contacts = snapshot.docs.where((doc) => doc.id != currentUid).map((doc) {
+        final data = doc.data();
+        return Contact(
+          id: doc.id,
+          name: data['name'] ?? 'Student',
+          avatar: data['avatar'] ?? '👨‍🎓',
+          phoneNumber:
+              data['email'] ??
+              '', // Using email as identifier if phone is missing
+          email: data['email'] ?? '',
+          isOnline: data['isOnline'] ?? false,
+          about: data['studyLevel'] ?? 'Student',
+        );
+      }).toList();
+
+      _isLoading = false;
+      notifyListeners();
+    });
   }
 
   void searchContacts(String query) {
@@ -104,7 +56,7 @@ class ContactProvider with ChangeNotifier {
           .where(
             (contact) =>
                 contact.name.toLowerCase().contains(query.toLowerCase()) ||
-                contact.phoneNumber.contains(query),
+                contact.email.toLowerCase().contains(query.toLowerCase()),
           )
           .toList();
     }
@@ -119,7 +71,9 @@ class ContactProvider with ChangeNotifier {
     }
   }
 
-  void addContact(Contact contact) {
+  Future<void> addContact(Contact contact) async {
+    // In this app, "adding a contact" might mean starting a chat or following
+    // For now, we'll just keep it local or you can implement a 'contacts' sub-collection
     _contacts.add(contact);
     notifyListeners();
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/models/contact_model.dart';
@@ -365,33 +366,40 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               }
             });
           } else {
-            // Create or update the direct chat in MessageProvider
-            context.read<MessageProvider>().createOrUpdateDirectChat(
-              chatId: contact.id,
-              senderName: contact.name,
-              senderAvatar: contact.avatar,
-              lastMessage: 'Tap to start chatting',
-              isOnline: contact.isOnline,
-              unreadCount: 0,
-            );
+            final uid = FirebaseAuth.instance.currentUser?.uid;
+            if (uid != null) {
+              final List<String> ids = [uid, contact.id];
+              ids.sort();
+              final combinedChatId = ids.join('_');
 
-            // Switch to Direct Chats tab
-            context.read<MessageProvider>().setDirectChatsSelected(true);
+              // Create or update the direct chat in MessageProvider
+              context.read<MessageProvider>().createOrUpdateDirectChat(
+                chatId: contact.id,
+                senderName: contact.name,
+                senderAvatar: contact.avatar,
+                lastMessage: 'Tap to start chatting',
+                isOnline: contact.isOnline,
+                unreadCount: 0,
+              );
 
-            // Navigate back and then to chat screen
-            Navigator.pop(context);
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ChatDetailScreen(
-                  chatId: contact.id,
-                  chatName: contact.name,
-                  chatAvatar: contact.avatar,
-                  isOnline: contact.isOnline,
-                  isGroup: false,
+              // Switch to Direct Chats tab
+              context.read<MessageProvider>().setDirectChatsSelected(true);
+
+              // Navigate back and then to chat screen
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ChatDetailScreen(
+                    chatId: combinedChatId,
+                    chatName: contact.name,
+                    chatAvatar: contact.avatar,
+                    isOnline: contact.isOnline,
+                    isGroup: false,
+                  ),
                 ),
-              ),
-            );
+              );
+            }
           }
         },
       ),
