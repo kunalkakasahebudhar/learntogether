@@ -138,6 +138,7 @@ class CustomBottomNavBar extends StatelessWidget {
 
   Widget _buildFocusNavItem(BuildContext context) {
     bool isSelected = selectedIndex == 4;
+    final size = ResponsiveHelper.getIconSize(context, 28);
 
     return GestureDetector(
       onTap: () {
@@ -145,9 +146,11 @@ class CustomBottomNavBar extends StatelessWidget {
         onItemTapped(4);
       },
       child: Transform.translate(
-        offset: const Offset(0, -10),
+        offset: Offset(0, ResponsiveHelper.isSmallMobile(context) ? -5 : -10),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(
+            ResponsiveHelper.getResponsivePadding(context, 12),
+          ),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
@@ -167,7 +170,7 @@ class CustomBottomNavBar extends StatelessWidget {
           child: Icon(
             isSelected ? Icons.timer : Icons.timer_outlined,
             color: Colors.white,
-            size: ResponsiveHelper.getIconSize(context, 28),
+            size: size,
           ),
         ),
       ),

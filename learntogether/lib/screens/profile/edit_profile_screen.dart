@@ -473,29 +473,48 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  void _saveProfile(BuildContext context) {
+  Future<void> _saveProfile(BuildContext context) async {
     final profileProvider = context.read<ProfileProvider>();
+    final currentSubjects = profileProvider.userProfile.interestedSubjects;
 
-    profileProvider.updateProfile(
-      name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
-      avatar: _selectedAvatar,
-      studyLevel: _selectedStudyLevel,
-      interestedSubjects: [], // Empty list since subjects are removed
-    );
+    try {
+      await profileProvider.updateProfile(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        avatar: _selectedAvatar,
+        studyLevel: _selectedStudyLevel,
+        interestedSubjects: currentSubjects, // Keep existing subjects
+      );
 
-    Navigator.pop(context);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Profile updated successfully!',
-          style: GoogleFonts.poppins(),
-        ),
-        backgroundColor: const Color(0xFF4CAF50),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Profile updated successfully! 🎉',
+              style: GoogleFonts.poppins(),
+            ),
+            backgroundColor: const Color(0xFF4CAF50),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to update profile. Please try again.',
+              style: GoogleFonts.poppins(),
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 }

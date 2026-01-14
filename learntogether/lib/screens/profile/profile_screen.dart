@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:learntogether/models/user_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -224,69 +223,91 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           borderRadius: BorderRadius.circular(24),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Stack(
-                children: [
-                  Container(
-                    width: ResponsiveHelper.getIconSize(context, 100),
-                    height: ResponsiveHelper.getIconSize(context, 100),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF3E0),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Center(
-                      child: Text(
-                        profile.avatar,
-                        style: TextStyle(
-                          fontSize: ResponsiveHelper.getResponsiveFontSize(
-                            context,
-                            60,
+              // Avatar with Online Status
+              Center(
+                child: Stack(
+                  children: [
+                    Container(
+                      width: ResponsiveHelper.getIconSize(context, 100),
+                      height: ResponsiveHelper.getIconSize(context, 100),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF3E0),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          profile.avatar,
+                          style: TextStyle(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              60,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: PulseAnimation(
-                      child: Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: PulseAnimation(
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF4CAF50),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(
-                height: ResponsiveHelper.getResponsivePadding(context, 16),
+                height: ResponsiveHelper.getResponsivePadding(context, 20),
               ),
+
+              // Name and Email
               Text(
                 profile.name,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
-                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 22),
+                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 24),
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).textTheme.titleLarge?.color,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               SizedBox(
                 height: ResponsiveHelper.getResponsivePadding(context, 4),
               ),
               Text(
                 profile.email,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.getResponsiveFontSize(context, 14),
                   color: Theme.of(context).textTheme.bodySmall?.color,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+
               SizedBox(
                 height: ResponsiveHelper.getResponsivePadding(context, 16),
               ),
+
+              // Online Badge
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: ResponsiveHelper.getResponsivePadding(
@@ -327,10 +348,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
+
               SizedBox(
-                height: ResponsiveHelper.getResponsivePadding(context, 20),
+                height: ResponsiveHelper.getResponsivePadding(context, 24),
               ),
-              _buildStudyLevel(context),
+
+              // Study Level Section
+              Column(
+                children: [
+                  Text(
+                    'Study Level',
+                    style: GoogleFonts.poppins(
+                      fontSize: ResponsiveHelper.getResponsiveFontSize(
+                        context,
+                        13,
+                      ),
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(
+                    height: ResponsiveHelper.getResponsivePadding(context, 10),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        20,
+                      ),
+                      vertical: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        12,
+                      ),
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.school,
+                          color: const Color(0xFF6B5FFF),
+                          size: ResponsiveHelper.getIconSize(context, 20),
+                        ),
+                        SizedBox(
+                          width: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            10,
+                          ),
+                        ),
+                        Text(
+                          profile.studyLevel,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              15,
+                            ),
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF6B5FFF),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         );
@@ -338,157 +426,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStudyLevel(BuildContext context) {
-    return Consumer<ProfileProvider>(
-      builder: (context, profileProvider, child) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Study Level',
-              style: GoogleFonts.poppins(
-                fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
-                color: Theme.of(context).textTheme.bodySmall?.color,
-              ),
-            ),
-            SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 8)),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveHelper.getResponsivePadding(context, 16),
-                vertical: ResponsiveHelper.getResponsivePadding(context, 10),
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFF6B5FFF).withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.school,
-                    color: const Color(0xFF6B5FFF),
-                    size: ResponsiveHelper.getIconSize(context, 18),
-                  ),
-                  SizedBox(
-                    width: ResponsiveHelper.getResponsivePadding(context, 8),
-                  ),
-                  Text(
-                    profileProvider.userProfile.studyLevel,
-                    style: GoogleFonts.poppins(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        14,
-                      ),
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF6B5FFF),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   Widget _buildStatsGrid(BuildContext context) {
-    return Column(
+    final crossAxisCount = ResponsiveHelper.getCrossAxisCount(
+      context,
+      mobile: 2,
+      tablet: 4,
+      desktop: 4,
+    );
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: ResponsiveHelper.getResponsivePadding(context, 12),
+      crossAxisSpacing: ResponsiveHelper.getResponsivePadding(context, 12),
+      childAspectRatio: ResponsiveHelper.isSmallMobile(context) ? 0.85 : 1.1,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Consumer<AppProvider>(
-                builder: (context, appProvider, child) {
-                  return _buildStatCard(
-                    context,
-                    icon: Icons.access_time,
-                    value: '${appProvider.weeklyTotal}',
-                    label: 'Minutes/Week',
-                    color: const Color(0xFF6B5FFF),
-                    bgColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const WeeklyHistoryScreen(),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
-            Expanded(
-              child: _buildStatCard(
+        Consumer<AppProvider>(
+          builder: (context, appProvider, child) {
+            return _buildStatCard(
+              context,
+              icon: Icons.access_time,
+              value: '${appProvider.weeklyTotal}',
+              label: 'Minutes/Week',
+              color: const Color(0xFF6B5FFF),
+              bgColor: Theme.of(
                 context,
-                icon: Icons.trending_up,
-                value: '+25%',
-                label: 'Growth',
-                color: const Color(0xFF4CAF50),
-                bgColor: Theme.of(
+              ).colorScheme.primary.withValues(alpha: 0.1),
+              onTap: () {
+                Navigator.push(
                   context,
-                ).colorScheme.secondary.withValues(alpha: 0.1),
-              ),
-            ),
-          ],
+                  MaterialPageRoute(
+                    builder: (context) => const WeeklyHistoryScreen(),
+                  ),
+                );
+              },
+            );
+          },
         ),
-        SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 12)),
-        Row(
-          children: [
-            Expanded(
-              child: Consumer<ProfileProvider>(
-                builder: (context, profileProvider, child) {
-                  return _buildStatCard(
-                    context,
-                    icon: Icons.calendar_today,
-                    value: '${profileProvider.userProfile.streakDays}',
-                    label: 'Day Streak',
-                    color: const Color(0xFFFF9800),
-                    bgColor: const Color(0xFFFF9800).withValues(alpha: 0.1),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const StreakCalendarScreen(),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 12)),
-            Expanded(
-              child: Consumer<AchievementProvider>(
-                builder: (context, achievementProvider, child) {
-                  return _buildStatCard(
-                    context,
-                    icon: Icons.emoji_events,
-                    value: '${achievementProvider.unlockedCount}',
-                    label: 'Achievements',
-                    color: const Color(0xFFFFA726),
-                    bgColor: const Color(0xFFFFA726).withValues(alpha: 0.1),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AchievementsScreen(),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
+        Consumer<AppProvider>(
+          builder: (context, appProvider, child) {
+            final growth = appProvider.growthPercentage;
+            final isPositive = growth >= 0;
+            return _buildStatCard(
+              context,
+              icon: Icons.trending_up,
+              value: '${isPositive ? '+' : ''}${growth.toStringAsFixed(0)}%',
+              label: 'Growth',
+              color: isPositive ? const Color(0xFF4CAF50) : Colors.red,
+              bgColor: (isPositive ? const Color(0xFF4CAF50) : Colors.red)
+                  .withValues(alpha: 0.1),
+            );
+          },
+        ),
+        Consumer<ProfileProvider>(
+          builder: (context, profileProvider, child) {
+            return _buildStatCard(
+              context,
+              icon: Icons.calendar_today,
+              value: '${profileProvider.userProfile.streakDays}',
+              label: 'Day Streak',
+              color: const Color(0xFFFF9800),
+              bgColor: const Color(0xFFFF9800).withValues(alpha: 0.1),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const StreakCalendarScreen(),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+        Consumer<AchievementProvider>(
+          builder: (context, achievementProvider, child) {
+            return _buildStatCard(
+              context,
+              icon: Icons.emoji_events,
+              value: '${achievementProvider.unlockedCount}',
+              label: 'Achievements',
+              color: const Color(0xFFFFA726),
+              bgColor: const Color(0xFFFFA726).withValues(alpha: 0.1),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AchievementsScreen(),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ],
     );

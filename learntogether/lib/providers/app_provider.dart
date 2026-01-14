@@ -41,35 +41,65 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  double _growthPercentage = 0.0;
+
+  double get growthPercentage => _growthPercentage;
+
   void _listenToDailyStats(String uid) {
     _db
         .collection('users')
         .doc(uid)
         .collection('daily_stats')
         .orderBy('date', descending: true)
-        .limit(7)
+        .limit(14)
         .snapshots()
         .listen((snapshot) {
           _dailyMinutes.fillRange(0, 7, 0);
+          int currentWeekMinutes = 0;
+          int lastWeekMinutes = 0;
+
           final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
           final todayStr = "${now.year}-${now.month}-${now.day}";
 
           for (var doc in snapshot.docs) {
             final data = doc.data();
             final dateStr = doc.id;
-            final minutes = data['minutes'] ?? 0;
+            final minutes = (data['minutes'] as num?)?.toInt() ?? 0;
+            final timestamp = data['date'] as Timestamp?;
 
-            DateTime docDate = (data['date'] as Timestamp).toDate();
-            int daysAgo = now.difference(docDate).inDays;
+            if (timestamp == null) continue;
+
+            DateTime docDate = timestamp.toDate();
+            DateTime normalizedDocDate = DateTime(
+              docDate.year,
+              docDate.month,
+              docDate.day,
+            );
+            int daysAgo = today.difference(normalizedDocDate).inDays;
 
             if (daysAgo >= 0 && daysAgo < 7) {
               _dailyMinutes[daysAgo] = minutes;
-            }
+              currentWeekMinutes += minutes;
 
-            if (dateStr == todayStr) {
-              _totalMinutesToday = minutes;
+              if (dateStr == todayStr) {
+                _totalMinutesToday = minutes;
+              }
+            } else if (daysAgo >= 7 && daysAgo < 14) {
+              lastWeekMinutes += minutes;
             }
           }
+
+          if (lastWeekMinutes > 0) {
+            _growthPercentage =
+                ((currentWeekMinutes - lastWeekMinutes) / lastWeekMinutes) *
+                100;
+          } else if (currentWeekMinutes > 0) {
+            _growthPercentage = 100.0;
+          } else {
+            _growthPercentage = 0.0;
+          }
+
           notifyListeners();
         });
   }

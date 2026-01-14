@@ -18,48 +18,58 @@ class ContactProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   ContactProvider() {
-    _listenToContacts();
+    // We no longer listen to ALL users to avoid "dummy" lists
   }
 
-  void _listenToContacts() {
+  Future<Contact?> searchUserByEmail(String email) async {
     _isLoading = true;
+    _searchQuery = email;
     notifyListeners();
 
-    _db.collection('users').snapshots().listen((snapshot) {
-      final currentUid = _auth.currentUser?.uid;
-      _contacts = snapshot.docs.where((doc) => doc.id != currentUid).map((doc) {
+    try {
+      final snapshot = await _db
+          .collection('users')
+          .where('email', isEqualTo: email.trim())
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        final doc = snapshot.docs.first;
         final data = doc.data();
-        return Contact(
+
+        // Skip searching for self
+        if (doc.id == _auth.currentUser?.uid) return null;
+
+        final contact = Contact(
           id: doc.id,
           name: data['name'] ?? 'Student',
           avatar: data['avatar'] ?? '👨‍🎓',
-          phoneNumber:
-              data['email'] ??
-              '', // Using email as identifier if phone is missing
+          phoneNumber: data['email'] ?? '',
           email: data['email'] ?? '',
           isOnline: data['isOnline'] ?? false,
           about: data['studyLevel'] ?? 'Student',
         );
-      }).toList();
 
+        _filteredContacts = [contact];
+        _isLoading = false;
+        notifyListeners();
+        return contact;
+      } else {
+        _filteredContacts = [];
+        _isLoading = false;
+        notifyListeners();
+        return null;
+      }
+    } catch (e) {
       _isLoading = false;
       notifyListeners();
-    });
+      return null;
+    }
   }
 
-  void searchContacts(String query) {
-    _searchQuery = query;
-    if (query.isEmpty) {
-      _filteredContacts = [];
-    } else {
-      _filteredContacts = _contacts
-          .where(
-            (contact) =>
-                contact.name.toLowerCase().contains(query.toLowerCase()) ||
-                contact.email.toLowerCase().contains(query.toLowerCase()),
-          )
-          .toList();
-    }
+  void clearSearch() {
+    _searchQuery = '';
+    _filteredContacts = [];
     notifyListeners();
   }
 

@@ -459,115 +459,65 @@ class HomeScreen extends StatelessWidget {
       builder: (context, homeProvider, child) {
         return Consumer<MessageProvider>(
           builder: (context, messageProvider, child2) {
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                // Responsive layout for quick actions
-                final isSmallScreen = constraints.maxWidth < 360;
-
-                return Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.mediumImpact();
-                              messageProvider.setDirectChatsSelected(true);
-                              homeProvider.setIndex(2);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Opening Direct Chats',
-                                    style: GoogleFonts.poppins(),
-                                  ),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 1),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              );
-                            },
-                            child: _buildQuickActionCard(
-                              context,
-                              Icons.chat_bubble_outline,
-                              isSmallScreen ? 'Chat' : 'One-to-One\nChat',
-                              const Color(0xFF2196F3),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            12,
-                          ),
-                        ),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.mediumImpact();
-                              messageProvider.setDirectChatsSelected(false);
-                              homeProvider.setIndex(2);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Opening Study Room Groups',
-                                    style: GoogleFonts.poppins(),
-                                  ),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 1),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              );
-                            },
-                            child: _buildQuickActionCard(
-                              context,
-                              Icons.groups_outlined,
-                              isSmallScreen ? 'Rooms' : 'Study Rooms',
-                              const Color(0xFF9C27B0),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            12,
-                          ),
-                        ),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.mediumImpact();
-                              homeProvider.setIndex(1);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Opening Meetings',
-                                    style: GoogleFonts.poppins(),
-                                  ),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 1),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              );
-                            },
-                            child: _buildQuickActionCard(
-                              context,
-                              Icons.calendar_today_outlined,
-                              'Meetings',
-                              const Color(0xFFFF5722),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
+            final isSmallMobile = ResponsiveHelper.isSmallMobile(context);
+            return GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: ResponsiveHelper.getCrossAxisCount(
+                context,
+                mobile: 3,
+                tablet: 3,
+                desktop: 6,
+              ),
+              mainAxisSpacing: ResponsiveHelper.getResponsivePadding(
+                context,
+                12,
+              ),
+              crossAxisSpacing: ResponsiveHelper.getResponsivePadding(
+                context,
+                12,
+              ),
+              childAspectRatio: isSmallMobile ? 0.8 : 1.0,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    messageProvider.setDirectChatsSelected(true);
+                    homeProvider.setIndex(2);
+                  },
+                  child: _buildQuickActionCard(
+                    context,
+                    Icons.chat_bubble_outline,
+                    isSmallMobile ? 'Chat' : 'One-to-One\nChat',
+                    const Color(0xFF2196F3),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    messageProvider.setDirectChatsSelected(false);
+                    homeProvider.setIndex(2);
+                  },
+                  child: _buildQuickActionCard(
+                    context,
+                    Icons.groups_outlined,
+                    isSmallMobile ? 'Rooms' : 'Study Rooms',
+                    const Color(0xFF9C27B0),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    homeProvider.setIndex(1);
+                  },
+                  child: _buildQuickActionCard(
+                    context,
+                    Icons.calendar_today_outlined,
+                    'Meetings',
+                    const Color(0xFFFF5722),
+                  ),
+                ),
+              ],
             );
           },
         );
