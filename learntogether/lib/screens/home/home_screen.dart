@@ -173,14 +173,15 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildGradientHeader(BuildContext context) {
     final padding = ResponsiveHelper.getScreenPadding(context);
+    final isSmallMobile = ResponsiveHelper.isSmallMobile(context);
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
         padding.left,
-        ResponsiveHelper.getResponsivePadding(context, 20),
+        ResponsiveHelper.getResponsivePadding(context, isSmallMobile ? 16 : 20),
         padding.right,
-        ResponsiveHelper.getResponsivePadding(context, 30),
+        ResponsiveHelper.getResponsivePadding(context, isSmallMobile ? 24 : 30),
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -211,22 +212,25 @@ class HomeScreen extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           fontSize: ResponsiveHelper.getResponsiveFontSize(
                             context,
-                            24,
+                            isSmallMobile ? 20 : 24,
                           ),
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(
+                  height: ResponsiveHelper.getResponsivePadding(context, 6),
+                ),
                 Text(
                   "Let's make today productive!",
                   style: GoogleFonts.poppins(
                     fontSize: ResponsiveHelper.getResponsiveFontSize(
                       context,
-                      14,
+                      isSmallMobile ? 12 : 14,
                     ),
                     color: Colors.white.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w400,
@@ -362,35 +366,29 @@ class HomeScreen extends StatelessWidget {
                 height: ResponsiveHelper.getResponsivePadding(context, 20),
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Expanded(
-                    child: Consumer<AppProvider>(
-                      builder: (context, appProvider, child) {
-                        return _buildStatItem(
-                          context,
-                          Icons.access_time,
-                          '${appProvider.getCurrentSessionMinutes()}',
-                          'Minutes Today',
-                        );
-                      },
-                    ),
+                  Consumer<AppProvider>(
+                    builder: (context, appProvider, child) {
+                      return _buildStatItem(
+                        context,
+                        Icons.access_time,
+                        '${appProvider.getCurrentSessionMinutes()}',
+                        'Minutes Today',
+                      );
+                    },
                   ),
-                  Expanded(
-                    child: _buildStatItem(
-                      context,
-                      Icons.task_alt,
-                      '$completedCount',
-                      'Completed',
-                    ),
+                  _buildStatItem(
+                    context,
+                    Icons.task_alt,
+                    '$completedCount',
+                    'Completed',
                   ),
-                  Expanded(
-                    child: _buildStatItem(
-                      context,
-                      Icons.flag_outlined,
-                      '$totalGoals',
-                      'Total Goals',
-                    ),
+                  _buildStatItem(
+                    context,
+                    Icons.flag_outlined,
+                    '$totalGoals',
+                    'Total Goals',
                   ),
                 ],
               ),
@@ -407,26 +405,34 @@ class HomeScreen extends StatelessWidget {
     String value,
     String label,
   ) {
+    final isSmallMobile = ResponsiveHelper.isSmallMobile(context);
+
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
-              size: ResponsiveHelper.getIconSize(context, 18),
+              size: ResponsiveHelper.getIconSize(
+                context,
+                isSmallMobile ? 16 : 18,
+              ),
               color: Theme.of(context).textTheme.bodySmall?.color,
             ),
             SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 4)),
-            Flexible(
-              child: Text(
-                value,
-                style: GoogleFonts.poppins(
-                  fontSize: ResponsiveHelper.getResponsiveFontSize(context, 16),
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
+            Text(
+              value,
+              style: GoogleFonts.poppins(
+                fontSize: ResponsiveHelper.getResponsiveFontSize(
+                  context,
+                  isSmallMobile ? 14 : 16,
                 ),
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -434,10 +440,15 @@ class HomeScreen extends StatelessWidget {
         Text(
           label,
           style: GoogleFonts.poppins(
-            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
+            fontSize: ResponsiveHelper.getResponsiveFontSize(
+              context,
+              isSmallMobile ? 10 : 11,
+            ),
             color: Theme.of(context).textTheme.bodySmall?.color,
           ),
           textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
@@ -460,64 +471,77 @@ class HomeScreen extends StatelessWidget {
         return Consumer<MessageProvider>(
           builder: (context, messageProvider, child2) {
             final isSmallMobile = ResponsiveHelper.isSmallMobile(context);
-            return GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: ResponsiveHelper.getCrossAxisCount(
-                context,
-                mobile: 3,
-                tablet: 3,
-                desktop: 6,
-              ),
-              mainAxisSpacing: ResponsiveHelper.getResponsivePadding(
-                context,
-                12,
-              ),
-              crossAxisSpacing: ResponsiveHelper.getResponsivePadding(
-                context,
-                12,
-              ),
-              childAspectRatio: isSmallMobile ? 0.8 : 1.0,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    messageProvider.setDirectChatsSelected(true);
-                    homeProvider.setIndex(2);
-                  },
-                  child: _buildQuickActionCard(
+            final screenWidth = ResponsiveHelper.getScreenWidth(context);
+
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                // Calculate card width based on available space
+                final horizontalPadding = ResponsiveHelper.getResponsivePadding(
+                  context,
+                  12,
+                );
+                final availableWidth = constraints.maxWidth;
+                // ignore: unused_local_variable
+                final cardWidth =
+                    (availableWidth - (2 * horizontalPadding)) / 3;
+
+                return GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 3,
+                  mainAxisSpacing: ResponsiveHelper.getResponsivePadding(
                     context,
-                    Icons.chat_bubble_outline,
-                    isSmallMobile ? 'Chat' : 'One-to-One\nChat',
-                    const Color(0xFF2196F3),
+                    12,
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    messageProvider.setDirectChatsSelected(false);
-                    homeProvider.setIndex(2);
-                  },
-                  child: _buildQuickActionCard(
+                  crossAxisSpacing: ResponsiveHelper.getResponsivePadding(
                     context,
-                    Icons.groups_outlined,
-                    isSmallMobile ? 'Rooms' : 'Study Rooms',
-                    const Color(0xFF9C27B0),
+                    12,
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    homeProvider.setIndex(1);
-                  },
-                  child: _buildQuickActionCard(
-                    context,
-                    Icons.calendar_today_outlined,
-                    'Meetings',
-                    const Color(0xFFFF5722),
-                  ),
-                ),
-              ],
+                  childAspectRatio: isSmallMobile
+                      ? 0.85
+                      : (screenWidth < 380 ? 0.9 : 1.0),
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+                        messageProvider.setDirectChatsSelected(true);
+                        homeProvider.setIndex(2);
+                      },
+                      child: _buildQuickActionCard(
+                        context,
+                        Icons.chat_bubble_outline,
+                        'One-to-\nOne',
+                        const Color(0xFF2196F3),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+                        messageProvider.setDirectChatsSelected(false);
+                        homeProvider.setIndex(2);
+                      },
+                      child: _buildQuickActionCard(
+                        context,
+                        Icons.groups_outlined,
+                        'Study',
+                        const Color(0xFF9C27B0),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+                        homeProvider.setIndex(1);
+                      },
+                      child: _buildQuickActionCard(
+                        context,
+                        Icons.calendar_today_outlined,
+                        'Meetings',
+                        const Color(0xFFFF5722),
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         );
@@ -531,9 +555,12 @@ class HomeScreen extends StatelessWidget {
     String title,
     Color color,
   ) {
+    final isSmallMobile = ResponsiveHelper.isSmallMobile(context);
+    final screenWidth = ResponsiveHelper.getScreenWidth(context);
+
     return Container(
       padding: EdgeInsets.all(
-        ResponsiveHelper.getResponsivePadding(context, 16),
+        ResponsiveHelper.getResponsivePadding(context, isSmallMobile ? 12 : 14),
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -552,11 +579,15 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: EdgeInsets.all(
-              ResponsiveHelper.getResponsivePadding(context, 10),
+              ResponsiveHelper.getResponsivePadding(
+                context,
+                isSmallMobile ? 8 : 10,
+              ),
             ),
             decoration: BoxDecoration(
               color: color,
@@ -565,20 +596,33 @@ class HomeScreen extends StatelessWidget {
             child: Icon(
               icon,
               color: Colors.white,
-              size: ResponsiveHelper.getIconSize(context, 24),
+              size: ResponsiveHelper.getIconSize(
+                context,
+                isSmallMobile ? 20 : 24,
+              ),
             ),
           ),
-          SizedBox(height: ResponsiveHelper.getResponsivePadding(context, 10)),
-          Text(
-            title,
-            style: GoogleFonts.poppins(
-              fontSize: ResponsiveHelper.getResponsiveFontSize(context, 13),
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).textTheme.titleSmall?.color,
-              height: 1.3,
+          SizedBox(
+            height: ResponsiveHelper.getResponsivePadding(
+              context,
+              isSmallMobile ? 6 : 8,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          ),
+          Flexible(
+            child: Text(
+              title,
+              style: GoogleFonts.poppins(
+                fontSize: ResponsiveHelper.getResponsiveFontSize(
+                  context,
+                  isSmallMobile ? 11 : (screenWidth < 380 ? 12 : 13),
+                ),
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleSmall?.color,
+                height: 1.2,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

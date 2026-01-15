@@ -51,21 +51,12 @@ class SettingsScreen extends StatelessWidget {
                             children: [
                               _buildSwitchTile(
                                 context,
-                                title: 'Push Notifications',
+                                title: 'Notifications',
                                 subtitle:
                                     'Receive notifications about your activity',
                                 value: settingsProvider.notificationsEnabled,
                                 onChanged: (value) {
                                   settingsProvider.toggleNotifications(value);
-                                },
-                              ),
-                              _buildSwitchTile(
-                                context,
-                                title: 'Sound',
-                                subtitle: 'Play sound for notifications',
-                                value: settingsProvider.soundEnabled,
-                                onChanged: (value) {
-                                  settingsProvider.toggleSound(value);
                                 },
                               ),
                             ],
@@ -96,15 +87,7 @@ class SettingsScreen extends StatelessWidget {
                               _buildGoalTile(context, settingsProvider),
                             ],
                           ),
-                          const SizedBox(height: 24),
-                          _buildSection(
-                            context,
-                            title: 'Preferences',
-                            icon: Icons.tune_outlined,
-                            children: [
-                              _buildLanguageTile(context, settingsProvider),
-                            ],
-                          ),
+
                           const SizedBox(height: 24),
                           _buildSection(
                             context,
@@ -119,14 +102,7 @@ class SettingsScreen extends StatelessWidget {
                                   // Navigate to privacy policy
                                 },
                               ),
-                              _buildActionTile(
-                                context,
-                                title: 'Terms of Service',
-                                icon: Icons.description_outlined,
-                                onTap: () {
-                                  // Navigate to terms
-                                },
-                              ),
+
                               _buildActionTile(
                                 context,
                                 title: 'Help & Support',
@@ -368,48 +344,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLanguageTile(BuildContext context, SettingsProvider provider) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      title: Text(
-        'Language',
-        style: GoogleFonts.poppins(
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-          color: Theme.of(context).textTheme.bodyLarge?.color,
-        ),
-      ),
-      subtitle: Text(
-        'Choose your preferred language',
-        style: GoogleFonts.poppins(
-          fontSize: 13,
-          color: Theme.of(context).textTheme.bodySmall?.color,
-        ),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            provider.selectedLanguage,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            Icons.chevron_right,
-            color: Theme.of(context).textTheme.bodySmall?.color,
-          ),
-        ],
-      ),
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _showLanguageDialog(context, provider);
-      },
-    );
-  }
-
   Widget _buildLogoutButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -547,36 +481,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  void _showLanguageDialog(BuildContext context, SettingsProvider provider) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'Select Language',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ...['English', 'Spanish', 'French', 'German', 'Hindi'].map((lang) {
-              return RadioListTile<String>(
-                title: Text(lang, style: GoogleFonts.poppins()),
-                value: lang,
-                groupValue: provider.selectedLanguage,
-                activeColor: Theme.of(context).colorScheme.primary,
-                onChanged: (value) {
-                  provider.setLanguage(value!);
-                  Navigator.pop(context);
-                },
-              );
-            }),
-          ],
-        ),
       ),
     );
   }

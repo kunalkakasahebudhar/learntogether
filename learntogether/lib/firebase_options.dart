@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -63,6 +54,38 @@ class DefaultFirebaseOptions {
     messagingSenderId: '78648648235',
     projectId: 'lrarntogether',
     storageBucket: 'lrarntogether.firebasestorage.app',
+    iosClientId: '78648648235-oondr5gvtnm8ju1hasdv3tc2geh3u0ab.apps.googleusercontent.com',
     iosBundleId: 'com.example.learntogether',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBnsX8ZwPaUTYSHfPEkFnF4zyXakqQkVus',
+    appId: '1:78648648235:web:3436468d801acfee26006e',
+    messagingSenderId: '78648648235',
+    projectId: 'lrarntogether',
+    authDomain: 'lrarntogether.firebaseapp.com',
+    storageBucket: 'lrarntogether.firebasestorage.app',
+    measurementId: 'G-TTWEZ34WPD',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyDwd5cyugUJrn-QsMGyy3gEBuYwgzp-vzg',
+    appId: '1:78648648235:ios:cc7f05e1a13ace2f26006e',
+    messagingSenderId: '78648648235',
+    projectId: 'lrarntogether',
+    storageBucket: 'lrarntogether.firebasestorage.app',
+    iosClientId: '78648648235-oondr5gvtnm8ju1hasdv3tc2geh3u0ab.apps.googleusercontent.com',
+    iosBundleId: 'com.example.learntogether',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBnsX8ZwPaUTYSHfPEkFnF4zyXakqQkVus',
+    appId: '1:78648648235:web:f44a20dbb9466edd26006e',
+    messagingSenderId: '78648648235',
+    projectId: 'lrarntogether',
+    authDomain: 'lrarntogether.firebaseapp.com',
+    storageBucket: 'lrarntogether.firebasestorage.app',
+    measurementId: 'G-32XH64DHEN',
+  );
+
 }

@@ -63,6 +63,19 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
 
     _initCall();
     _listenToCallStatus();
+    _startRingingTimer();
+  }
+
+  void _startRingingTimer() {
+    // If it's a new call being made (not incoming), start a 30s timer
+    // If call is not connected within 30s, end it
+    Timer(const Duration(seconds: 30), () {
+      if (mounted &&
+          _callState != CallState.connected &&
+          _callState != CallState.ended) {
+        _endCall();
+      }
+    });
   }
 
   Future<void> _initCall() async {
