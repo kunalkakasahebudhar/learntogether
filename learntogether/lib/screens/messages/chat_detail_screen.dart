@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -1097,12 +1098,28 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     HapticFeedback.mediumImpact();
     final callProvider = context.read<CallProvider>();
 
+    List<String> participants = [];
+    if (widget.isGroup) {
+      // Fetch group members for group call
+      final groupDoc = await FirebaseFirestore.instance
+          .collection('groups')
+          .doc(widget.chatId)
+          .get();
+      if (groupDoc.exists) {
+        participants = List<String>.from(groupDoc.data()?['members'] ?? []);
+      }
+    } else {
+      participants = [widget.chatId];
+    }
+
     // Create the call in Firestore
     await callProvider.makeCall(
       receiverId: widget.chatId,
       receiverName: widget.chatName,
       receiverAvatar: widget.chatAvatar,
       isVideo: isVideo,
+      isGroup: widget.isGroup,
+      participants: participants,
     );
 
     if (!mounted) return;

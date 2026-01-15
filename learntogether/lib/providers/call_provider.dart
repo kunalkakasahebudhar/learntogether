@@ -9,13 +9,15 @@ class CallModel {
   final String callerId;
   final String callerName;
   final String callerAvatar;
-  final String receiverId;
+  final String receiverId; // For 1-to-1: receiver UID, For Group: group ID
   final String receiverName;
   final String receiverAvatar;
   final String channelId;
   final bool isVideo;
   final String status;
   final DateTime timestamp;
+  final bool isGroup;
+  final List<String> participants;
 
   CallModel({
     required this.id,
@@ -29,6 +31,8 @@ class CallModel {
     required this.isVideo,
     required this.status,
     required this.timestamp,
+    this.isGroup = false,
+    this.participants = const [],
   });
 
   Map<String, dynamic> toMap() {
@@ -44,6 +48,8 @@ class CallModel {
       'isVideo': isVideo,
       'status': status,
       'timestamp': timestamp,
+      'isGroup': isGroup,
+      'participants': participants,
     };
   }
 
@@ -60,6 +66,8 @@ class CallModel {
       isVideo: map['isVideo'] ?? false,
       status: map['status'] ?? 'dialing',
       timestamp: (map['timestamp'] as Timestamp).toDate(),
+      isGroup: map['isGroup'] ?? false,
+      participants: List<String>.from(map['participants'] ?? []),
     );
   }
 }
@@ -79,14 +87,25 @@ class CallProvider with ChangeNotifier {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
+    // Listen to calls where user is a participant but not the caller
     _db
         .collection('calls')
-        .where('receiverId', isEqualTo: uid)
+        .where('participants', arrayContains: uid)
         .where('status', whereIn: ['dialing', 'ringing'])
         .snapshots()
         .listen((snapshot) {
           if (snapshot.docs.isNotEmpty) {
-            _currentCall = CallModel.fromMap(snapshot.docs.first.data());
+            // Filter out calls where current user is the caller (they are already in the call screen)
+            final incomingCalls = snapshot.docs.where((doc) {
+              final data = doc.data();
+              return data['callerId'] != uid;
+            });
+
+            if (incomingCalls.isNotEmpty) {
+              _currentCall = CallModel.fromMap(incomingCalls.first.data());
+            } else {
+              _currentCall = null;
+            }
           } else {
             _currentCall = null;
           }
@@ -99,6 +118,8 @@ class CallProvider with ChangeNotifier {
     required String receiverName,
     required String receiverAvatar,
     required bool isVideo,
+    bool isGroup = false,
+    List<String> participants = const [],
   }) async {
     final user = _auth.currentUser;
     if (user == null) return;
@@ -107,7 +128,12 @@ class CallProvider with ChangeNotifier {
     final callerData = callerDoc.data() ?? {};
 
     final callId = _db.collection('calls').doc().id;
-    final channelId = 'call_${user.uid}_$receiverId';
+    final channelId = isGroup
+        ? 'group_$receiverId'
+        : 'call_${user.uid}_$receiverId';
+
+    // Ensure current user is in participants
+    final allParticipants = {...participants, user.uid}.toList();
 
     final call = CallModel(
       id: callId,
@@ -121,6 +147,8 @@ class CallProvider with ChangeNotifier {
       isVideo: isVideo,
       status: 'dialing',
       timestamp: DateTime.now(),
+      isGroup: isGroup,
+      participants: allParticipants,
     );
 
     await _db.collection('calls').doc(callId).set(call.toMap());
@@ -133,13 +161,43 @@ class CallProvider with ChangeNotifier {
   }
 
   Future<void> endCall(String callId) async {
-    await _db.collection('calls').doc(callId).update({'status': 'ended'});
+    final uid = _auth.currentUser?.uid;
+    final callDoc = await _db.collection('calls').doc(callId).get();
+    if (callDoc.exists) {
+      final callData = callDoc.data()!;
+      final bool isGroup = callData['isGroup'] ?? false;
+      final String callerId = callData['callerId'] ?? '';
+
+      if (!isGroup || uid == callerId) {
+        // End globally if 1-to-1 or if caller ends the group call
+        await _db.collection('calls').doc(callId).update({'status': 'ended'});
+      } else {
+        // Just leave personally if it's a group call and not the caller
+        await _db.collection('calls').doc(callId).update({
+          'participants': FieldValue.arrayRemove([uid]),
+        });
+      }
+    }
     _currentCall = null;
     notifyListeners();
   }
 
   Future<void> rejectCall(String callId) async {
-    await _db.collection('calls').doc(callId).update({'status': 'missed'});
+    final uid = _auth.currentUser?.uid;
+    final callDoc = await _db.collection('calls').doc(callId).get();
+    if (callDoc.exists) {
+      final callData = callDoc.data()!;
+      final bool isGroup = callData['isGroup'] ?? false;
+
+      if (!isGroup) {
+        await _db.collection('calls').doc(callId).update({'status': 'missed'});
+      } else {
+        // Just remove yourself from participants so you don't see it
+        await _db.collection('calls').doc(callId).update({
+          'participants': FieldValue.arrayRemove([uid]),
+        });
+      }
+    }
     _currentCall = null;
     notifyListeners();
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -47,6 +48,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late AnimationController _rippleController;
   StreamSubscription? _callStatusSubscription;
+  final AudioPlayer _audioPlayer = AudioPlayer();
 
   @override
   void initState() {
@@ -64,6 +66,20 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     _initCall();
     _listenToCallStatus();
     _startRingingTimer();
+    _playRingtone();
+  }
+
+  Future<void> _playRingtone() async {
+    try {
+      await _audioPlayer.setReleaseMode(ReleaseMode.loop);
+      await _audioPlayer.play(AssetSource('ringtone/calling ringtone.mp3'));
+    } catch (e) {
+      debugPrint("Error playing ringtone: $e");
+    }
+  }
+
+  void _stopRingtone() {
+    _audioPlayer.stop();
   }
 
   void _startRingingTimer() {
@@ -97,6 +113,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
               _remoteUids.add(remoteUid);
               _callState = CallState.connected;
             });
+            _stopRingtone();
             _startCallTimer();
           },
           onUserOffline:
@@ -139,6 +156,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
           } else if (call.status == 'connected' &&
               _callState != CallState.connected) {
             setState(() => _callState = CallState.connected);
+            _stopRingtone();
             _startCallTimer();
           }
         });
@@ -147,6 +165,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   void _answerCall() {
     context.read<CallProvider>().answerCall(widget.callId);
     setState(() => _callState = CallState.connected);
+    _stopRingtone();
     _startCallTimer();
   }
 
@@ -163,6 +182,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     if (updateFirestore) {
       context.read<CallProvider>().endCall(widget.callId);
     }
+    _stopRingtone();
     _callStatusSubscription?.cancel();
     _callTimer?.cancel();
     _agoraService.leaveChannel();
@@ -187,6 +207,8 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _stopRingtone();
+    _audioPlayer.dispose();
     _callStatusSubscription?.cancel();
     _callTimer?.cancel();
     _pulseController.dispose();
@@ -313,49 +335,50 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildVideoCallUI() {
-    return Stack(
-      children: [
-        // Remote video
-        if (_remoteUids.isNotEmpty)
-          AgoraVideoView(
-            controller: VideoViewController.remote(
-              rtcEngine: _agoraService.engine,
-              canvas: VideoCanvas(uid: _remoteUids.first),
-              connection: RtcConnection(channelId: widget.channelId),
-            ),
-          )
-        else
-          Center(
-            child: Text(
-              'Waiting for partner...',
-              style: GoogleFonts.poppins(color: Colors.white, fontSize: 18),
-            ),
-          ),
+    final List<int> allUids = [..._remoteUids];
+    if (_localUserJoined && _isVideoEnabled) {
+      allUids.add(0); // 0 is for local user
+    }
 
-        // Local video preview
-        if (_localUserJoined && _isVideoEnabled)
-          Positioned(
-            top: 20,
-            right: 20,
-            child: Container(
-              width: 120,
-              height: 160,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AgoraVideoView(
-                  controller: VideoViewController(
-                    rtcEngine: _agoraService.engine,
-                    canvas: const VideoCanvas(uid: 0),
-                  ),
-                ),
-              ),
+    if (allUids.isEmpty) {
+      return Center(
+        child: Text(
+          'Waiting for others...',
+          style: GoogleFonts.poppins(color: Colors.white, fontSize: 18),
+        ),
+      );
+    }
+
+    return GridView.builder(
+      padding: const EdgeInsets.all(4),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: allUids.length <= 1 ? 1 : 2,
+        crossAxisSpacing: 4,
+        mainAxisSpacing: 4,
+        childAspectRatio: 0.7,
+      ),
+      itemCount: allUids.length,
+      itemBuilder: (context, index) {
+        final uid = allUids[index];
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            color: Colors.grey[900],
+            child: AgoraVideoView(
+              controller: uid == 0
+                  ? VideoViewController(
+                      rtcEngine: _agoraService.engine,
+                      canvas: const VideoCanvas(uid: 0),
+                    )
+                  : VideoViewController.remote(
+                      rtcEngine: _agoraService.engine,
+                      canvas: VideoCanvas(uid: uid),
+                      connection: RtcConnection(channelId: widget.channelId),
+                    ),
             ),
           ),
-      ],
+        );
+      },
     );
   }
 
