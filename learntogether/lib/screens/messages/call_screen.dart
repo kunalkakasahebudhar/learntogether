@@ -1,22 +1,30 @@
 import 'dart:async';
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:learntogether/providers/call_provider.dart';
+import 'package:learntogether/services/agora_service/agora_service.dart';
 
 enum CallState { connecting, ringing, connected, ended }
 
 class CallScreen extends StatefulWidget {
+  final String callId; // The ID of the call document in Firestore
   final String callerId;
   final String callerName;
   final String callerAvatar;
+  final String channelId;
   final bool isVideoCall;
   final bool isIncoming;
 
   const CallScreen({
     super.key,
+    required this.callId,
     required this.callerId,
     required this.callerName,
     required this.callerAvatar,
+    required this.channelId,
     this.isVideoCall = false,
     this.isIncoming = false,
   });
@@ -26,14 +34,19 @@ class CallScreen extends StatefulWidget {
 }
 
 class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
+  final AgoraService _agoraService = AgoraService();
   CallState _callState = CallState.connecting;
   Timer? _callTimer;
   int _callDuration = 0;
   bool _isMuted = false;
   bool _isSpeakerOn = false;
   bool _isVideoEnabled = true;
+  bool _localUserJoined = false;
+  final List<int> _remoteUids = [];
+
   late AnimationController _pulseController;
   late AnimationController _rippleController;
+  StreamSubscription? _callStatusSubscription;
 
   @override
   void initState() {
@@ -48,35 +61,84 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 2000),
     )..repeat();
 
-    if (widget.isIncoming) {
-      _callState = CallState.ringing;
-    } else {
-      _simulateCallConnection();
+    _initCall();
+    _listenToCallStatus();
+  }
+
+  Future<void> _initCall() async {
+    try {
+      await _agoraService.initAgora();
+
+      _agoraService.engine.registerEventHandler(
+        RtcEngineEventHandler(
+          onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
+            setState(() {
+              _localUserJoined = true;
+              if (!widget.isIncoming) {
+                _callState = CallState.ringing;
+              }
+            });
+          },
+          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+            setState(() {
+              _remoteUids.add(remoteUid);
+              _callState = CallState.connected;
+            });
+            _startCallTimer();
+          },
+          onUserOffline:
+              (
+                RtcConnection connection,
+                int remoteUid,
+                UserOfflineReasonType reason,
+              ) {
+                setState(() {
+                  _remoteUids.remove(remoteUid);
+                });
+                _endCall();
+              },
+        ),
+      );
+
+      if (widget.isVideoCall) {
+        await _agoraService.engine.enableVideo();
+        await _agoraService.engine.startPreview();
+      } else {
+        await _agoraService.engine.disableVideo();
+      }
+
+      await _agoraService.joinChannel(widget.channelId, 0);
+    } catch (e) {
+      debugPrint("Agora Error: $e");
+      _endCall();
     }
   }
 
-  void _simulateCallConnection() {
-    setState(() => _callState = CallState.connecting);
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        setState(() => _callState = CallState.ringing);
-      }
-    });
-
-    Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) {
-        _answerCall();
-      }
-    });
+  void _listenToCallStatus() {
+    _callStatusSubscription = context
+        .read<CallProvider>()
+        .listenToCallStatus(widget.callId)
+        .listen((call) {
+          if (call == null ||
+              call.status == 'ended' ||
+              call.status == 'missed') {
+            _endCall(updateFirestore: false);
+          } else if (call.status == 'connected' &&
+              _callState != CallState.connected) {
+            setState(() => _callState = CallState.connected);
+            _startCallTimer();
+          }
+        });
   }
 
   void _answerCall() {
+    context.read<CallProvider>().answerCall(widget.callId);
     setState(() => _callState = CallState.connected);
     _startCallTimer();
   }
 
   void _startCallTimer() {
+    if (_callTimer != null) return;
     _callTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         setState(() => _callDuration++);
@@ -84,17 +146,24 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     });
   }
 
-  void _endCall() {
+  void _endCall({bool updateFirestore = true}) {
+    if (updateFirestore) {
+      context.read<CallProvider>().endCall(widget.callId);
+    }
+    _callStatusSubscription?.cancel();
     _callTimer?.cancel();
-    setState(() => _callState = CallState.ended);
+    _agoraService.leaveChannel();
+    _agoraService.dispose();
 
-    HapticFeedback.mediumImpact();
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        Navigator.pop(context);
-      }
-    });
+    if (mounted) {
+      setState(() => _callState = CallState.ended);
+      HapticFeedback.mediumImpact();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          Navigator.pop(context);
+        }
+      });
+    }
   }
 
   String _formatDuration(int seconds) {
@@ -105,6 +174,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _callStatusSubscription?.cancel();
     _callTimer?.cancel();
     _pulseController.dispose();
     _rippleController.dispose();
@@ -114,32 +184,39 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: widget.isVideoCall && _callState == CallState.connected
-              ? null
-              : const LinearGradient(
-                  colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          _buildBackground(),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(),
+                Expanded(
+                  child: _callState == CallState.connected && widget.isVideoCall
+                      ? _buildVideoCallUI()
+                      : _buildVoiceCallUI(),
                 ),
-          color: widget.isVideoCall && _callState == CallState.connected
-              ? Colors.black
-              : null,
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(),
-              Expanded(
-                child: _callState == CallState.connected && widget.isVideoCall
-                    ? _buildVideoCallUI()
-                    : _buildVoiceCallUI(),
-              ),
-              _buildControls(),
-              const SizedBox(height: 40),
-            ],
+                _buildControls(),
+                const SizedBox(height: 40),
+              ],
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBackground() {
+    if (widget.isVideoCall && _callState == CallState.connected) {
+      return const SizedBox();
+    }
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF6B5FFF), Color(0xFF4CAF50)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
       ),
     );
@@ -169,14 +246,6 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             )
           else
             const SizedBox(),
-          if (!widget.isVideoCall || _callState != CallState.connected)
-            IconButton(
-              icon: const Icon(Icons.minimize, color: Colors.white),
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                // Minimize to floating window
-              },
-            ),
         ],
       ),
     );
@@ -186,7 +255,6 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Animated ripple effect
         if (_callState == CallState.ringing ||
             _callState == CallState.connecting)
           AnimatedBuilder(
@@ -234,43 +302,25 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   Widget _buildVideoCallUI() {
     return Stack(
       children: [
-        // Remote video (simulated)
-        Container(
-          color: Colors.black,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[800],
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      widget.callerAvatar,
-                      style: const TextStyle(fontSize: 60),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  widget.callerName,
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
+        // Remote video
+        if (_remoteUids.isNotEmpty)
+          AgoraVideoView(
+            controller: VideoViewController.remote(
+              rtcEngine: _agoraService.engine,
+              canvas: VideoCanvas(uid: _remoteUids.first),
+              connection: RtcConnection(channelId: widget.channelId),
+            ),
+          )
+        else
+          Center(
+            child: Text(
+              'Waiting for partner...',
+              style: GoogleFonts.poppins(color: Colors.white, fontSize: 18),
             ),
           ),
-        ),
 
-        // Local video preview (bottom right)
-        if (_isVideoEnabled)
+        // Local video preview
+        if (_localUserJoined && _isVideoEnabled)
           Positioned(
             top: 20,
             right: 20,
@@ -278,46 +328,16 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
               width: 120,
               height: 160,
               decoration: BoxDecoration(
-                color: Colors.grey[900],
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white, width: 2),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  children: [
-                    Container(
-                      color: Colors.grey[800],
-                      child: const Center(
-                        child: Icon(
-                          Icons.person,
-                          size: 50,
-                          color: Colors.white54,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'You',
-                          style: GoogleFonts.poppins(
-                            fontSize: 10,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: AgoraVideoView(
+                  controller: VideoViewController(
+                    rtcEngine: _agoraService.engine,
+                    canvas: const VideoCanvas(uid: 0),
+                  ),
                 ),
               ),
             ),
@@ -338,20 +358,9 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       child: Container(
         width: 160,
         height: 160,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
+        decoration: const BoxDecoration(
+          color: Colors.white24,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: Theme.of(context).brightness == Brightness.dark
-                    ? 0.4
-                    : 0.2,
-              ),
-              blurRadius: 30,
-              offset: const Offset(0, 10),
-            ),
-          ],
         ),
         child: Center(
           child: Text(
@@ -400,6 +409,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
               onTap: () {
                 HapticFeedback.lightImpact();
                 setState(() => _isVideoEnabled = !_isVideoEnabled);
+                _agoraService.toggleLocalVideo(_isVideoEnabled);
               },
             ),
 
@@ -409,6 +419,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             onTap: () {
               HapticFeedback.lightImpact();
               setState(() => _isMuted = !_isMuted);
+              _agoraService.toggleLocalAudio(!_isMuted);
             },
           ),
 
@@ -418,6 +429,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             onTap: () {
               HapticFeedback.lightImpact();
               setState(() => _isSpeakerOn = !_isSpeakerOn);
+              _agoraService.toggleSpeakerphone(_isSpeakerOn);
             },
           ),
 
@@ -425,7 +437,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             icon: Icons.call_end,
             label: 'End',
             color: Colors.red,
-            onTap: _endCall,
+            onTap: () => _endCall(),
             isLarge: true,
           ),
         ],
@@ -443,17 +455,14 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             icon: Icons.call_end,
             label: 'Decline',
             color: Colors.red,
-            onTap: _endCall,
+            onTap: () => _endCall(),
             isLarge: true,
           ),
           _buildControlButton(
             icon: Icons.call,
             label: 'Accept',
             color: const Color(0xFF4CAF50),
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              _answerCall();
-            },
+            onTap: _answerCall,
             isLarge: true,
           ),
         ],
@@ -483,13 +492,6 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             decoration: BoxDecoration(
               color: buttonColor,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: (color ?? Colors.white).withValues(alpha: 0.3),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
-                ),
-              ],
             ),
             child: Icon(icon, color: Colors.white, size: iconSize),
           ),
