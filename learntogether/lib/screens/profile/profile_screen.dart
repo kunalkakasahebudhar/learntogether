@@ -821,25 +821,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return BarChartGroupData(
       x: x,
       barRods: [
-        BarChartRodData(
-          toY: y,
-          gradient: isToday
-              ? const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                )
-              : const LinearGradient(
-                  colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                ),
-          width: 20,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(6),
-            topRight: Radius.circular(6),
+        if (y > 0)
+          BarChartRodData(
+            toY: y,
+            gradient: isToday
+                ? const LinearGradient(
+                    colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
+            width: 20,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(6),
+              topRight: Radius.circular(6),
+            ),
           ),
-        ),
       ],
     );
   }
