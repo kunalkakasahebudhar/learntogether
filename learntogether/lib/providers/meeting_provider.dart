@@ -1,79 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:learntogether/models/meeting_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class MeetingProvider extends ChangeNotifier {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   List<Meeting> _meetings = [];
   bool _isUpcomingSelected = true;
+  bool _isLoading = false;
 
   List<Meeting> get meetings => _meetings;
-
   bool get isUpcomingSelected => _isUpcomingSelected;
+  bool get isLoading => _isLoading;
 
   MeetingProvider() {
-    _loadMockMeetings();
+    _listenToAuthChanges();
   }
 
-  void addMeeting(Meeting meeting) {
-    _meetings.add(meeting);
-    notifyListeners();
+  void _listenToAuthChanges() {
+    _auth.authStateChanges().listen((user) {
+      if (user != null) {
+        _listenToMeetings(user.uid);
+      } else {
+        _meetings = [];
+        notifyListeners();
+      }
+    });
   }
 
-  void updateMeeting(Meeting updatedMeeting) {
-    final index = _meetings.indexWhere((m) => m.id == updatedMeeting.id);
-    if (index != -1) {
-      _meetings[index] = updatedMeeting;
-      notifyListeners();
+  void _listenToMeetings(String uid) {
+    _db
+        .collection('meetings')
+        .where('userId', isEqualTo: uid)
+        .snapshots()
+        .listen((snapshot) {
+          _meetings = snapshot.docs.map((doc) {
+            final data = doc.data();
+            data['id'] = doc.id;
+            return Meeting.fromJson(data);
+          }).toList();
+          notifyListeners();
+        });
+  }
+
+  Future<void> addMeeting(Meeting meeting) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      final json = meeting.toJson();
+      json['userId'] = uid;
+      await _db.collection('meetings').add(json);
+    } catch (e) {
+      debugPrint("Error adding meeting: $e");
     }
   }
 
-  void deleteMeeting(String meetingId) {
-    _meetings.removeWhere((m) => m.id == meetingId);
-    notifyListeners();
+  Future<void> updateMeeting(Meeting updatedMeeting) async {
+    try {
+      await _db
+          .collection('meetings')
+          .doc(updatedMeeting.id)
+          .update(updatedMeeting.toJson());
+    } catch (e) {
+      debugPrint("Error updating meeting: $e");
+    }
   }
 
-  void _loadMockMeetings() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    _meetings = [
-      Meeting(
-        id: 'm1',
-        title: 'Physics',
-        subtitle: 'Study Group',
-        date: today,
-        time: '4:00 PM',
-        duration: '1 hour',
-        participants: 12,
-        hostedBy: 'Sarah Lee',
-        iconColor: 'blue',
-        iconEmoji: '📹',
-      ),
-      Meeting(
-        id: 'm2',
-        title: 'Math',
-        subtitle: 'Problem Solving',
-        date: today.add(const Duration(days: 1)),
-        time: '10:00 AM',
-        duration: '1.5 hours',
-        participants: 8,
-        hostedBy: 'Mike Chen',
-        iconColor: 'purple',
-        iconEmoji: '📹',
-      ),
-      Meeting(
-        id: 'm3',
-        title: 'Chemistry',
-        subtitle: 'Lab Review',
-        date: today.add(const Duration(days: 2)),
-        time: '3:00 PM',
-        duration: '45 min',
-        participants: 15,
-        hostedBy: 'Emma Wilson',
-        iconColor: 'green',
-        iconEmoji: '📹',
-      ),
-    ];
-    notifyListeners();
+  Future<void> deleteMeeting(String meetingId) async {
+    try {
+      await _db.collection('meetings').doc(meetingId).delete();
+    } catch (e) {
+      debugPrint("Error deleting meeting: $e");
+    }
   }
 
   void setUpcomingSelected(bool value) {
@@ -81,34 +82,13 @@ class MeetingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setReminder(String meetingId) {
-    // TODO: Implement reminder functionality
-    notifyListeners();
-  }
-
-  void joinMeeting(String meetingId) {
-    // TODO: Implement join meeting functionality
-    notifyListeners();
-  }
-
-  void toggleGoalCompletion(String goalId) {
+  Future<void> toggleGoalCompletion(String goalId) async {
     final index = _meetings.indexWhere((m) => m.id == goalId);
     if (index != -1) {
       final goal = _meetings[index];
-      _meetings[index] = Meeting(
-        id: goal.id,
-        title: goal.title,
-        subtitle: goal.subtitle,
-        date: goal.date,
-        time: goal.time,
-        duration: goal.duration,
-        participants: goal.participants,
-        hostedBy: goal.hostedBy,
-        iconColor: goal.iconColor,
-        iconEmoji: goal.iconEmoji,
-        isCompleted: !goal.isCompleted,
-      );
-      notifyListeners();
+      await _db.collection('meetings').doc(goalId).update({
+        'isCompleted': !goal.isCompleted,
+      });
     }
   }
 

@@ -20,18 +20,29 @@ learntogether/
 │   │   └── colors.dart                   # Color definitions
 │   │
 │   ├── models/                            # Data models
+│   │   ├── user_profile.dart
 │   │   ├── message_model.dart
+│   │   ├── chat_message.dart
 │   │   ├── group_chat_model.dart
 │   │   ├── meeting_model.dart
-│   │   └── notification_model.dart
+│   │   ├── contact_model.dart
+│   │   ├── study_room_model.dart
+│   │   ├── achievement_model.dart
+│   │   └── notes_model.dart
 │   │
 │   ├── providers/                         # State management
-│   │   ├── home_provider.dart
+│   │   ├── app_provider.dart
 │   │   ├── auth_provider.dart
+│   │   ├── home_provider.dart
 │   │   ├── profile_provider.dart
 │   │   ├── message_provider.dart
 │   │   ├── meeting_provider.dart
-│   │   └── notification_provider.dart
+│   │   ├── chat_provider.dart
+│   │   ├── contact_provider.dart
+│   │   ├── settings_provider.dart
+│   │   ├── study_room_provider.dart
+│   │   ├── achievement_provider.dart
+│   │   └── verification_provider.dart
 │   │
 │   ├── services/                          # Services
 │   │   └── navigation_service.dart
@@ -64,9 +75,6 @@ learntogether/
 │       │
 │       ├── profile/                       # 🔄 Enhanced
 │       │   └── profile_screen.dart       # ✨ Animated & Responsive
-│       │
-│       ├── notifications/
-│       │   └── notifications_screen.dart
 │       │
 │       └── study/                         # Study features
 │           ├── create_room/
@@ -177,10 +185,6 @@ learntogether/
        ├─► MeetingProvider
        │   ├─► meetings
        │   └─► isUpcomingSelected
-       │
-       └─► NotificationProvider
-           ├─► notifications
-           └─► unreadCount
 ```
 
 ---

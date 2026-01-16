@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:learntogether/services/firebase_service/auth_service.dart';
+import 'package:learntogether/services/firebase_service/database_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AuthProvider extends ChangeNotifier {
+  final FirebaseAuthService _authService = FirebaseAuthService();
+  final FirestoreService _firestoreService = FirestoreService();
+
   bool _isLoading = false;
   String? _errorMessage;
   bool _isPasswordVisible = false;
@@ -11,6 +18,9 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isPasswordVisible => _isPasswordVisible;
   bool get isConfirmPasswordVisible => _isConfirmPasswordVisible;
+
+  // Get current user stream
+  Stream<User?> get authStateChanges => _authService.user;
 
   // Toggle password visibility
   void togglePasswordVisibility() {
@@ -30,10 +40,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: Implement actual login API call
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
-
-      // Validation
       if (email.isEmpty || password.isEmpty) {
         _errorMessage = 'Please fill all fields';
         _isLoading = false;
@@ -41,10 +47,23 @@ class AuthProvider extends ChangeNotifier {
         return false;
       }
 
-      // Success
+      final result = await _authService.signInWithEmail(email, password);
+
+      if (result != null) {
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      } else {
+        _errorMessage = 'Login failed. Please try again.';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+    } on FirebaseAuthException catch (e) {
+      _errorMessage = _getAuthErrorMessage(e.code);
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
     } catch (e) {
       _errorMessage = 'Login failed: ${e.toString()}';
       _isLoading = false;
@@ -83,12 +102,39 @@ class AuthProvider extends ChangeNotifier {
         return false;
       }
 
-      // TODO: Implement actual signup API call
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      // Create Firebase Auth user
+      final result = await _authService.signUpWithEmail(email, password);
 
+      if (result != null && result.user != null) {
+        // Create Firestore user profile
+        await _firestoreService.createUserProfile(result.user!.uid, {
+          'uid': result.user!.uid,
+          'name': name,
+          'email': email,
+          'avatar': '👩‍🎓',
+          'studyLevel': 'College',
+          'interestedSubjects': [],
+          'isOnline': true,
+          'createdAt': FieldValue.serverTimestamp(),
+          'totalMinutes': 0,
+          'sessionsCount': 0,
+          'streakDays': 0,
+        });
+
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      } else {
+        _errorMessage = 'Signup failed. Please try again.';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+    } on FirebaseAuthException catch (e) {
+      _errorMessage = _getAuthErrorMessage(e.code);
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
     } catch (e) {
       _errorMessage = 'Signup failed: ${e.toString()}';
       _isLoading = false;
@@ -103,14 +149,34 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: Implement actual logout API call if needed (e.g., Firebase signout)
-      await Future.delayed(const Duration(milliseconds: 500)); // Simulate work
-
+      await _authService.signOut();
       reset();
     } catch (e) {
       _errorMessage = 'Logout failed: ${e.toString()}';
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  // Helper to map Firebase errors to user-friendly messages
+  String _getAuthErrorMessage(String code) {
+    switch (code) {
+      case 'user-not-found':
+        return 'No user found with this email.';
+      case 'wrong-password':
+        return 'Incorrect password.';
+      case 'email-already-in-use':
+        return 'This email is already registered.';
+      case 'invalid-email':
+        return 'The email address is invalid.';
+      case 'weak-password':
+        return 'The password is too weak.';
+      case 'user-disabled':
+        return 'This user account has been disabled.';
+      case 'operation-not-allowed':
+        return 'Operation not allowed.';
+      default:
+        return 'An error occurred. Please try again.';
     }
   }
 

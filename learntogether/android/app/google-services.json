@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "78648648235",
+    "project_id": "lrarntogether",
+    "storage_bucket": "lrarntogether.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:78648648235:android:e4913ba269094f2626006e",
+        "android_client_info": {
+          "package_name": "com.example.learntogether"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCR5T4lD9JL8Oj4J-CnfS5AZSDSOfX3j7M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

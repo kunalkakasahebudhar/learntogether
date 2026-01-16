@@ -40,14 +40,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     super.initState();
     // Load messages for this chat
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ChatProvider>().loadMessages(widget.chatId);
+      context.read<ChatProvider>().loadMessages(
+        widget.chatId,
+        isGroup: widget.isGroup,
+      );
 
-      // Mark as read based on chat type
+      // Mark as read based on chat type (Placeholder for now)
       if (widget.isGroup) {
-        // Mark group as read
         context.read<MessageProvider>().markGroupAsRead(widget.chatId);
       } else {
-        // Mark direct chat as read
         context.read<MessageProvider>().markChatAsRead(widget.chatId);
       }
 
@@ -462,10 +463,24 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           children: [
             Container(
               height: 200,
+              width: double.infinity,
               color: Colors.grey[300],
-              child: const Center(
-                child: Icon(Icons.image, size: 50, color: Colors.grey),
-              ),
+              child: message.mediaUrl != null
+                  ? Image.network(
+                      message.mediaUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Center(
+                            child: Icon(
+                              Icons.broken_image,
+                              size: 50,
+                              color: Colors.grey,
+                            ),
+                          ),
+                    )
+                  : const Center(
+                      child: Icon(Icons.image, size: 50, color: Colors.grey),
+                    ),
             ),
             if (message.content.isNotEmpty)
               Container(
@@ -844,6 +859,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       chatId: widget.chatId,
       content: text,
       type: MessageType.text,
+      isGroup: widget.isGroup,
     );
 
     // Update the chat in messages list based on chat type
@@ -982,15 +998,24 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
-  void _handleAttachment(String type) {
+  void _handleAttachment(String type) async {
     HapticFeedback.lightImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Opening $type...', style: GoogleFonts.poppins()),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    if (type == 'document' || type == 'gallery') {
+      await context.read<ChatProvider>().sendFile(
+        widget.chatId,
+        widget.isGroup,
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Opening $type...', style: GoogleFonts.poppins()),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
   }
 
   void _startVoiceRecording() {

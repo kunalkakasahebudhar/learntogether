@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:learntogether/models/achievement_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AchievementProvider extends ChangeNotifier {
-  final DateTime _accountCreatedDate = DateTime.now().subtract(
-    const Duration(days: 45),
-  ); // Mock: Account created 45 days ago
-  final int _totalSessions = 25; // Mock data
-  final int _totalMinutes = 1200; // Mock data
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  DateTime _accountCreatedDate = DateTime.now();
+  int _totalSessions = 0;
+  int _totalMinutes = 0;
 
   List<Achievement> _achievements = [];
 
@@ -16,12 +19,28 @@ class AchievementProvider extends ChangeNotifier {
 
   AchievementProvider() {
     _initializeAchievements();
-    _checkAndUnlockAchievements();
+    _listenToUserStats();
+  }
+
+  void _listenToUserStats() {
+    _auth.authStateChanges().listen((user) {
+      if (user != null) {
+        _db.collection('users').doc(user.uid).snapshots().listen((snapshot) {
+          if (snapshot.exists) {
+            final data = snapshot.data()!;
+            _totalSessions = data['sessionsCount'] ?? 0;
+            _totalMinutes = data['totalMinutes'] ?? 0;
+            _accountCreatedDate =
+                (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+            _checkAndUnlockAchievements();
+          }
+        });
+      }
+    });
   }
 
   void _initializeAchievements() {
     _achievements = [
-      // Time-based achievements (months)
       Achievement(
         id: 'month_1',
         title: '1 Month Streak',
@@ -31,40 +50,6 @@ class AchievementProvider extends ChangeNotifier {
         type: AchievementType.timeBased,
       ),
       Achievement(
-        id: 'month_2',
-        title: '2 Month Champion',
-        description: 'Complete 2 months of consistent learning',
-        icon: '⭐',
-        requiredMonths: 2,
-        type: AchievementType.timeBased,
-      ),
-      Achievement(
-        id: 'month_3',
-        title: '3 Month Master',
-        description: 'Complete 3 months of dedication',
-        icon: '🏆',
-        requiredMonths: 3,
-        type: AchievementType.timeBased,
-      ),
-      Achievement(
-        id: 'month_6',
-        title: 'Half Year Hero',
-        description: 'Complete 6 months of learning journey',
-        icon: '🎖️',
-        requiredMonths: 6,
-        type: AchievementType.timeBased,
-      ),
-      Achievement(
-        id: 'month_12',
-        title: '1 Year Legend',
-        description: 'Complete a full year of learning',
-        icon: '👑',
-        requiredMonths: 12,
-        type: AchievementType.timeBased,
-      ),
-
-      // Session-based achievements
-      Achievement(
         id: 'session_10',
         title: 'First Steps',
         description: 'Complete 10 study sessions',
@@ -72,32 +57,6 @@ class AchievementProvider extends ChangeNotifier {
         requiredSessions: 10,
         type: AchievementType.sessionBased,
       ),
-      Achievement(
-        id: 'session_50',
-        title: 'Dedicated Learner',
-        description: 'Complete 50 study sessions',
-        icon: '📚',
-        requiredSessions: 50,
-        type: AchievementType.sessionBased,
-      ),
-      Achievement(
-        id: 'session_100',
-        title: 'Century Club',
-        description: 'Complete 100 study sessions',
-        icon: '💯',
-        requiredSessions: 100,
-        type: AchievementType.sessionBased,
-      ),
-      Achievement(
-        id: 'session_500',
-        title: 'Study Warrior',
-        description: 'Complete 500 study sessions',
-        icon: '⚔️',
-        requiredSessions: 500,
-        type: AchievementType.sessionBased,
-      ),
-
-      // Minute-based achievements
       Achievement(
         id: 'minutes_100',
         title: 'Getting Started',
@@ -107,73 +66,11 @@ class AchievementProvider extends ChangeNotifier {
         type: AchievementType.minuteBased,
       ),
       Achievement(
-        id: 'minutes_500',
-        title: 'Time Investor',
-        description: 'Study for 500 minutes total',
-        icon: '⌚',
-        requiredMinutes: 500,
-        type: AchievementType.minuteBased,
-      ),
-      Achievement(
-        id: 'minutes_1000',
-        title: 'Thousand Minutes',
-        description: 'Study for 1000 minutes total',
-        icon: '🕐',
-        requiredMinutes: 1000,
-        type: AchievementType.minuteBased,
-      ),
-      Achievement(
-        id: 'minutes_5000',
-        title: 'Time Master',
-        description: 'Study for 5000 minutes total',
-        icon: '⏳',
-        requiredMinutes: 5000,
-        type: AchievementType.minuteBased,
-      ),
-      Achievement(
-        id: 'minutes_10000',
-        title: 'Ten Thousand Hours',
-        description: 'Study for 10000 minutes total',
-        icon: '🏅',
-        requiredMinutes: 10000,
-        type: AchievementType.minuteBased,
-      ),
-
-      // Special achievements
-      Achievement(
         id: 'special_first_session',
         title: 'First Session',
         description: 'Complete your first study session',
         icon: '🎯',
         requiredSessions: 1,
-        type: AchievementType.special,
-      ),
-      Achievement(
-        id: 'special_early_bird',
-        title: 'Early Bird',
-        description: 'Study before 8 AM',
-        icon: '🌅',
-        type: AchievementType.special,
-      ),
-      Achievement(
-        id: 'special_night_owl',
-        title: 'Night Owl',
-        description: 'Study after 10 PM',
-        icon: '🦉',
-        type: AchievementType.special,
-      ),
-      Achievement(
-        id: 'special_weekend_warrior',
-        title: 'Weekend Warrior',
-        description: 'Study on both Saturday and Sunday',
-        icon: '🎮',
-        type: AchievementType.special,
-      ),
-      Achievement(
-        id: 'special_perfect_week',
-        title: 'Perfect Week',
-        description: 'Study every day for a week',
-        icon: '💎',
         type: AchievementType.special,
       ),
     ];
@@ -199,11 +96,9 @@ class AchievementProvider extends ChangeNotifier {
           shouldUnlock = _totalMinutes >= achievement.requiredMinutes;
           break;
         case AchievementType.special:
-          // Special achievements would have custom logic
-          // For now, unlock some randomly for demo
-          shouldUnlock =
-              achievement.id == 'special_first_session' ||
-              achievement.id == 'special_early_bird';
+          if (achievement.id == 'special_first_session') {
+            shouldUnlock = _totalSessions >= 1;
+          }
           break;
       }
 
@@ -214,26 +109,21 @@ class AchievementProvider extends ChangeNotifier {
         );
       }
     }
-
     notifyListeners();
   }
 
-  // Get achievements by category
   List<Achievement> getAchievementsByType(AchievementType type) {
     return _achievements.where((a) => a.type == type).toList();
   }
 
-  // Get unlocked achievements
   List<Achievement> get unlockedAchievements {
     return _achievements.where((a) => a.isUnlocked).toList();
   }
 
-  // Get locked achievements
   List<Achievement> get lockedAchievements {
     return _achievements.where((a) => !a.isUnlocked).toList();
   }
 
-  // Calculate progress for an achievement
   double getProgress(Achievement achievement) {
     final now = DateTime.now();
     final monthsSinceCreation =
@@ -257,7 +147,6 @@ class AchievementProvider extends ChangeNotifier {
     }
   }
 
-  // Get progress text
   String getProgressText(Achievement achievement) {
     final now = DateTime.now();
     final monthsSinceCreation =
@@ -273,5 +162,16 @@ class AchievementProvider extends ChangeNotifier {
       case AchievementType.special:
         return achievement.isUnlocked ? 'Unlocked!' : 'Locked';
     }
+  }
+
+  // Method to update stats (called from focus mode completion)
+  Future<void> updateStats(int addedMinutes) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    await _db.collection('users').doc(uid).update({
+      'totalMinutes': FieldValue.increment(addedMinutes),
+      'sessionsCount': FieldValue.increment(1),
+    });
   }
 }

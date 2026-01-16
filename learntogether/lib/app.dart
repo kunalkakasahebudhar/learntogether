@@ -16,10 +16,8 @@ import 'package:learntogether/providers/settings_provider.dart';
 import 'package:learntogether/providers/focus_provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
-import 'services/navigation_service.dart';
 
 // Screens
-import 'package:learntogether/screens/intro/splash_screen.dart';
 import 'package:learntogether/screens/intro/onboarding_screen.dart';
 import 'package:learntogether/screens/auth/auth_screen.dart';
 import 'package:learntogether/screens/auth/verification_screen.dart';
@@ -29,6 +27,7 @@ import 'package:learntogether/screens/study/create_room/create_room_screen.dart'
 import 'package:learntogether/screens/study/join_room/join_room_screen.dart';
 import 'package:learntogether/screens/study/upload_notes/upload_notes_screen.dart';
 import 'package:learntogether/screens/focus/focus_screen.dart';
+import 'package:learntogether/screens/auth/auth_wrapper.dart';
 
 // Root widget (MaterialApp, themes, routes)
 class App extends StatelessWidget {
@@ -76,10 +75,9 @@ class App extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            navigatorKey: NavigationService.navigatorKey,
-            initialRoute: AppRoutes.splash,
+            initialRoute: '/',
             routes: {
-              AppRoutes.splash: (context) => const SplashScreen(),
+              '/': (context) => const AuthWrapper(),
               AppRoutes.onboarding: (context) => const OnboardingScreen(),
               AppRoutes.auth: (context) => const AuthScreen(),
               AppRoutes.verification: (context) => const VerificationScreen(),

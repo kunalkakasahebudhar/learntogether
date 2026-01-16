@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
-import 'package:learntogether/models/group_chat_model.dart';
 import 'package:learntogether/screens/messages/select_contact_screen.dart';
 import 'package:learntogether/screens/messages/chat_detail_screen.dart';
 
@@ -356,7 +355,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     }
   }
 
-  void _createGroup() {
+  void _createGroup() async {
     if (_groupNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -385,55 +384,49 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
     HapticFeedback.mediumImpact();
 
-    // Create the group
-    final newGroup = GroupChat(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: _groupNameController.text.trim(),
-      icon: Icons.group, // This will be replaced with proper icon handling
-      iconColor: const Color(0xFF6B5FFF),
-      lastMessage: 'Group created',
-      lastMessageSender: 'You',
-      timestamp: DateTime.now(),
-      memberCount: widget.selectedContactIds.length + 1, // +1 for current user
-      unreadCount: 0,
-    );
+    final groupName = _groupNameController.text.trim();
 
     // Add group to provider
-    context.read<MessageProvider>().addGroupChat(newGroup);
-
-    // Ensure Groups tab is selected
-    context.read<MessageProvider>().setDirectChatsSelected(false);
-
-    // Show success message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Group "${newGroup.name}" created successfully! 🎉',
-          style: GoogleFonts.poppins(),
-        ),
-        backgroundColor: const Color(0xFF4CAF50),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
+    final groupId = await context.read<MessageProvider>().addGroupChat(
+      groupName,
+      widget.selectedContactIds,
     );
 
-    // Store navigator reference before popping
-    final navigator = Navigator.of(context);
+    if (groupId != null) {
+      // Ensure Groups tab is selected
+      context.read<MessageProvider>().setDirectChatsSelected(false);
 
-    // Pop back to Messages screen
-    navigator.pop(); // Pop CreateGroupScreen
-
-    // Navigate to chat screen using the stored navigator
-    navigator.push(
-      MaterialPageRoute(
-        builder: (context) => ChatDetailScreen(
-          chatId: newGroup.id,
-          chatName: newGroup.name,
-          chatAvatar: _selectedIcon,
-          isOnline: false,
-          isGroup: true,
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Group "$groupName" created successfully! 🎉',
+            style: GoogleFonts.poppins(),
+          ),
+          backgroundColor: const Color(0xFF4CAF50),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
         ),
-      ),
-    );
+      );
+
+      // Store navigator reference before popping
+      final navigator = Navigator.of(context);
+
+      // Pop back to Messages screen
+      navigator.pop(); // Pop CreateGroupScreen
+
+      // Navigate to chat screen using the stored navigator
+      navigator.push(
+        MaterialPageRoute(
+          builder: (context) => ChatDetailScreen(
+            chatId: groupId,
+            chatName: groupName,
+            chatAvatar: _selectedIcon,
+            isOnline: false,
+            isGroup: true,
+          ),
+        ),
+      );
+    }
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/models/contact_model.dart';
@@ -55,15 +56,81 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               builder: (context, contactProvider, child) {
                 final contacts = contactProvider.contacts;
 
+                if (contactProvider.isLoading) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF6B5FFF)),
+                  );
+                }
+
+                if (_searchController.text.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.person_search,
+                          size: 80,
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Invite someone to chat!',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Search by email to connect with students',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                if (contacts.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.search_off,
+                          size: 80,
+                          color: Colors.redAccent,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Student Not Found',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.redAccent,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Make sure the email is correct',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
                 return ListView.builder(
                   physics: const BouncingScrollPhysics(),
-                  itemCount: contacts.length + 1,
+                  itemCount: contacts.length,
                   itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return _buildNewContactTile();
-                    }
-
-                    final contact = contacts[index - 1];
+                    final contact = contacts[index];
                     return StaggeredListAnimation(
                       index: index,
                       child: _buildContactTile(contact),
@@ -141,12 +208,15 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
-                onChanged: (value) {
-                  context.read<ContactProvider>().searchContacts(value);
+                textInputAction: TextInputAction.search,
+                onSubmitted: (value) {
+                  if (value.isNotEmpty) {
+                    context.read<ContactProvider>().searchUserByEmail(value);
+                  }
                 },
                 style: GoogleFonts.poppins(color: Colors.white, fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Search contacts...',
+                  hintText: 'Enter student email...',
                   hintStyle: GoogleFonts.poppins(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 15,
@@ -161,6 +231,15 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                 ),
               ),
             ),
+            if (_searchController.text.isNotEmpty)
+              GestureDetector(
+                onTap: () {
+                  _searchController.clear();
+                  context.read<ContactProvider>().clearSearch();
+                  setState(() {});
+                },
+                child: const Icon(Icons.close, color: Colors.white, size: 20),
+              ),
           ],
         ),
       ),
@@ -237,43 +316,6 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               );
             },
           );
-        },
-      ),
-    );
-  }
-
-  Widget _buildNewContactTile() {
-    return Container(
-      color: Theme.of(context).cardColor,
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Container(
-          width: 50,
-          height: 50,
-          decoration: const BoxDecoration(
-            color: Color(0xFF6B5FFF),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.person_add, color: Colors.white, size: 24),
-        ),
-        title: Text(
-          'New Contact',
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-          ),
-        ),
-        subtitle: Text(
-          'Add a new contact',
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: Theme.of(context).textTheme.bodySmall?.color,
-          ),
-        ),
-        onTap: () {
-          HapticFeedback.lightImpact();
-          _showAddContactDialog();
         },
       ),
     );
@@ -365,151 +407,42 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               }
             });
           } else {
-            // Create or update the direct chat in MessageProvider
-            context.read<MessageProvider>().createOrUpdateDirectChat(
-              chatId: contact.id,
-              senderName: contact.name,
-              senderAvatar: contact.avatar,
-              lastMessage: 'Tap to start chatting',
-              isOnline: contact.isOnline,
-              unreadCount: 0,
-            );
+            final uid = FirebaseAuth.instance.currentUser?.uid;
+            if (uid != null) {
+              final List<String> ids = [uid, contact.id];
+              ids.sort();
+              final combinedChatId = ids.join('_');
 
-            // Switch to Direct Chats tab
-            context.read<MessageProvider>().setDirectChatsSelected(true);
+              // Create or update the direct chat in MessageProvider
+              context.read<MessageProvider>().createOrUpdateDirectChat(
+                chatId: contact.id,
+                senderName: contact.name,
+                senderAvatar: contact.avatar,
+                lastMessage: 'Tap to start chatting',
+                isOnline: contact.isOnline,
+                unreadCount: 0,
+              );
 
-            // Navigate back and then to chat screen
-            Navigator.pop(context);
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ChatDetailScreen(
-                  chatId: contact.id,
-                  chatName: contact.name,
-                  chatAvatar: contact.avatar,
-                  isOnline: contact.isOnline,
-                  isGroup: false,
+              // Switch to Direct Chats tab
+              context.read<MessageProvider>().setDirectChatsSelected(true);
+
+              // Navigate back and then to chat screen
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ChatDetailScreen(
+                    chatId: combinedChatId,
+                    chatName: contact.name,
+                    chatAvatar: contact.avatar,
+                    isOnline: contact.isOnline,
+                    isGroup: false,
+                  ),
                 ),
-              ),
-            );
+              );
+            }
           }
         },
-      ),
-    );
-  }
-
-  void _showAddContactDialog() {
-    final nameController = TextEditingController();
-    final phoneController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'Add New Contact',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.titleLarge?.color,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              style: GoogleFonts.poppins(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Name',
-                labelStyle: GoogleFonts.poppins(
-                  color: Theme.of(context).textTheme.bodySmall?.color,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: phoneController,
-              style: GoogleFonts.poppins(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Phone Number',
-                labelStyle: GoogleFonts.poppins(
-                  color: Theme.of(context).textTheme.bodySmall?.color,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              keyboardType: TextInputType.phone,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.poppins(color: Colors.grey),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty &&
-                  phoneController.text.isNotEmpty) {
-                final avatars = [
-                  '👤',
-                  '🧑',
-                  '👱',
-                  '👨',
-                  '👩',
-                  '🤖',
-                  '🐱',
-                  '🐶',
-                ];
-                final newContact = Contact(
-                  id: DateTime.now().millisecondsSinceEpoch.toString(),
-                  name: nameController.text.trim(),
-                  phoneNumber: phoneController.text.trim(),
-                  avatar: (avatars..shuffle()).first,
-                  email:
-                      '${nameController.text.trim().toLowerCase().replaceAll(' ', '.')}@example.com',
-                  isOnline: false,
-                  about: 'Available',
-                );
-
-                context.read<ContactProvider>().addContact(newContact);
-                Navigator.pop(context);
-
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Contact "${newContact.name}" added successfully! 🎉',
-                        style: GoogleFonts.poppins(),
-                      ),
-                      backgroundColor: const Color(0xFF4CAF50),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6B5FFF),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text('Add', style: GoogleFonts.poppins(color: Colors.white)),
-          ),
-        ],
       ),
     );
   }
