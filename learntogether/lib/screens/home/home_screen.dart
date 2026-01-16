@@ -34,6 +34,7 @@ class HomeScreen extends StatelessWidget {
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SafeArea(
             bottom: false,

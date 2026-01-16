@@ -23,7 +23,11 @@ class AppProvider extends ChangeNotifier {
     return _getWeeklyMinutesAligned();
   }
 
-  int get weeklyTotal => _dailyMinutes.reduce((a, b) => a + b);
+  int get weeklyTotal {
+    final minutes = weeklyMinutes;
+    if (minutes.isEmpty) return 0;
+    return minutes.reduce((a, b) => a + b);
+  }
 
   AppProvider() {
     _listenToAuthChanges();
@@ -211,7 +215,7 @@ class AppProvider extends ChangeNotifier {
 
   List<int> _getWeeklyMinutesAligned() {
     final now = DateTime.now();
-    final weekday = now.weekday;
+    final weekday = now.weekday; // 1 = Mon, 7 = Sun
     final aligned = List<int>.filled(7, 0);
 
     for (int i = 0; i < 7; i++) {
@@ -221,9 +225,19 @@ class AppProvider extends ChangeNotifier {
       int arrayIndex = targetWeekday - 1;
 
       if (i < _dailyMinutes.length) {
+        // Only include data from the current week (from Monday until today)
+        // arrayIndex >= weekday means this day (e.g. Sunday) is in the "future"
+        // relative to today (e.g. Wednesday) in a Mon-Sun calendar view.
         bool isFutureDay = arrayIndex >= weekday;
         if (!isFutureDay) {
-          aligned[arrayIndex] = _dailyMinutes[i];
+          int minutes = _dailyMinutes[i];
+
+          // If this is today's slot, add current active session time
+          if (i == 0) {
+            minutes = getCurrentSessionMinutes();
+          }
+
+          aligned[arrayIndex] = minutes;
         }
       }
     }

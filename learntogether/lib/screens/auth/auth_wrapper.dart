@@ -45,21 +45,22 @@ class _AuthWrapperState extends State<AuthWrapper> {
           return _buildSplashScreen();
         }
 
-        // 1. Check if it's the first time
-        if (settingsProvider.isFirstTime) {
-          return const OnboardingScreen();
-        }
-
-        // 2. Check Authentication State
+        // 1. Check Authentication State First
         return StreamBuilder<User?>(
           stream: authProvider.authStateChanges,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               User? user = snapshot.data;
-              if (user == null) {
-                return const AuthScreen();
-              } else {
+              if (user != null) {
+                // If user is logged in, always go to home screen
                 return const HomeScreen();
+              } else {
+                // If user is not logged in, check if it's the first time
+                if (settingsProvider.isFirstTime) {
+                  return const OnboardingScreen();
+                } else {
+                  return const AuthScreen();
+                }
               }
             }
             return _buildSplashScreen();
@@ -89,7 +90,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
                   boxShadow: [
                     BoxShadow(
@@ -99,10 +99,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  size: 60,
-                  color: Color(0xFF6B5FFF),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: Image.asset(
+                    'assets/logo/logo.png',
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
