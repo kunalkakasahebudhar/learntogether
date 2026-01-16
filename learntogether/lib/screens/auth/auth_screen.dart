@@ -35,12 +35,20 @@ class _AuthScreenState extends State<AuthScreen>
         child: Column(
           children: [
             const SizedBox(height: 40),
+            Image.asset(
+              'assets/logo/logo.png',
+              width: 80,
+              height: 80,
+              color: Colors
+                  .white, // Invert or tint if needed, or remove if the logo has its own colors
+            ),
+            const SizedBox(height: 16),
             // Header
             Text(
               'LearnTogether',
               style: GoogleFonts.poppins(
                 fontSize: 24,
-                fontWeight: FontWeight.bold, // Adjust weight as needed
+                fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),

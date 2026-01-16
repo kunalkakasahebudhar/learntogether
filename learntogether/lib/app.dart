@@ -14,6 +14,8 @@ import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/providers/achievement_provider.dart';
 import 'package:learntogether/providers/settings_provider.dart';
 import 'package:learntogether/providers/focus_provider.dart';
+import 'package:learntogether/providers/call_provider.dart';
+import 'package:learntogether/shared/widgets/call_listener.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 
@@ -50,6 +52,7 @@ class App extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AppProvider()..startSession()),
         ChangeNotifierProvider(create: (_) => AchievementProvider()),
         ChangeNotifierProvider(create: (_) => FocusProvider()),
+        ChangeNotifierProvider(create: (_) => CallProvider()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
@@ -75,6 +78,7 @@ class App extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            builder: (context, child) => CallListener(child: child!),
             initialRoute: '/',
             routes: {
               '/': (context) => const AuthWrapper(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsProvider extends ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -11,12 +12,16 @@ class SettingsProvider extends ChangeNotifier {
   bool _notificationsEnabled = true;
   bool _soundEnabled = true;
   int _dailyGoalMinutes = 60;
+  bool _isFirstTime = true;
+  bool _isInitialized = false;
 
   bool get isDarkMode => _isDarkMode;
   String get selectedLanguage => _selectedLanguage;
   bool get notificationsEnabled => _notificationsEnabled;
   bool get soundEnabled => _soundEnabled;
   int get dailyGoalMinutes => _dailyGoalMinutes;
+  bool get isFirstTime => _isFirstTime;
+  bool get isInitialized => _isInitialized;
 
   Locale get locale {
     switch (_selectedLanguage) {
@@ -36,7 +41,22 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   SettingsProvider() {
+    _initPreferences();
     _listenToAuthChanges();
+  }
+
+  Future<void> _initPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isFirstTime = prefs.getBool('isFirstTime') ?? true;
+    _isInitialized = true;
+    notifyListeners();
+  }
+
+  Future<void> setFirstTime(bool value) async {
+    _isFirstTime = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isFirstTime', value);
+    notifyListeners();
   }
 
   void _listenToAuthChanges() {

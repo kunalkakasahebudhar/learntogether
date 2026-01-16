@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/screens/messages/user_profile_screen.dart';
 import 'package:learntogether/screens/messages/call_screen.dart';
+import 'package:learntogether/providers/call_provider.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final String chatId;
@@ -1092,15 +1094,48 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
-  void _initiateCall({required bool isVideo}) {
+  void _initiateCall({required bool isVideo}) async {
     HapticFeedback.mediumImpact();
+    final callProvider = context.read<CallProvider>();
+
+    List<String> participants = [];
+    if (widget.isGroup) {
+      // Fetch group members for group call
+      final groupDoc = await FirebaseFirestore.instance
+          .collection('groups')
+          .doc(widget.chatId)
+          .get();
+      if (groupDoc.exists) {
+        participants = List<String>.from(groupDoc.data()?['members'] ?? []);
+      }
+    } else {
+      participants = [widget.chatId];
+    }
+
+    // Create the call in Firestore
+    await callProvider.makeCall(
+      receiverId: widget.chatId,
+      receiverName: widget.chatName,
+      receiverAvatar: widget.chatAvatar,
+      isVideo: isVideo,
+      isGroup: widget.isGroup,
+      participants: participants,
+    );
+
+    if (!mounted) return;
+
+    final call = callProvider.currentCall;
+    if (call == null) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => CallScreen(
-          callerId: widget.chatId,
-          callerName: widget.chatName,
-          callerAvatar: widget.chatAvatar,
+          callId: call.id,
+          callerId: call.callerId,
+          callerName: call.receiverName,
+          callerAvatar: call.receiverAvatar,
+          channelId: call.channelId,
           isVideoCall: isVideo,
           isIncoming: false,
         ),

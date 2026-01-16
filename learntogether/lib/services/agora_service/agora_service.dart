@@ -5,6 +5,10 @@ import 'package:permission_handler/permission_handler.dart';
 class AgoraService {
   static const String appId = "402b1905c08542889b1a5d1b4c09b145";
 
+  static final AgoraService _instance = AgoraService._internal();
+  factory AgoraService() => _instance;
+  AgoraService._internal();
+
   RtcEngine? _engine;
   bool _isInitialized = false;
 
@@ -85,6 +89,10 @@ class AgoraService {
 
   Future<void> toggleLocalAudio(bool enabled) async {
     await _engine!.muteLocalAudioStream(!enabled);
+  }
+
+  Future<void> toggleSpeakerphone(bool enabled) async {
+    await _engine!.setEnableSpeakerphone(enabled);
   }
 
   Future<void> switchCamera() async {
