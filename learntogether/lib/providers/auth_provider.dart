@@ -50,6 +50,12 @@ class AuthProvider extends ChangeNotifier {
       final result = await _authService.signInWithEmail(email, password);
 
       if (result != null) {
+        // Set user as online
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(result.user!.uid)
+            .update({'isOnline': true});
+
         _isLoading = false;
         notifyListeners();
         return true;
@@ -149,6 +155,14 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Set user as offline before signing out
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid != null) {
+        await FirebaseFirestore.instance.collection('users').doc(uid).update({
+          'isOnline': false,
+        });
+      }
+
       await _authService.signOut();
       reset();
     } catch (e) {

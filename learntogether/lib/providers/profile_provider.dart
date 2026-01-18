@@ -120,13 +120,18 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   Stream<List<UserProfile>> get studyPartnersStream {
-    return _db.collection('users').limit(10).snapshots().map((snapshot) {
-      final currentUid = _auth.currentUser?.uid;
-      return snapshot.docs.where((doc) => doc.id != currentUid).map((doc) {
-        final data = doc.data();
-        return UserProfile.fromJson(data);
-      }).toList();
-    });
+    return _db
+        .collection('users')
+        .where('isOnline', isEqualTo: true)
+        .limit(10)
+        .snapshots()
+        .map((snapshot) {
+          final currentUid = _auth.currentUser?.uid;
+          return snapshot.docs.where((doc) => doc.id != currentUid).map((doc) {
+            final data = doc.data();
+            return UserProfile.fromJson(data);
+          }).toList();
+        });
   }
 
   void addSubject(String subject) {

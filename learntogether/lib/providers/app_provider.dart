@@ -23,7 +23,11 @@ class AppProvider extends ChangeNotifier {
     return _getWeeklyMinutesAligned();
   }
 
-  int get weeklyTotal => _dailyMinutes.reduce((a, b) => a + b);
+  int get weeklyTotal {
+    final minutes = weeklyMinutes;
+    if (minutes.isEmpty) return 0;
+    return minutes.reduce((a, b) => a + b);
+  }
 
   AppProvider() {
     _listenToAuthChanges();
@@ -62,6 +66,9 @@ class AppProvider extends ChangeNotifier {
           final today = DateTime(now.year, now.month, now.day);
           final todayStr = "${now.year}-${now.month}-${now.day}";
 
+          debugPrint("📊 Fetching daily stats for user: $uid");
+          debugPrint("📅 Today: $todayStr");
+
           for (var doc in snapshot.docs) {
             final data = doc.data();
             final dateStr = doc.id;
@@ -82,6 +89,8 @@ class AppProvider extends ChangeNotifier {
               _dailyMinutes[daysAgo] = minutes;
               currentWeekMinutes += minutes;
 
+              debugPrint("  ✅ Day $daysAgo ago ($dateStr): $minutes minutes");
+
               if (dateStr == todayStr) {
                 _totalMinutesToday = minutes;
               }
@@ -89,6 +98,9 @@ class AppProvider extends ChangeNotifier {
               lastWeekMinutes += minutes;
             }
           }
+
+          debugPrint("📈 Weekly total: $currentWeekMinutes minutes");
+          debugPrint("📊 Daily minutes array: $_dailyMinutes");
 
           if (lastWeekMinutes > 0) {
             _growthPercentage =
@@ -166,12 +178,75 @@ class AppProvider extends ChangeNotifier {
         transaction.update(docRef, {'minutes': FieldValue.increment(minutes)});
       }
 
+      // Calculate and update streak
+      await _updateStreak(uid, transaction);
+
       // Also update total user minutes
       transaction.update(_db.collection('users').doc(uid), {
         'totalMinutes': FieldValue.increment(minutes),
         'sessionsCount': FieldValue.increment(1),
       });
     });
+  }
+
+  Future<void> _updateStreak(String uid, Transaction transaction) async {
+    try {
+      final userDoc = await transaction.get(_db.collection('users').doc(uid));
+
+      if (!userDoc.exists) return;
+
+      final userData = userDoc.data()!;
+      final currentStreak = (userData['streakDays'] as num?)?.toInt() ?? 0;
+      final lastStudyDateStr = userData['lastStudyDate'] as String?;
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final todayStr = "${today.year}-${today.month}-${today.day}";
+
+      // If no last study date, start new streak
+      if (lastStudyDateStr == null) {
+        transaction.update(_db.collection('users').doc(uid), {
+          'streakDays': 1,
+          'lastStudyDate': todayStr,
+        });
+        debugPrint("🔥 New streak started: 1 day");
+        return;
+      }
+
+      // Parse last study date
+      final parts = lastStudyDateStr.split('-');
+      if (parts.length != 3) return;
+
+      final lastStudyDate = DateTime(
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+        int.parse(parts[2]),
+      );
+
+      final daysDifference = today.difference(lastStudyDate).inDays;
+
+      if (daysDifference == 0) {
+        // Same day, no streak change
+        debugPrint("🔥 Streak maintained (same day): $currentStreak days");
+      } else if (daysDifference == 1) {
+        // Consecutive day, increment streak
+        final newStreak = currentStreak + 1;
+        transaction.update(_db.collection('users').doc(uid), {
+          'streakDays': newStreak,
+          'lastStudyDate': todayStr,
+        });
+        debugPrint("🔥 Streak increased: $newStreak days");
+      } else {
+        // Streak broken, start new
+        transaction.update(_db.collection('users').doc(uid), {
+          'streakDays': 1,
+          'lastStudyDate': todayStr,
+        });
+        debugPrint("🔥 Streak broken, new streak started: 1 day");
+      }
+    } catch (e) {
+      debugPrint("❌ Error updating streak: $e");
+    }
   }
 
   void updateSessionTime() {
@@ -211,22 +286,38 @@ class AppProvider extends ChangeNotifier {
 
   List<int> _getWeeklyMinutesAligned() {
     final now = DateTime.now();
-    final weekday = now.weekday;
+    final today = DateTime(now.year, now.month, now.day);
     final aligned = List<int>.filled(7, 0);
 
-    for (int i = 0; i < 7; i++) {
-      int daysAgo = i;
-      int targetWeekday = weekday - daysAgo;
-      if (targetWeekday <= 0) targetWeekday += 7;
-      int arrayIndex = targetWeekday - 1;
+    // _dailyMinutes[0] = today, [1] = yesterday, [2] = 2 days ago, etc.
+    // Chart needs: aligned[0] = Monday, [1] = Tuesday, ..., [6] = Sunday
 
-      if (i < _dailyMinutes.length) {
-        bool isFutureDay = arrayIndex >= weekday;
-        if (!isFutureDay) {
-          aligned[arrayIndex] = _dailyMinutes[i];
-        }
+    for (
+      int daysAgo = 0;
+      daysAgo < 7 && daysAgo < _dailyMinutes.length;
+      daysAgo++
+    ) {
+      // Calculate the actual date for this "daysAgo"
+      final date = today.subtract(Duration(days: daysAgo));
+
+      // Get the weekday (1 = Monday, 7 = Sunday)
+      final weekday = date.weekday;
+
+      // Convert to chart index (0 = Monday, 6 = Sunday)
+      final chartIndex = weekday - 1;
+
+      // Get minutes for this day
+      int minutes = _dailyMinutes[daysAgo];
+
+      // If this is today, include current active session
+      if (daysAgo == 0) {
+        minutes = getCurrentSessionMinutes();
       }
+
+      // Set the minutes in the aligned array
+      aligned[chartIndex] = minutes;
     }
+
     return aligned;
   }
 

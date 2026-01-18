@@ -53,7 +53,10 @@ class MessageProvider extends ChangeNotifier {
         .where('participants', arrayContains: uid)
         .snapshots()
         .listen((snapshot) {
-          _messages = snapshot.docs.map((doc) {
+          // Use a Map to track unique chats by peer ID (to avoid duplicates)
+          final Map<String, Message> uniqueChats = {};
+
+          for (var doc in snapshot.docs) {
             final data = doc.data();
             final participants = data['participants'] as List;
             final peerId = participants.firstWhere(
@@ -61,10 +64,10 @@ class MessageProvider extends ChangeNotifier {
               orElse: () => 'unknown',
             );
 
-            // Use peer info stored in the chat document for list view
-            // In a real app, mapping participant UIDs to names is better,
-            // but storing 'otherUser' info in the chat doc is a common denormalization.
-            return Message(
+            // Skip if peer ID is unknown
+            if (peerId == 'unknown') continue;
+
+            final message = Message(
               id: doc.id,
               senderId: peerId,
               senderName: data['names']?[peerId] ?? 'Study Partner',
@@ -76,8 +79,19 @@ class MessageProvider extends ChangeNotifier {
               unreadCount: 0,
               isOnline: data['isOnline'] ?? false,
             );
-          }).toList();
+
+            // Only keep the most recent chat for each peer
+            if (!uniqueChats.containsKey(peerId) ||
+                message.timestamp.isAfter(uniqueChats[peerId]!.timestamp)) {
+              uniqueChats[peerId] = message;
+            }
+          }
+
+          // Convert map values to list
+          _messages = uniqueChats.values.toList();
           _messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+
+          debugPrint("📨 Loaded ${_messages.length} unique chats");
           notifyListeners();
         });
   }

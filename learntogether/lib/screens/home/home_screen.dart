@@ -21,38 +21,62 @@ import 'package:learntogether/core/utils/responsive_helper.dart';
 
 import 'package:learntogether/providers/settings_provider.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
-    // Check goal completion whenever HomeScreen builds
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final appProvider = Provider.of<AppProvider>(context);
+    super.build(context); // Required for AutomaticKeepAliveClientMixin
+
+    // Check goal completion - use listen: false to prevent rebuilds
+    final settingsProvider = Provider.of<SettingsProvider>(
+      context,
+      listen: false,
+    );
+    final appProvider = Provider.of<AppProvider>(context, listen: false);
     appProvider.checkGoalCompletion(settingsProvider.dailyGoalMinutes);
 
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
-        return Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: SafeArea(
-            bottom: false,
-            child: Stack(
-              children: [
-                _buildBody(context, homeProvider.selectedIndex),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: CustomBottomNavBar(
-                    selectedIndex: homeProvider.selectedIndex,
-                    onItemTapped: (index) {
-                      HapticFeedback.lightImpact();
-                      homeProvider.setIndex(index);
-                    },
+        return PopScope(
+          canPop: homeProvider.selectedIndex == 0,
+          onPopInvoked: (didPop) {
+            if (!didPop && homeProvider.selectedIndex != 0) {
+              // If we're not on home tab, go to home tab instead of exiting
+              homeProvider.setIndex(0);
+            }
+          },
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            body: SafeArea(
+              bottom: false,
+              child: Stack(
+                children: [
+                  _buildBody(context, homeProvider.selectedIndex),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: CustomBottomNavBar(
+                      selectedIndex: homeProvider.selectedIndex,
+                      onItemTapped: (index) {
+                        HapticFeedback.lightImpact();
+                        homeProvider.setIndex(index);
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

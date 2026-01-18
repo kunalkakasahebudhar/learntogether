@@ -603,9 +603,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return const SizedBox.shrink();
         }
 
-        // Find max value for chart scaling
+        // Find max value for chart scaling with a minimum of 60 minutes
         final maxMinutes = weeklyMinutes.reduce((a, b) => a > b ? a : b);
-        final chartMaxY = (maxMinutes > 0 ? maxMinutes * 1.2 : 150).toDouble();
+        final chartMaxY = (maxMinutes > 50 ? maxMinutes * 1.2 : 60.0)
+            .toDouble();
 
         return AnimatedCard(
           onTap: () {

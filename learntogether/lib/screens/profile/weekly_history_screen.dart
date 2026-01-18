@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class WeeklyHistoryScreen extends StatefulWidget {
   const WeeklyHistoryScreen({super.key});
@@ -12,34 +14,81 @@ class WeeklyHistoryScreen extends StatefulWidget {
 
 class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
   DateTime _selectedMonth = DateTime.now();
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Mock data: Map of week start dates to total minutes
+  // Map of week start dates to total minutes
   final Map<DateTime, int> _weeklyData = {};
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _initializeMockData();
+    _fetchWeeklyData();
   }
 
-  void _initializeMockData() {
-    final now = DateTime.now();
+  Future<void> _fetchWeeklyData() async {
+    setState(() {
+      _isLoading = true;
+    });
 
-    // Generate data for past 8 weeks
-    for (int i = 0; i < 8; i++) {
-      final weekStart = _getWeekStart(now.subtract(Duration(days: i * 7)));
-      // Mock data: varying weekly totals
-      if (i == 0) {
-        _weeklyData[weekStart] = 510; // Current week
-      } else if (i == 1) {
-        _weeklyData[weekStart] = 420; // Last week
-      } else if (i == 2) {
-        _weeklyData[weekStart] = 380;
-      } else if (i == 3) {
-        _weeklyData[weekStart] = 450;
-      } else {
-        _weeklyData[weekStart] = 300 + (i * 20);
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      setState(() {
+        _isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      // Fetch last 60 days of data to cover ~8 weeks
+      final now = DateTime.now();
+      final sixtyDaysAgo = now.subtract(const Duration(days: 60));
+
+      final snapshot = await _db
+          .collection('users')
+          .doc(uid)
+          .collection('daily_stats')
+          .where(
+            'date',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(sixtyDaysAgo),
+          )
+          .get();
+
+      debugPrint(
+        "📊 Fetched ${snapshot.docs.length} days of data for weekly history",
+      );
+
+      // Clear existing data
+      _weeklyData.clear();
+
+      // Group data by week
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final minutes = (data['minutes'] as num?)?.toInt() ?? 0;
+        final timestamp = data['date'] as Timestamp?;
+
+        if (timestamp == null) continue;
+
+        final date = timestamp.toDate();
+        final weekStart = _getWeekStart(date);
+
+        // Add to weekly total
+        _weeklyData[weekStart] = (_weeklyData[weekStart] ?? 0) + minutes;
       }
+
+      debugPrint("📈 Grouped into ${_weeklyData.length} weeks");
+      _weeklyData.forEach((week, minutes) {
+        debugPrint(
+          "  Week ${_formatWeekRange(week, _getWeekEnd(week))}: $minutes min",
+        );
+      });
+    } catch (e) {
+      debugPrint("❌ Error fetching weekly data: $e");
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -115,14 +164,22 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                       topRight: Radius.circular(30),
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 20),
-                      _buildMonthSelector(context),
-                      const SizedBox(height: 20),
-                      Expanded(child: _buildWeeksList(context, weeksInMonth)),
-                    ],
-                  ),
+                  child: _isLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF6B5FFF),
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            const SizedBox(height: 20),
+                            _buildMonthSelector(context),
+                            const SizedBox(height: 20),
+                            Expanded(
+                              child: _buildWeeksList(context, weeksInMonth),
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ],
