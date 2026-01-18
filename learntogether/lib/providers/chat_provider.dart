@@ -70,6 +70,55 @@ class ChatProvider extends ChangeNotifier {
     return type.toString().split('.').last;
   }
 
+  Future<void> _ensureChatExists(String chatId, bool isGroup) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    final collection = isGroup ? 'groups' : 'chats';
+    final docRef = _db.collection(collection).doc(chatId);
+    final doc = await docRef.get();
+
+    if (!doc.exists) {
+      debugPrint("🆕 Creating new chat document: $chatId");
+
+      if (isGroup) {
+        // For groups, basic structure
+        await docRef.set({
+          'createdAt': FieldValue.serverTimestamp(),
+          'lastMessage': '',
+          'lastMessageTimestamp': FieldValue.serverTimestamp(),
+        });
+      } else {
+        // For direct chats, we need both user IDs
+        final ids = chatId.split('_');
+        if (ids.length == 2) {
+          // Fetch user data for both participants
+          final user1Doc = await _db.collection('users').doc(ids[0]).get();
+          final user2Doc = await _db.collection('users').doc(ids[1]).get();
+
+          final user1Data = user1Doc.data() ?? {};
+          final user2Data = user2Doc.data() ?? {};
+
+          await docRef.set({
+            'participants': ids,
+            'names': {
+              ids[0]: user1Data['name'] ?? 'User',
+              ids[1]: user2Data['name'] ?? 'User',
+            },
+            'avatars': {
+              ids[0]: user1Data['avatar'] ?? '👨‍🎓',
+              ids[1]: user2Data['avatar'] ?? '👨‍🎓',
+            },
+            'createdAt': FieldValue.serverTimestamp(),
+            'lastMessage': '',
+            'lastMessageTimestamp': FieldValue.serverTimestamp(),
+            'isOnline': false,
+          });
+        }
+      }
+    }
+  }
+
   Future<void> sendMessage({
     required String chatId,
     required String content,
@@ -80,6 +129,9 @@ class ChatProvider extends ChangeNotifier {
   }) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
+
+    // Ensure chat document exists before sending
+    await _ensureChatExists(chatId, isGroup);
 
     final collection = isGroup ? 'groups' : 'chats';
     final userDoc = await _db.collection('users').doc(uid).get();
@@ -103,6 +155,8 @@ class ChatProvider extends ChangeNotifier {
       'lastMessageTimestamp': FieldValue.serverTimestamp(),
       if (isGroup) 'lastMessageSender': userData['name'] ?? 'User',
     });
+
+    debugPrint("✅ Message sent to chat: $chatId");
   }
 
   Future<void> sendFile(String chatId, bool isGroup) async {

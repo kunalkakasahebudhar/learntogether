@@ -43,6 +43,7 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
     try {
       // Fetch last 60 days of data to cover ~8 weeks
       final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
       final sixtyDaysAgo = now.subtract(const Duration(days: 60));
 
       final snapshot = await _db
@@ -71,10 +72,39 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
         if (timestamp == null) continue;
 
         final date = timestamp.toDate();
-        final weekStart = _getWeekStart(date);
+        final normalizedDate = DateTime(date.year, date.month, date.day);
+        final weekStart = _getWeekStart(normalizedDate);
 
         // Add to weekly total
         _weeklyData[weekStart] = (_weeklyData[weekStart] ?? 0) + minutes;
+      }
+
+      // Add current session minutes to today's week if there's an active session
+      try {
+        final userDoc = await _db.collection('users').doc(uid).get();
+        if (userDoc.exists) {
+          final userData = userDoc.data();
+          final sessionStartStr = userData?['sessionStart'] as String?;
+
+          if (sessionStartStr != null && sessionStartStr.isNotEmpty) {
+            // There's an active session
+            final sessionStart = DateTime.parse(sessionStartStr);
+            final currentSessionMinutes = DateTime.now()
+                .difference(sessionStart)
+                .inMinutes;
+
+            if (currentSessionMinutes > 0) {
+              final todayWeekStart = _getWeekStart(today);
+              _weeklyData[todayWeekStart] =
+                  (_weeklyData[todayWeekStart] ?? 0) + currentSessionMinutes;
+              debugPrint(
+                "⏱️ Added $currentSessionMinutes minutes from current session",
+              );
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("⚠️ Could not fetch current session: $e");
       }
 
       debugPrint("📈 Grouped into ${_weeklyData.length} weeks");
@@ -170,15 +200,19 @@ class _WeeklyHistoryScreenState extends State<WeeklyHistoryScreen> {
                             color: Color(0xFF6B5FFF),
                           ),
                         )
-                      : Column(
-                          children: [
-                            const SizedBox(height: 20),
-                            _buildMonthSelector(context),
-                            const SizedBox(height: 20),
-                            Expanded(
-                              child: _buildWeeksList(context, weeksInMonth),
-                            ),
-                          ],
+                      : RefreshIndicator(
+                          onRefresh: _fetchWeeklyData,
+                          color: const Color(0xFF6B5FFF),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 20),
+                              _buildMonthSelector(context),
+                              const SizedBox(height: 20),
+                              Expanded(
+                                child: _buildWeeksList(context, weeksInMonth),
+                              ),
+                            ],
+                          ),
                         ),
                 ),
               ),

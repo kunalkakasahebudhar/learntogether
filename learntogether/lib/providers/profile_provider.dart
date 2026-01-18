@@ -9,6 +9,7 @@ class ProfileProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   UserProfile _userProfile = UserProfile(
+    uid: '',
     name: 'Student',
     email: '',
     avatar: '👩‍🎓',
@@ -55,6 +56,7 @@ class ProfileProvider extends ChangeNotifier {
 
   void _resetProfile() {
     _userProfile = UserProfile(
+      uid: '',
       name: 'Student',
       email: '',
       avatar: '👩‍🎓',
@@ -129,6 +131,8 @@ class ProfileProvider extends ChangeNotifier {
           final currentUid = _auth.currentUser?.uid;
           return snapshot.docs.where((doc) => doc.id != currentUid).map((doc) {
             final data = doc.data();
+            // Add the document ID as uid
+            data['uid'] = doc.id;
             return UserProfile.fromJson(data);
           }).toList();
         });

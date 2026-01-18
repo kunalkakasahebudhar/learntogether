@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:learntogether/constants/colors.dart';
 import 'package:learntogether/providers/home_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
@@ -743,12 +744,32 @@ class _HomeScreenState extends State<HomeScreen>
                 child: AnimatedCard(
                   onTap: () {
                     HapticFeedback.mediumImpact();
+
+                    // Generate proper chat ID
+                    final currentUid = FirebaseAuth.instance.currentUser?.uid;
+                    if (currentUid == null) return;
+
+                    final ids = [currentUid, partner.uid];
+                    ids.sort();
+                    final chatId = ids.join('_');
+
+                    // Ensure chat document exists (fire and forget)
+                    Provider.of<MessageProvider>(
+                      context,
+                      listen: false,
+                    ).createOrUpdateDirectChat(
+                      chatId: partner.uid,
+                      senderName: partner.name,
+                      senderAvatar: partner.avatar,
+                      lastMessage: '',
+                      isOnline: partner.isOnline,
+                    );
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => ChatDetailScreen(
-                          chatId: partner
-                              .email, // Using email as ID for now or true UID if available
+                          chatId: chatId,
                           chatName: partner.name,
                           chatAvatar: partner.avatar,
                           isOnline: true,

@@ -1,4 +1,5 @@
 class UserProfile {
+  final String uid;
   final String name;
   final String email;
   final String avatar;
@@ -10,6 +11,7 @@ class UserProfile {
   final int streakDays;
 
   UserProfile({
+    required this.uid,
     required this.name,
     required this.email,
     required this.avatar,
@@ -22,6 +24,7 @@ class UserProfile {
   });
 
   UserProfile copyWith({
+    String? uid,
     String? name,
     String? email,
     String? avatar,
@@ -33,6 +36,7 @@ class UserProfile {
     int? streakDays,
   }) {
     return UserProfile(
+      uid: uid ?? this.uid,
       name: name ?? this.name,
       email: email ?? this.email,
       avatar: avatar ?? this.avatar,
@@ -47,6 +51,7 @@ class UserProfile {
 
   Map<String, dynamic> toJson() {
     return {
+      'uid': uid,
       'name': name,
       'email': email,
       'avatar': avatar,
@@ -61,6 +66,7 @@ class UserProfile {
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
+      uid: json['uid']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Student',
       email: json['email']?.toString() ?? '',
       avatar: json['avatar']?.toString() ?? '👨‍🎓',
