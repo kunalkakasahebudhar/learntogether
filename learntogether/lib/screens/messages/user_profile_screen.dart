@@ -50,8 +50,6 @@ class UserProfileScreen extends StatelessWidget {
                         const SizedBox(height: 30),
                         _buildActionButtons(context),
                         const SizedBox(height: 30),
-                        _buildInfoSection(context),
-                        const SizedBox(height: 30),
                         _buildMediaSection(context),
                         const SizedBox(height: 30),
                       ],
@@ -241,116 +239,6 @@ class UserProfileScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildInfoSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'About',
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).textTheme.titleLarge?.color,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildInfoCard(
-            context,
-            icon: Icons.info_outline,
-            title: 'Bio',
-            subtitle: 'Passionate learner | Love to study together 📚',
-          ),
-          const SizedBox(height: 12),
-          _buildInfoCard(
-            context,
-            icon: Icons.email_outlined,
-            title: 'Email',
-            subtitle:
-                '${userName.toLowerCase().replaceAll(' ', '.')}@example.com',
-          ),
-          const SizedBox(height: 12),
-          _buildInfoCard(
-            context,
-            icon: Icons.school_outlined,
-            title: 'Education',
-            subtitle: 'Computer Science Student',
-          ),
-          const SizedBox(height: 12),
-          _buildInfoCard(
-            context,
-            icon: Icons.location_on_outlined,
-            title: 'Location',
-            subtitle: 'New York, USA',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.3
-                  : 0.05,
-            ),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: const Color(0xFF6B5FFF), size: 24),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

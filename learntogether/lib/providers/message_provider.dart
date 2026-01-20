@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:learntogether/models/message_model.dart';
 import 'package:learntogether/models/group_chat_model.dart';
@@ -30,41 +31,68 @@ class MessageProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
 
+  StreamSubscription? _chatSubscription;
+  StreamSubscription? _groupSubscription;
+
   MessageProvider() {
     _listenToAuthChanges();
   }
 
   void _listenToAuthChanges() {
     _auth.authStateChanges().listen((user) {
+      // Cancel previous subscriptions if they exist
+      _chatSubscription?.cancel();
+      _groupSubscription?.cancel();
+
       if (user != null) {
         _listenToChats(user.uid);
         _listenToGroupChats();
       } else {
         _messages = [];
         _groupChats = [];
+        _chatSubscription = null;
+        _groupSubscription = null;
         notifyListeners();
       }
     });
   }
 
+  @override
+  void dispose() {
+    _chatSubscription?.cancel();
+    _groupSubscription?.cancel();
+    super.dispose();
+  }
+
   void _listenToChats(String uid) {
-    _db
+    _chatSubscription = _db
         .collection('chats')
         .where('participants', arrayContains: uid)
         .snapshots()
         .listen((snapshot) {
-          // Use a Map to track unique chats by peer ID (to avoid duplicates)
+          // Use a Map to track unique chats by peer ID to strictly avoid duplicates
           final Map<String, Message> uniqueChats = {};
 
           for (var doc in snapshot.docs) {
             final data = doc.data();
-            final participants = data['participants'] as List;
-            final peerId = participants.firstWhere(
-              (p) => p != uid,
-              orElse: () => 'unknown',
-            );
+            final List<dynamic> participants = data['participants'] ?? [];
 
-            // Skip if peer ID is unknown
+            // Identify the peer ID (it's the one that is NOT the current user)
+            String peerId = 'unknown';
+            if (participants.isNotEmpty) {
+              try {
+                peerId = participants.firstWhere(
+                  (p) => p != uid,
+                  orElse: () {
+                    // If it's a self-chat (only one participant being me), return me
+                    return uid;
+                  },
+                );
+              } catch (e) {
+                peerId = 'unknown';
+              }
+            }
+
             if (peerId == 'unknown') continue;
 
             final message = Message(
@@ -80,18 +108,24 @@ class MessageProvider extends ChangeNotifier {
               isOnline: data['isOnline'] ?? false,
             );
 
-            // Only keep the most recent chat for each peer
-            if (!uniqueChats.containsKey(peerId) ||
-                message.timestamp.isAfter(uniqueChats[peerId]!.timestamp)) {
+            // De-duplicate logic: keep the one with the most recent timestamp
+            // or the one that follows the standard combined ID format (uid1_uid2)
+            final bool isStandardId = doc.id.contains('_');
+            final currentBest = uniqueChats[peerId];
+
+            if (currentBest == null ||
+                message.timestamp.isAfter(currentBest.timestamp) ||
+                (isStandardId && !currentBest.id.contains('_'))) {
               uniqueChats[peerId] = message;
             }
           }
 
-          // Convert map values to list
           _messages = uniqueChats.values.toList();
           _messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
-          debugPrint("📨 Loaded ${_messages.length} unique chats");
+          debugPrint(
+            "📨 Home Stream: Loaded ${_messages.length} unique direct chats",
+          );
           notifyListeners();
         });
   }
@@ -100,7 +134,7 @@ class MessageProvider extends ChangeNotifier {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
-    _db
+    _groupSubscription = _db
         .collection('groups')
         .where('members', arrayContains: uid)
         .snapshots()

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
@@ -79,6 +80,35 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.isGroup) {
+      return StreamBuilder<DocumentSnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('groups')
+            .doc(widget.chatId)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData && snapshot.data!.exists) {
+            final data = snapshot.data!.data() as Map<String, dynamic>;
+            final List<dynamic> members = data['members'] ?? [];
+            final String currentUid =
+                FirebaseAuth.instance.currentUser?.uid ?? '';
+            if (!members.contains(currentUid)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (context.mounted) Navigator.pop(context);
+              });
+              return const Scaffold(
+                body: Center(child: Text("No longer a member of this group")),
+              );
+            }
+          }
+          return _buildChatUI(context);
+        },
+      );
+    }
+    return _buildChatUI(context);
+  }
+
+  Widget _buildChatUI(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(context),
