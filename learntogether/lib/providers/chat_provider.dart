@@ -45,6 +45,7 @@ class ChatProvider extends ChangeNotifier {
               timestamp:
                   (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
               isSentByMe: data['senderId'] == uid,
+              isRead: data['isRead'] ?? false,
               mediaUrl: data['mediaUrl'],
               voiceDuration: data['voiceDuration'],
             );
@@ -146,6 +147,7 @@ class ChatProvider extends ChangeNotifier {
       'mediaUrl': mediaUrl,
       'voiceDuration': voiceDuration,
       'timestamp': FieldValue.serverTimestamp(),
+      'isRead': false,
     });
 
     await _db.collection(collection).doc(chatId).update({
@@ -190,7 +192,39 @@ class ChatProvider extends ChangeNotifier {
 
   // Placeholder methods for UI compatibility
   void setTyping(String chatId, bool isTyping) {}
-  void markAsRead(String chatId) {}
+  void markAsRead(String chatId) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    final collection = _isGroup ? 'groups' : 'chats';
+
+    // Simplified query to avoid requiring a composite index
+    final messages = await _db
+        .collection(collection)
+        .doc(chatId)
+        .collection('messages')
+        .where('isRead', isEqualTo: false)
+        .get();
+
+    if (messages.docs.isEmpty) return;
+
+    final batch = _db.batch();
+    bool hasUpdates = false;
+
+    for (var doc in messages.docs) {
+      final data = doc.data();
+      // Only mark messages sent by others as read
+      if (data['senderId'] != uid) {
+        batch.update(doc.reference, {'isRead': true});
+        hasUpdates = true;
+      }
+    }
+
+    if (hasUpdates) {
+      await batch.commit();
+    }
+  }
+
   void clearChat(String chatId) {}
   void deleteMessage(String chatId, String messageId) {
     final collection = _isGroup ? 'groups' : 'chats';

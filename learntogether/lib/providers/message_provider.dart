@@ -97,26 +97,33 @@ class MessageProvider extends ChangeNotifier {
   }
 
   void _listenToGroupChats() {
-    _db.collection('groups').snapshots().listen((snapshot) {
-      _groupChats = snapshot.docs.map((doc) {
-        final data = doc.data();
-        return GroupChat(
-          id: doc.id,
-          name: data['name'] ?? 'Group',
-          icon: Icons.groups,
-          iconColor: const Color(0xFF6B5FFF),
-          lastMessage: data['lastMessage'] ?? '',
-          lastMessageSender: data['lastMessageSender'] ?? '',
-          timestamp:
-              (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
-              DateTime.now(),
-          memberCount: (data['members'] as List?)?.length ?? 0,
-          unreadCount: 0,
-        );
-      }).toList();
-      _groupChats.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      notifyListeners();
-    });
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    _db
+        .collection('groups')
+        .where('members', arrayContains: uid)
+        .snapshots()
+        .listen((snapshot) {
+          _groupChats = snapshot.docs.map((doc) {
+            final data = doc.data();
+            return GroupChat(
+              id: doc.id,
+              name: data['name'] ?? 'Group',
+              icon: Icons.groups,
+              iconColor: const Color(0xFF6B5FFF),
+              lastMessage: data['lastMessage'] ?? '',
+              lastMessageSender: data['lastMessageSender'] ?? '',
+              timestamp:
+                  (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
+                  DateTime.now(),
+              memberCount: (data['members'] as List?)?.length ?? 0,
+              unreadCount: 0,
+            );
+          }).toList();
+          _groupChats.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+          notifyListeners();
+        });
   }
 
   void setDirectChatsSelected(bool value) {

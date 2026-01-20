@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_final_fields
+
 import 'package:flutter/foundation.dart';
 import 'package:learntogether/models/contact_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +10,8 @@ class ContactProvider with ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   List<Contact> _contacts = [];
+  final Map<String, Contact> _contactCache = {};
+
   List<Contact> _filteredContacts = [];
   String _searchQuery = '';
   bool _isLoading = false;
@@ -18,27 +22,41 @@ class ContactProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   ContactProvider() {
-    // We no longer listen to ALL users to avoid "dummy" lists
+    // Explicit initialization for safety in JS environments
   }
 
-  Future<Contact?> searchUserByEmail(String email) async {
+  Future<void> searchUsersByEmails(String emailsInput) async {
     _isLoading = true;
-    _searchQuery = email;
+    _searchQuery = emailsInput;
     notifyListeners();
 
     try {
+      // Split emails by comma and trim whitespace
+      final List<String> emailList = emailsInput
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+
+      if (emailList.isEmpty) {
+        _filteredContacts = [];
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      // Firestore whereIn has a limit of 30 items
+      final List<String> batchEmails = emailList.take(30).toList();
+
       final snapshot = await _db
           .collection('users')
-          .where('email', isEqualTo: email.trim())
-          .limit(1)
+          .where('email', whereIn: batchEmails)
           .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        final doc = snapshot.docs.first;
+      final List<Contact> results = [];
+      for (var doc in snapshot.docs) {
         final data = doc.data();
-
-        // Skip searching for self
-        if (doc.id == _auth.currentUser?.uid) return null;
+        if (doc.id == _auth.currentUser?.uid) continue;
 
         final contact = Contact(
           id: doc.id,
@@ -50,21 +68,23 @@ class ContactProvider with ChangeNotifier {
           about: data['studyLevel'] ?? 'Student',
         );
 
-        _filteredContacts = [contact];
-        _isLoading = false;
-        notifyListeners();
-        return contact;
-      } else {
-        _filteredContacts = [];
-        _isLoading = false;
-        notifyListeners();
-        return null;
+        _contactCache[contact.id] = contact;
+        results.add(contact);
       }
-    } catch (e) {
+
+      _filteredContacts = results;
       _isLoading = false;
       notifyListeners();
-      return null;
+    } catch (e) {
+      debugPrint("Search error: $e");
+      _isLoading = false;
+      notifyListeners();
     }
+  }
+
+  Future<Contact?> searchUserByEmail(String email) async {
+    await searchUsersByEmails(email);
+    return _filteredContacts.isNotEmpty ? _filteredContacts.first : null;
   }
 
   void clearSearch() {
@@ -73,7 +93,14 @@ class ContactProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void addContactToCache(Contact contact) {
+    _contactCache[contact.id] = contact;
+  }
+
   Contact? getContactById(String id) {
+    if (_contactCache.containsKey(id)) {
+      return _contactCache[id];
+    }
     try {
       return _contacts.firstWhere((contact) => contact.id == id);
     } catch (e) {

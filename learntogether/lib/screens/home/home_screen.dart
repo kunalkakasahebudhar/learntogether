@@ -711,196 +711,239 @@ class _HomeScreenState extends State<HomeScreen>
       listen: false,
     );
 
-    return StreamBuilder<List<UserProfile>>(
-      stream: profileProvider.studyPartnersStream,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Consumer<MessageProvider>(
+      builder: (context, messageProvider, child) {
+        // Get UIDs of people the user has direct chats with
+        final friendUids = messageProvider.messages
+            .map((m) => m.senderId)
+            .toList();
 
-        final partners = snapshot.data ?? [];
-
-        if (partners.isEmpty) {
+        if (friendUids.isEmpty) {
           return Center(
-            child: Text(
-              'No study partners found nearby',
-              style: GoogleFonts.poppins(color: AppColors.textGrey),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Text(
+                'Start a chat to see online partners',
+                style: GoogleFonts.poppins(
+                  color: AppColors.textGrey,
+                  fontSize: 13,
+                ),
+              ),
             ),
           );
         }
 
-        return Column(
-          children: partners.asMap().entries.map((entry) {
-            final index = entry.key;
-            final partner = entry.value;
+        return StreamBuilder<List<UserProfile>>(
+          stream: profileProvider.getOnlineFriendsStream(friendUids),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-            return StaggeredListAnimation(
-              index: index,
-              delay: const Duration(milliseconds: 50),
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: ResponsiveHelper.getResponsivePadding(context, 12),
-                ),
-                child: AnimatedCard(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
+            final partners = snapshot.data ?? [];
 
-                    // Generate proper chat ID
-                    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-                    if (currentUid == null) return;
-
-                    final ids = [currentUid, partner.uid];
-                    ids.sort();
-                    final chatId = ids.join('_');
-
-                    // Ensure chat document exists (fire and forget)
-                    Provider.of<MessageProvider>(
-                      context,
-                      listen: false,
-                    ).createOrUpdateDirectChat(
-                      chatId: partner.uid,
-                      senderName: partner.name,
-                      senderAvatar: partner.avatar,
-                      lastMessage: '',
-                      isOnline: partner.isOnline,
-                    );
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ChatDetailScreen(
-                          chatId: chatId,
-                          chatName: partner.name,
-                          chatAvatar: partner.avatar,
-                          isOnline: true,
-                          isGroup: false,
-                        ),
-                      ),
-                    );
-                  },
-                  padding: EdgeInsets.all(
-                    ResponsiveHelper.getResponsivePadding(context, 16),
+            if (partners.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Text(
+                    'No study partners online right now',
+                    style: GoogleFonts.poppins(
+                      color: AppColors.textGrey,
+                      fontSize: 13,
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Row(
-                    children: [
-                      Stack(
-                        children: [
-                          Container(
-                            width: ResponsiveHelper.getIconSize(context, 50),
-                            height: ResponsiveHelper.getIconSize(context, 50),
-                            decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).dividerColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Center(
-                              child: Text(
-                                partner.avatar,
-                                style: TextStyle(
-                                  fontSize:
-                                      ResponsiveHelper.getResponsiveFontSize(
-                                        context,
-                                        24,
-                                      ),
-                                ),
-                              ),
+                ),
+              );
+            }
+
+            return Column(
+              children: partners.asMap().entries.map((entry) {
+                final index = entry.key;
+                final partner = entry.value;
+
+                return StaggeredListAnimation(
+                  index: index,
+                  delay: const Duration(milliseconds: 50),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: ResponsiveHelper.getResponsivePadding(
+                        context,
+                        12,
+                      ),
+                    ),
+                    child: AnimatedCard(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+
+                        // Generate proper chat ID
+                        final currentUid =
+                            FirebaseAuth.instance.currentUser?.uid;
+                        if (currentUid == null) return;
+
+                        final ids = [currentUid, partner.uid];
+                        ids.sort();
+                        final chatId = ids.join('_');
+
+                        // Ensure chat document exists (fire and forget)
+                        Provider.of<MessageProvider>(
+                          context,
+                          listen: false,
+                        ).createOrUpdateDirectChat(
+                          chatId: partner.uid,
+                          senderName: partner.name,
+                          senderAvatar: partner.avatar,
+                          lastMessage: '',
+                          isOnline: partner.isOnline,
+                        );
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ChatDetailScreen(
+                              chatId: chatId,
+                              chatName: partner.name,
+                              chatAvatar: partner.avatar,
+                              isOnline: true,
+                              isGroup: false,
                             ),
                           ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF4CAF50),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 2,
+                        );
+                      },
+                      padding: EdgeInsets.all(
+                        ResponsiveHelper.getResponsivePadding(context, 16),
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Row(
+                        children: [
+                          Stack(
+                            children: [
+                              Container(
+                                width: ResponsiveHelper.getIconSize(
+                                  context,
+                                  50,
                                 ),
+                                height: ResponsiveHelper.getIconSize(
+                                  context,
+                                  50,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(
+                                    context,
+                                  ).dividerColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    partner.avatar,
+                                    style: TextStyle(
+                                      fontSize:
+                                          ResponsiveHelper.getResponsiveFontSize(
+                                            context,
+                                            24,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF4CAF50),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(
+                            width: ResponsiveHelper.getResponsivePadding(
+                              context,
+                              12,
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  partner.name,
+                                  style: GoogleFonts.poppins(
+                                    fontSize:
+                                        ResponsiveHelper.getResponsiveFontSize(
+                                          context,
+                                          15,
+                                        ),
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium?.color,
+                                  ),
+                                ),
+                                Text(
+                                  partner.interestedSubjects.isNotEmpty
+                                      ? partner.interestedSubjects.join(', ')
+                                      : partner.studyLevel,
+                                  style: GoogleFonts.poppins(
+                                    fontSize:
+                                        ResponsiveHelper.getResponsiveFontSize(
+                                          context,
+                                          13,
+                                        ),
+                                    color: AppColors.textGrey,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: ResponsiveHelper.getResponsivePadding(
+                                context,
+                                12,
+                              ),
+                              vertical: ResponsiveHelper.getResponsivePadding(
+                                context,
+                                6,
+                              ),
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(
+                                0xFF4CAF50,
+                              ).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Available',
+                              style: GoogleFonts.poppins(
+                                fontSize:
+                                    ResponsiveHelper.getResponsiveFontSize(
+                                      context,
+                                      11,
+                                    ),
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF4CAF50),
                               ),
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(
-                        width: ResponsiveHelper.getResponsivePadding(
-                          context,
-                          12,
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              partner.name,
-                              style: GoogleFonts.poppins(
-                                fontSize:
-                                    ResponsiveHelper.getResponsiveFontSize(
-                                      context,
-                                      15,
-                                    ),
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(
-                                  context,
-                                ).textTheme.titleMedium?.color,
-                              ),
-                            ),
-                            Text(
-                              partner.interestedSubjects.isNotEmpty
-                                  ? partner.interestedSubjects.join(', ')
-                                  : partner.studyLevel,
-                              style: GoogleFonts.poppins(
-                                fontSize:
-                                    ResponsiveHelper.getResponsiveFontSize(
-                                      context,
-                                      13,
-                                    ),
-                                color: AppColors.textGrey,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            12,
-                          ),
-                          vertical: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            6,
-                          ),
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Available',
-                          style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              11,
-                            ),
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF4CAF50),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              }).toList(),
             );
-          }).toList(),
+          },
         );
       },
     );

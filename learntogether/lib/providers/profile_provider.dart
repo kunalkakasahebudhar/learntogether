@@ -138,6 +138,26 @@ class ProfileProvider extends ChangeNotifier {
         });
   }
 
+  Stream<List<UserProfile>> getOnlineFriendsStream(List<String> friendUids) {
+    if (friendUids.isEmpty) return Stream.value([]);
+
+    // Firestore whereIn has a limit of 30 items
+    final List<String> limitedUids = friendUids.take(30).toList();
+
+    return _db
+        .collection('users')
+        .where(FieldPath.documentId, whereIn: limitedUids)
+        .where('isOnline', isEqualTo: true)
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) {
+            final data = doc.data();
+            data['uid'] = doc.id;
+            return UserProfile.fromJson(data);
+          }).toList();
+        });
+  }
+
   void addSubject(String subject) {
     final subjects = List<String>.from(_userProfile.interestedSubjects);
     if (!subjects.contains(subject)) {

@@ -1,10 +1,12 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 // Top-level function for background message handling
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (kIsWeb) return;
   print('Handling background message: ${message.messageId}');
   // Show notification even when app is in background
   await NotificationService.showNotification(
@@ -21,6 +23,11 @@ class NotificationService {
       FirebaseMessaging.instance;
 
   static Future<void> init() async {
+    if (kIsWeb) {
+      debugPrint('Notifications: Skipping initialization on Web platform.');
+      return;
+    }
+
     // Initialize local notifications
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -83,13 +90,16 @@ class NotificationService {
     }
 
     // Get FCM token
-    String? token = await _firebaseMessaging.getToken();
-    print('FCM Token: $token');
+    try {
+      String? token = await _firebaseMessaging.getToken();
+      print('FCM Token: $token');
+    } catch (e) {
+      print('Error getting FCM token: $e');
+    }
 
     // Listen to token refresh
     _firebaseMessaging.onTokenRefresh.listen((newToken) {
       print('FCM Token refreshed: $newToken');
-      // TODO: Send token to your backend server
     });
 
     // Handle background messages
@@ -112,11 +122,11 @@ class NotificationService {
     // Handle notification tap when app is in background
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       print('Notification tapped (app in background): ${message.messageId}');
-      // Handle navigation based on notification data
     });
   }
 
   static Future<String?> getToken() async {
+    if (kIsWeb) return null;
     return await _firebaseMessaging.getToken();
   }
 
@@ -126,6 +136,8 @@ class NotificationService {
     required String body,
     String? payload,
   }) async {
+    if (kIsWeb) return;
+
     const NotificationDetails notificationDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         'high_importance_channel',
@@ -155,12 +167,14 @@ class NotificationService {
 
   // Subscribe to topic
   static Future<void> subscribeToTopic(String topic) async {
+    if (kIsWeb) return;
     await _firebaseMessaging.subscribeToTopic(topic);
     print('Subscribed to topic: $topic');
   }
 
   // Unsubscribe from topic
   static Future<void> unsubscribeFromTopic(String topic) async {
+    if (kIsWeb) return;
     await _firebaseMessaging.unsubscribeFromTopic(topic);
     print('Unsubscribed from topic: $topic');
   }

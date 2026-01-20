@@ -11,6 +11,7 @@ import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/screens/messages/user_profile_screen.dart';
 import 'package:learntogether/screens/messages/call_screen.dart';
 import 'package:learntogether/providers/call_provider.dart';
+import 'package:learntogether/screens/messages/group_profile_screen.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final String chatId;
@@ -129,17 +130,30 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       title: GestureDetector(
         onTap: () {
           HapticFeedback.lightImpact();
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => UserProfileScreen(
-                userId: widget.chatId,
-                userName: widget.chatName,
-                userAvatar: widget.chatAvatar,
-                isOnline: widget.isOnline,
+          if (widget.isGroup) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GroupProfileScreen(
+                  groupId: widget.chatId,
+                  groupName: widget.chatName,
+                  groupAvatar: widget.chatAvatar,
+                ),
               ),
-            ),
-          );
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => UserProfileScreen(
+                  userId: widget.chatId,
+                  userName: widget.chatName,
+                  userAvatar: widget.chatAvatar,
+                  isOnline: widget.isOnline,
+                ),
+              ),
+            );
+          }
         },
         child: Row(
           children: [
