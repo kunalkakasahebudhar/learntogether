@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:learntogether/providers/message_provider.dart';
+import 'package:learntogether/screens/messages/select_contact_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class GroupProfileScreen extends StatelessWidget {
   final String groupId;
@@ -57,6 +61,10 @@ class GroupProfileScreen extends StatelessWidget {
                       final data =
                           snapshot.data!.data() as Map<String, dynamic>;
                       final List<dynamic> memberIds = data['members'] ?? [];
+                      final String creatorId = data['creatorId'] ?? '';
+                      final String currentUid =
+                          FirebaseAuth.instance.currentUser?.uid ?? '';
+                      final bool isCreator = currentUid == creatorId;
 
                       return SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
@@ -65,7 +73,7 @@ class GroupProfileScreen extends StatelessWidget {
                             const SizedBox(height: 50),
                             _buildGroupInfo(context),
                             const SizedBox(height: 30),
-                            _buildMembersList(context, memberIds),
+                            _buildMembersList(context, memberIds, isCreator),
                             const SizedBox(height: 30),
                           ],
                         ),
@@ -149,7 +157,11 @@ class GroupProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMembersList(BuildContext context, List<dynamic> memberIds) {
+  Widget _buildMembersList(
+    BuildContext context,
+    List<dynamic> memberIds,
+    bool isCreator,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30),
       child: Column(
@@ -158,32 +170,46 @@ class GroupProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Members',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.titleLarge?.color,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${memberIds.length}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF6B5FFF),
+              Row(
+                children: [
+                  Text(
+                    'Members',
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).textTheme.titleLarge?.color,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6B5FFF).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${memberIds.length}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF6B5FFF),
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              if (isCreator)
+                IconButton(
+                  onPressed: () => _showAddMemberDialog(context, memberIds),
+                  icon: const Icon(
+                    Icons.person_add_outlined,
+                    color: Color(0xFF6B5FFF),
+                  ),
+                  tooltip: 'Add Member',
+                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -261,6 +287,18 @@ class GroupProfileScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (isCreator &&
+                            memberIds[index] !=
+                                FirebaseAuth.instance.currentUser?.uid)
+                          IconButton(
+                            onPressed: () =>
+                                _removeUser(context, memberIds[index]),
+                            icon: const Icon(
+                              Icons.remove_circle_outline,
+                              color: Colors.redAccent,
+                              size: 20,
+                            ),
+                          ),
                       ],
                     ),
                   );
@@ -271,5 +309,61 @@ class GroupProfileScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _showAddMemberDialog(
+    BuildContext context,
+    List<dynamic> currentMemberIds,
+  ) async {
+    final List<String>? selected = await Navigator.push<List<String>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SelectContactScreen(
+          isForGroup: true,
+          selectedContactIds: currentMemberIds
+              .map((id) => id.toString())
+              .toList(),
+        ),
+      ),
+    );
+
+    if (selected != null && context.mounted) {
+      final messageProvider = context.read<MessageProvider>();
+      for (final userId in selected) {
+        if (!currentMemberIds.contains(userId)) {
+          await messageProvider.addUserToGroup(groupId, userId);
+        }
+      }
+    }
+  }
+
+  void _removeUser(BuildContext context, String userId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          'Remove Member',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Are you sure you want to remove this member from the group?',
+          style: GoogleFonts.poppins(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      context.read<MessageProvider>().removeUserFromGroup(groupId, userId);
+    }
   }
 }

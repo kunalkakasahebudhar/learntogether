@@ -228,11 +228,25 @@ class MessageProvider extends ChangeNotifier {
 
     final docRef = await _db.collection('groups').add({
       'name': name,
+      'creatorId': uid,
+      'createdAt': FieldValue.serverTimestamp(),
       'lastMessage': 'Group created',
       'lastMessageSender': 'System',
       'lastMessageTimestamp': FieldValue.serverTimestamp(),
       'members': members,
     });
     return docRef.id;
+  }
+
+  Future<void> addUserToGroup(String groupId, String userId) async {
+    await _db.collection('groups').doc(groupId).update({
+      'members': FieldValue.arrayUnion([userId]),
+    });
+  }
+
+  Future<void> removeUserFromGroup(String groupId, String userId) async {
+    await _db.collection('groups').doc(groupId).update({
+      'members': FieldValue.arrayRemove([userId]),
+    });
   }
 }
