@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -71,7 +72,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   void _scrollToBottom() {
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
@@ -125,6 +126,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
                 return ListView.builder(
                   controller: _scrollController,
+                  reverse: false,
                   physics: const BouncingScrollPhysics(),
                   padding: EdgeInsets.all(
                     ResponsiveHelper.getResponsivePadding(context, 16),
@@ -511,7 +513,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               height: 200,
               width: double.infinity,
               color: Colors.grey[300],
-              child: message.mediaUrl != null
+              child: message.mediaUrl != null && message.mediaUrl!.isNotEmpty
                   ? Image.network(
                       message.mediaUrl!,
                       fit: BoxFit.cover,
@@ -980,9 +982,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   icon: Icons.photo_library,
                   label: 'Gallery',
                   color: const Color(0xFF6B5FFF),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(context);
-                    _handleAttachment('gallery');
+                    await context.read<ChatProvider>().sendFile(
+                      widget.chatId,
+                      widget.isGroup,
+                    );
                   },
                 ),
                 _buildAttachmentOption(
@@ -991,16 +996,24 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   color: const Color(0xFF4CAF50),
                   onTap: () {
                     Navigator.pop(context);
-                    _handleAttachment('camera');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Camera feature coming soon', style: GoogleFonts.poppins()),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
                   },
                 ),
                 _buildAttachmentOption(
                   icon: Icons.insert_drive_file,
                   label: 'Document',
                   color: const Color(0xFFFF9800),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(context);
-                    _handleAttachment('document');
+                    await context.read<ChatProvider>().sendFile(
+                      widget.chatId,
+                      widget.isGroup,
+                    );
                   },
                 ),
               ],
@@ -1044,27 +1057,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
-  void _handleAttachment(String type) async {
-    HapticFeedback.lightImpact();
-    if (type == 'document' || type == 'gallery') {
-      await context.read<ChatProvider>().sendFile(
-        widget.chatId,
-        widget.isGroup,
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Opening $type...', style: GoogleFonts.poppins()),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
-    }
-  }
-
-  void _startVoiceRecording() {
+void _startVoiceRecording() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(

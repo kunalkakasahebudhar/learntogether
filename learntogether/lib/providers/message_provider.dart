@@ -40,7 +40,6 @@ class MessageProvider extends ChangeNotifier {
 
   void _listenToAuthChanges() {
     _auth.authStateChanges().listen((user) {
-      // Cancel previous subscriptions if they exist
       _chatSubscription?.cancel();
       _groupSubscription?.cancel();
 
@@ -70,36 +69,22 @@ class MessageProvider extends ChangeNotifier {
         .where('participants', arrayContains: uid)
         .snapshots()
         .listen((snapshot) {
-          // Use a Map to track unique chats by peer ID to strictly avoid duplicates
           final Map<String, Message> uniqueChats = {};
 
           for (var doc in snapshot.docs) {
             final data = doc.data();
             final List<dynamic> participants = data['participants'] ?? [];
 
-            // Identify the peer ID (it's the one that is NOT the current user)
-            String peerId = 'unknown';
-            if (participants.isNotEmpty) {
-              try {
-                peerId = participants.firstWhere(
-                  (p) => p != uid,
-                  orElse: () {
-                    // If it's a self-chat (only one participant being me), return me
-                    return uid;
-                  },
-                );
-              } catch (e) {
-                peerId = 'unknown';
-              }
-            }
-
-            if (peerId == 'unknown') continue;
+            String peerId = participants.firstWhere(
+              (p) => p != uid,
+              orElse: () => uid,
+            );
 
             final message = Message(
               id: doc.id,
               senderId: peerId,
               senderName: data['names']?[peerId] ?? 'Study Partner',
-              senderAvatar: data['avatars']?[peerId] ?? '👨‍🎓',
+              senderAvatar: data['avatars']?[peerId] ?? '👨🎓',
               lastMessage: data['lastMessage'] ?? '',
               timestamp:
                   (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
@@ -108,24 +93,14 @@ class MessageProvider extends ChangeNotifier {
               isOnline: data['isOnline'] ?? false,
             );
 
-            // De-duplicate logic: keep the one with the most recent timestamp
-            // or the one that follows the standard combined ID format (uid1_uid2)
-            final bool isStandardId = doc.id.contains('_');
-            final currentBest = uniqueChats[peerId];
-
-            if (currentBest == null ||
-                message.timestamp.isAfter(currentBest.timestamp) ||
-                (isStandardId && !currentBest.id.contains('_'))) {
+            if (!uniqueChats.containsKey(peerId) ||
+                message.timestamp.isAfter(uniqueChats[peerId]!.timestamp)) {
               uniqueChats[peerId] = message;
             }
           }
 
           _messages = uniqueChats.values.toList();
           _messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-
-          debugPrint(
-            "📨 Home Stream: Loaded ${_messages.length} unique direct chats",
-          );
           notifyListeners();
         });
   }
@@ -220,7 +195,7 @@ class MessageProvider extends ChangeNotifier {
   void updateGroupLastMessage(String groupId, String message, String sender) {}
 
   void createOrUpdateDirectChat({
-    required String chatId, // peer's UID
+    required String chatId,
     required String senderName,
     required String senderAvatar,
     required String lastMessage,
@@ -230,7 +205,6 @@ class MessageProvider extends ChangeNotifier {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
-    // Generate a unique chat ID for this pair
     final List<String> ids = [uid, chatId];
     ids.sort();
     final combinedChatId = ids.join('_');
@@ -238,7 +212,6 @@ class MessageProvider extends ChangeNotifier {
     final docRef = _db.collection('chats').doc(combinedChatId);
     final doc = await docRef.get();
 
-    // Get current user's profile to store in the chat doc
     final userDoc = await _db.collection('users').doc(uid).get();
     final userData = userDoc.data() ?? {};
 
@@ -246,7 +219,7 @@ class MessageProvider extends ChangeNotifier {
       await docRef.set({
         'participants': [uid, chatId],
         'names': {uid: userData['name'] ?? 'Me', chatId: senderName},
-        'avatars': {uid: userData['avatar'] ?? '👨‍🎓', chatId: senderAvatar},
+        'avatars': {uid: userData['avatar'] ?? '👨🎓', chatId: senderAvatar},
         'lastMessage': lastMessage,
         'lastMessageTimestamp': FieldValue.serverTimestamp(),
         'isOnline': isOnline,

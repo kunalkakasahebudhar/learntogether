@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:learntogether/models/chat_message.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -29,7 +30,7 @@ class ChatProvider extends ChangeNotifier {
         .collection(collection)
         .doc(chatId)
         .collection('messages')
-        .orderBy('timestamp', descending: true)
+        .orderBy('timestamp', descending: false)
         .snapshots()
         .listen((snapshot) {
           _currentMessages = snapshot.docs.map((doc) {
@@ -162,31 +163,40 @@ class ChatProvider extends ChangeNotifier {
   }
 
   Future<void> sendFile(String chatId, bool isGroup) async {
-    final result = await FilePicker.platform.pickFiles();
-    if (result != null && result.files.single.path != null) {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+      );
+      
+      if (result == null || result.files.single.path == null) return;
+      
       final file = File(result.files.single.path!);
       final fileName = result.files.single.name;
-      final extension = result.files.single.extension?.toLowerCase();
 
-      final type =
-          (extension == 'jpg' || extension == 'png' || extension == 'jpeg')
-          ? MessageType.image
-          : MessageType.file;
+      debugPrint('📤 Uploading file: $fileName');
 
+      final uid = _auth.currentUser?.uid ?? 'unknown';
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final safeChatId = chatId.replaceAll('/', '_');
+      
       final ref = _storage.ref().child(
-        'chats/$chatId/${DateTime.now().millisecondsSinceEpoch}_$fileName',
+        'chats/$safeChatId/${uid}_${timestamp}_$fileName',
       );
 
       final uploadTask = await ref.putFile(file);
       final url = await uploadTask.ref.getDownloadURL();
 
+      debugPrint('✅ File uploaded: $url');
+
       await sendMessage(
         chatId: chatId,
-        content: fileName,
-        type: type,
+        content: '',
+        type: MessageType.image,
         mediaUrl: url,
         isGroup: isGroup,
       );
+    } catch (e) {
+      debugPrint('❌ Error sending image: $e');
     }
   }
 
