@@ -41,5 +41,11 @@ flutter {
 }
 
 dependencies {
+    // Agora Audio and Video SDK
+    implementation 'io.agora.rtc:full-sdk:4.2.6'
+
+    // Agora Chat SDK
+    implementation 'io.agora.rtm:rtm-sdk:1.5.1'
+
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }
