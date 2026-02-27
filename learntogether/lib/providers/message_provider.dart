@@ -17,15 +17,31 @@ class MessageProvider extends ChangeNotifier {
   bool _isDirectChatsSelected = true;
   bool _isLoading = false;
 
-  List<Message> get messages =>
-      _filteredMessages.isEmpty && _searchQuery.isEmpty
-      ? _messages
-      : _filteredMessages;
+  List<Message> get messages {
+    final list = _filteredMessages.isEmpty && _searchQuery.isEmpty
+        ? _messages
+        : _filteredMessages;
+    final Map<String, Message> uniqueByName = {};
+    for (var m in list) {
+      if (!uniqueByName.containsKey(m.senderName)) {
+        uniqueByName[m.senderName] = m;
+      }
+    }
+    return uniqueByName.values.toList();
+  }
 
-  List<GroupChat> get groupChats =>
-      _filteredGroupChats.isEmpty && _searchQuery.isEmpty
-      ? _groupChats
-      : _filteredGroupChats;
+  List<GroupChat> get groupChats {
+    final list = _filteredGroupChats.isEmpty && _searchQuery.isEmpty
+        ? _groupChats
+        : _filteredGroupChats;
+    final Map<String, GroupChat> uniqueByName = {};
+    for (var g in list) {
+      if (!uniqueByName.containsKey(g.name)) {
+        uniqueByName[g.name] = g;
+      }
+    }
+    return uniqueByName.values.toList();
+  }
 
   bool get isDirectChatsSelected => _isDirectChatsSelected;
   String get searchQuery => _searchQuery;

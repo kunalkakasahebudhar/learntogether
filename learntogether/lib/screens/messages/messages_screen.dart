@@ -481,20 +481,7 @@ class MessagesScreen extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        message.lastMessage,
-                        style: GoogleFonts.poppins(
-                          fontSize: ResponsiveHelper.getResponsiveFontSize(
-                            context,
-                            14,
-                          ),
-                          color: const Color(0xFF6B7280),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    const Spacer(),
                     if (message.unreadCount > 0) ...[
                       SizedBox(
                         width: ResponsiveHelper.getResponsivePadding(
@@ -626,20 +613,7 @@ class MessagesScreen extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        '${group.lastMessageSender}: ${group.lastMessage}',
-                        style: GoogleFonts.poppins(
-                          fontSize: ResponsiveHelper.getResponsiveFontSize(
-                            context,
-                            14,
-                          ),
-                          color: const Color(0xFF6B7280),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    const Spacer(),
                     if (group.unreadCount > 0) ...[
                       SizedBox(
                         width: ResponsiveHelper.getResponsivePadding(
