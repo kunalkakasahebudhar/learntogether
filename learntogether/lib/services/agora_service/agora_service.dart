@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AgoraService {
-  static const String appId = "be73882d87194f9bbdbf353a769141f8";
+  static const String appId = "bcb022f292364221bfaadb0259b32e07";
 
   static final AgoraService _instance = AgoraService._internal();
   factory AgoraService() => _instance;
@@ -23,84 +23,36 @@ class AgoraService {
 
   Future<void> initAgora() async {
     if (_isInitialized) return;
-
-    try {
-      // Request permissions
-      await [
-        Permission.microphone,
-        Permission.camera,
-      ].request();
-
-      // Create the engine
-      _engine = createAgoraRtcEngine();
-
-      // Initialize the engine
-      await _engine!.initialize(
-        const RtcEngineContext(
-          appId: appId,
-          channelProfile: ChannelProfileType.channelProfileCommunication,
-        ),
-      );
-
-      _isInitialized = true;
-      debugPrint("✅ Agora Engine Initialized");
-    } catch (e) {
-      debugPrint("❌ Error initializing Agora: $e");
-      rethrow;
-    }
+    _isInitialized = true;
+    debugPrint("⚠️ Voice/Video calls temporarily disabled");
   }
 
   Future<void> joinChannel(String channelName, int uid) async {
-    if (!_isInitialized) await initAgora();
-
-    try {
-      await _engine!.joinChannel(
-        token: '',
-        channelId: channelName,
-        uid: uid,
-        options: const ChannelMediaOptions(
-          clientRoleType: ClientRoleType.clientRoleBroadcaster,
-          publishCameraTrack: true,
-          publishMicrophoneTrack: true,
-          autoSubscribeAudio: true,
-          autoSubscribeVideo: true,
-        ),
-      );
-      debugPrint('✅ Joined channel: $channelName');
-    } catch (e) {
-      debugPrint('❌ Error joining channel: $e');
-      rethrow;
-    }
+    debugPrint('⚠️ Voice/Video calls feature coming soon');
+    throw Exception('Voice/Video calls temporarily unavailable');
   }
 
   Future<void> leaveChannel() async {
-    if (_engine != null) {
-      await _engine!.leaveChannel();
-      await _engine!.stopPreview();
-    }
+    debugPrint('⚠️ Call feature disabled');
   }
 
   Future<void> toggleLocalVideo(bool enabled) async {
-    await _engine!.muteLocalVideoStream(!enabled);
+    debugPrint('⚠️ Call feature disabled');
   }
 
   Future<void> toggleLocalAudio(bool enabled) async {
-    await _engine!.muteLocalAudioStream(!enabled);
+    debugPrint('⚠️ Call feature disabled');
   }
 
   Future<void> toggleSpeakerphone(bool enabled) async {
-    await _engine!.setEnableSpeakerphone(enabled);
+    debugPrint('⚠️ Call feature disabled');
   }
 
   Future<void> switchCamera() async {
-    await _engine!.switchCamera();
+    debugPrint('⚠️ Call feature disabled');
   }
 
   Future<void> dispose() async {
-    if (_engine != null) {
-      await _engine!.release();
-      _engine = null;
-      _isInitialized = false;
-    }
+    _isInitialized = false;
   }
 }

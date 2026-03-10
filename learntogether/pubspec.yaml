@@ -57,6 +57,7 @@ dependencies:
   audioplayers: ^6.5.1
   http: ^1.2.2
   record: ^5.1.2
+  jitsi_meet_flutter_sdk: ^10.2.0
 
 dependency_overrides:
   record_linux: ^1.0.0

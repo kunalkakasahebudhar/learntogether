@@ -11,7 +11,7 @@ import 'package:learntogether/models/chat_message.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/screens/messages/user_profile_screen.dart';
-import 'package:learntogether/screens/messages/call_screen.dart';
+import 'package:learntogether/screens/messages/jitsi_call_screen.dart';
 import 'package:learntogether/providers/call_provider.dart';
 import 'package:learntogether/screens/messages/group_profile_screen.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -1234,7 +1234,7 @@ void _startVoiceRecording() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => CallScreen(
+        builder: (context) => JitsiCallScreen(
           callId: call.id,
           callerId: call.callerId,
           callerName: call.receiverName,
