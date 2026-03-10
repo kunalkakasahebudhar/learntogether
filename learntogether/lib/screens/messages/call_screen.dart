@@ -83,15 +83,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   }
 
   void _startRingingTimer() {
-    // If it's a new call being made (not incoming), start a 30s timer
-    // If call is not connected within 30s, end it
-    Timer(const Duration(seconds: 30), () {
-      if (mounted &&
-          _callState != CallState.connected &&
-          _callState != CallState.ended) {
-        _endCall();
-      }
-    });
+    // Disabled auto-end timer - let users manually end the call
   }
 
   Future<void> _initCall() async {
@@ -101,6 +93,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       _agoraService.engine.registerEventHandler(
         RtcEngineEventHandler(
           onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
+            debugPrint('✅ Joined channel: ${connection.channelId}');
             setState(() {
               _localUserJoined = true;
               if (!widget.isIncoming) {
@@ -109,6 +102,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
             });
           },
           onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+            debugPrint('✅ Remote user joined: $remoteUid');
             setState(() {
               _remoteUids.add(remoteUid);
               _callState = CallState.connected;
@@ -122,11 +116,17 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
                 int remoteUid,
                 UserOfflineReasonType reason,
               ) {
+                debugPrint('❌ Remote user left: $remoteUid');
                 setState(() {
                   _remoteUids.remove(remoteUid);
                 });
-                _endCall();
+                if (_remoteUids.isEmpty) {
+                  _endCall();
+                }
               },
+          onError: (ErrorCodeType err, String msg) {
+            debugPrint('❌ Agora Error: $err - $msg');
+          },
         ),
       );
 
@@ -138,8 +138,9 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       }
 
       await _agoraService.joinChannel(widget.channelId, 0);
+      debugPrint('📞 Joining channel: ${widget.channelId}');
     } catch (e) {
-      debugPrint("Agora Error: $e");
+      debugPrint("❌ Agora Error: $e");
       _endCall();
     }
   }

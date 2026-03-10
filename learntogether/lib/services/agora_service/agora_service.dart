@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AgoraService {
-  static const String appId = "402b1905c08542889b1a5d1b4c09b145";
+  static const String appId = "be73882d87194f9bbdbf353a769141f8";
 
   static final AgoraService _instance = AgoraService._internal();
   factory AgoraService() => _instance;
@@ -26,15 +26,10 @@ class AgoraService {
 
     try {
       // Request permissions
-      Map<Permission, PermissionStatus> statuses = await [
+      await [
         Permission.microphone,
         Permission.camera,
       ].request();
-
-      if (statuses[Permission.camera] != PermissionStatus.granted ||
-          statuses[Permission.microphone] != PermissionStatus.granted) {
-        throw Exception("Camera or Microphone permission not granted");
-      }
 
       // Create the engine
       _engine = createAgoraRtcEngine();
@@ -47,14 +42,10 @@ class AgoraService {
         ),
       );
 
-      // Enable video
-      await _engine!.enableVideo();
-      await _engine!.startPreview();
-
       _isInitialized = true;
-      debugPrint("Agora Engine Initialized Successfully");
+      debugPrint("✅ Agora Engine Initialized");
     } catch (e) {
-      debugPrint("Error initializing Agora: $e");
+      debugPrint("❌ Error initializing Agora: $e");
       rethrow;
     }
   }
@@ -62,18 +53,24 @@ class AgoraService {
   Future<void> joinChannel(String channelName, int uid) async {
     if (!_isInitialized) await initAgora();
 
-    await _engine!.joinChannel(
-      token: '', // Using empty string for Testing Mode (App ID only)
-      channelId: channelName,
-      uid: uid,
-      options: const ChannelMediaOptions(
-        clientRoleType: ClientRoleType.clientRoleBroadcaster,
-        publishCameraTrack: true,
-        publishMicrophoneTrack: true,
-        autoSubscribeAudio: true,
-        autoSubscribeVideo: true,
-      ),
-    );
+    try {
+      await _engine!.joinChannel(
+        token: '',
+        channelId: channelName,
+        uid: uid,
+        options: const ChannelMediaOptions(
+          clientRoleType: ClientRoleType.clientRoleBroadcaster,
+          publishCameraTrack: true,
+          publishMicrophoneTrack: true,
+          autoSubscribeAudio: true,
+          autoSubscribeVideo: true,
+        ),
+      );
+      debugPrint('✅ Joined channel: $channelName');
+    } catch (e) {
+      debugPrint('❌ Error joining channel: $e');
+      rethrow;
+    }
   }
 
   Future<void> leaveChannel() async {

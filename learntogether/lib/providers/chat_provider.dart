@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:http/http.dart' as http;
+import 'package:record/record.dart';
 
 class ChatProvider extends ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -15,6 +17,7 @@ class ChatProvider extends ChangeNotifier {
   List<ChatMessage> _currentMessages = [];
   String? _currentChatId;
   bool _isGroup = false;
+  final AudioRecorder _recorder = AudioRecorder();
 
   List<ChatMessage> get currentChatMessages => _currentMessages;
 
@@ -170,33 +173,38 @@ class ChatProvider extends ChangeNotifier {
       
       if (result == null || result.files.single.path == null) return;
       
+      debugPrint('📤 Uploading...');
       final file = File(result.files.single.path!);
-      final fileName = result.files.single.name;
+      final bytes = await file.readAsBytes();
+      final base64Image = base64Encode(bytes);
 
-      debugPrint('📤 Uploading file: $fileName');
-
-      final uid = _auth.currentUser?.uid ?? 'unknown';
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final safeChatId = chatId.replaceAll('/', '_');
-      
-      final ref = _storage.ref().child(
-        'chats/$safeChatId/${uid}_${timestamp}_$fileName',
+      final response = await http.post(
+        Uri.parse('https://api.imgbb.com/1/upload'),
+        body: {
+          'key': 'fa9eca36f295f593c5e0273ec0b739d4',
+          'image': base64Image,
+        },
       );
 
-      final uploadTask = await ref.putFile(file);
-      final url = await uploadTask.ref.getDownloadURL();
-
-      debugPrint('✅ File uploaded: $url');
+      final data = json.decode(response.body);
+      debugPrint('Response: $data');
+      
+      if (data['success'] != true) {
+        throw Exception('Upload failed: ${data['error']}');
+      }
+      
+      final url = data['data']['display_url'];
+      debugPrint('✅ Uploaded: $url');
 
       await sendMessage(
         chatId: chatId,
-        content: '',
+        content: 'Photo',
         type: MessageType.image,
         mediaUrl: url,
         isGroup: isGroup,
       );
     } catch (e) {
-      debugPrint('❌ Error sending image: $e');
+      debugPrint('❌ Error: $e');
     }
   }
 
@@ -244,5 +252,51 @@ class ChatProvider extends ChangeNotifier {
         .collection('messages')
         .doc(messageId)
         .delete();
+  }
+
+  Future<void> startRecording() async {
+    try {
+      if (await _recorder.hasPermission()) {
+        final dir = Directory.systemTemp;
+        final path = '${dir.path}/audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        await _recorder.start(const RecordConfig(), path: path);
+        debugPrint('🎤 Recording started');
+      } else {
+        debugPrint('❌ No mic permission');
+      }
+    } catch (e) {
+      debugPrint('❌ Recording error: $e');
+    }
+  }
+
+  Future<void> stopRecording(String chatId, bool isGroup) async {
+    try {
+      final path = await _recorder.stop();
+      if (path == null) {
+        debugPrint('❌ No recording path');
+        return;
+      }
+
+      debugPrint('📤 Uploading voice: $path');
+      final file = File(path);
+      final bytes = await file.readAsBytes();
+      final base64Audio = base64Encode(bytes);
+      final sizeKB = (bytes.length / 1024).round();
+      final duration = (sizeKB / 16).round(); // Rough estimate: ~16KB per second for m4a
+      
+      final dataUrl = 'data:audio/m4a;base64,$base64Audio';
+      
+      await sendMessage(
+        chatId: chatId,
+        content: 'Voice message',
+        type: MessageType.voice,
+        mediaUrl: dataUrl,
+        voiceDuration: duration > 0 ? duration : 1,
+        isGroup: isGroup,
+      );
+      debugPrint('✅ Voice sent ($duration sec)');
+    } catch (e) {
+      debugPrint('❌ Voice error: $e');
+    }
   }
 }

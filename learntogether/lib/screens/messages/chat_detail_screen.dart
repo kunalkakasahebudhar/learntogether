@@ -14,6 +14,7 @@ import 'package:learntogether/screens/messages/user_profile_screen.dart';
 import 'package:learntogether/screens/messages/call_screen.dart';
 import 'package:learntogether/providers/call_provider.dart';
 import 'package:learntogether/screens/messages/group_profile_screen.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final String chatId;
@@ -38,7 +39,9 @@ class ChatDetailScreen extends StatefulWidget {
 class _ChatDetailScreenState extends State<ChatDetailScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isRecording = false;
+  String? _playingMessageId;
 
   @override
   void initState() {
@@ -66,6 +69,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
@@ -492,43 +496,84 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   Widget _buildImageMessage(ChatMessage message, bool isSentByMe) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 250),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 200,
-              width: double.infinity,
-              color: Colors.grey[300],
-              child: message.mediaUrl != null && message.mediaUrl!.isNotEmpty
-                  ? Image.network(
-                      message.mediaUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Center(
-                            child: Icon(
-                              Icons.broken_image,
-                              size: 50,
-                              color: Colors.grey,
+    return GestureDetector(
+      onTap: () {
+        if (message.mediaUrl != null && message.mediaUrl!.isNotEmpty) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => Scaffold(
+                backgroundColor: Colors.black,
+                appBar: AppBar(
+                  backgroundColor: Colors.black,
+                  iconTheme: const IconThemeData(color: Colors.white),
+                ),
+                body: Center(
+                  child: InteractiveViewer(
+                    child: Image.network(message.mediaUrl!),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+      },
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 250),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 200,
+                width: double.infinity,
+                color: Colors.grey[300],
+                child: message.mediaUrl != null && message.mediaUrl!.isNotEmpty
+                    ? Image.network(
+                        message.mediaUrl!,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          debugPrint('❌ Image error: $error');
+                          debugPrint('URL: ${message.mediaUrl}');
+                          return Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.broken_image,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Failed to load',
+                                  style: GoogleFonts.poppins(fontSize: 10),
+                                ),
+                              ],
                             ),
-                          ),
-                    )
-                  : const Center(
-                      child: Icon(Icons.image, size: 50, color: Colors.grey),
-                    ),
+                          );
+                        },
+                      )
+                    : const Center(
+                        child: Icon(Icons.image, size: 50, color: Colors.grey),
+                      ),
             ),
             if (message.content.isNotEmpty)
               Container(
@@ -547,62 +592,83 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 
   Widget _buildVoiceMessage(ChatMessage message, bool isSentByMe) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: isSentByMe
-            ? const LinearGradient(
-                colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        color: isSentByMe ? null : Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.3
-                  : 0.05,
+    final isPlaying = _playingMessageId == message.id;
+    return GestureDetector(
+      onTap: () async {
+        if (isPlaying) {
+          await _audioPlayer.stop();
+          setState(() => _playingMessageId = null);
+        } else {
+          try {
+            setState(() => _playingMessageId = message.id);
+            await _audioPlayer.play(UrlSource(message.mediaUrl!));
+            _audioPlayer.onPlayerComplete.listen((_) {
+              if (mounted) setState(() => _playingMessageId = null);
+            });
+          } catch (e) {
+            debugPrint('❌ Play error: $e');
+            setState(() => _playingMessageId = null);
+          }
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isSentByMe
+              ? const LinearGradient(
+                  colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: isSentByMe ? null : Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.3
+                    : 0.05,
+              ),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.play_arrow,
-            color: isSentByMe ? Colors.white : const Color(0xFF6B5FFF),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            width: 100,
-            height: 2,
-            decoration: BoxDecoration(
-              color: (isSentByMe ? Colors.white : const Color(0xFF6B5FFF))
-                  .withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(1),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isPlaying ? Icons.pause : Icons.play_arrow,
+              color: isSentByMe ? Colors.white : const Color(0xFF6B5FFF),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${message.voiceDuration ?? 0}s',
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              color: isSentByMe
-                  ? Colors.white
-                  : Theme.of(context).textTheme.bodyLarge?.color,
+            const SizedBox(width: 8),
+            Container(
+              width: 100,
+              height: 2,
+              decoration: BoxDecoration(
+                color: (isSentByMe ? Colors.white : const Color(0xFF6B5FFF))
+                    .withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(1),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Text(
+              '${message.voiceDuration ?? 0}s',
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                color: isSentByMe
+                    ? Colors.white
+                    : Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1058,6 +1124,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
 void _startVoiceRecording() {
+    context.read<ChatProvider>().startRecording();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -1077,7 +1144,7 @@ void _startVoiceRecording() {
 
   void _stopVoiceRecording() {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    // Here you would save and send the voice message
+    context.read<ChatProvider>().stopRecording(widget.chatId, widget.isGroup);
   }
 
   void _showCallDialog(BuildContext context, {required bool isVideo}) {

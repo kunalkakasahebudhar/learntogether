@@ -78,7 +78,12 @@ class App extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            builder: (context, child) => CallListener(child: child!),
+            builder: (context, child) => Stack(
+              children: [
+                child!,
+                CallListener(),
+              ],
+            ),
             initialRoute: '/',
             routes: {
               '/': (context) => const AuthWrapper(),
