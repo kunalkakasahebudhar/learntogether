@@ -131,16 +131,17 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
                 return ListView.builder(
                   controller: _scrollController,
-                  reverse: false,
+                  reverse: true,
                   physics: const BouncingScrollPhysics(),
                   padding: EdgeInsets.all(
                     ResponsiveHelper.getResponsivePadding(context, 16),
                   ),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
+                    final reversedIndex = messages.length - 1 - index;
                     return StaggeredListAnimation(
                       index: index,
-                      child: _buildMessageBubble(messages[index]),
+                      child: _buildMessageBubble(messages[reversedIndex]),
                     );
                   },
                 );
