@@ -12,6 +12,7 @@ import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/screens/messages/user_profile_screen.dart';
 import 'package:learntogether/screens/messages/jitsi_call_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:learntogether/providers/call_provider.dart';
 import 'package:learntogether/screens/messages/group_profile_screen.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -674,9 +675,29 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   Widget _buildFileMessage(ChatMessage message, bool isSentByMe) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+    return GestureDetector(
+      onTap: () async {
+        if (message.mediaUrl != null && message.mediaUrl!.isNotEmpty) {
+          try {
+            final uri = Uri.parse(message.mediaUrl!);
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+            debugPrint('✅ Opening document: ${message.mediaUrl}');
+          } catch (e) {
+            debugPrint('❌ Error opening document: $e');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Could not open document', style: GoogleFonts.poppins()),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          }
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
         gradient: isSentByMe
             ? const LinearGradient(
                 colors: [Color(0xFF6B5FFF), Color(0xFF8B7FFF)],
@@ -742,6 +763,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1050,7 +1072,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   color: const Color(0xFF6B5FFF),
                   onTap: () async {
                     Navigator.pop(context);
-                    await context.read<ChatProvider>().sendFile(
+                    await context.read<ChatProvider>().sendImageFromGallery(
                       widget.chatId,
                       widget.isGroup,
                     );
@@ -1060,13 +1082,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   icon: Icons.camera_alt,
                   label: 'Camera',
                   color: const Color(0xFF4CAF50),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Camera feature coming soon', style: GoogleFonts.poppins()),
-                        behavior: SnackBarBehavior.floating,
-                      ),
+                    await context.read<ChatProvider>().sendImageFromCamera(
+                      widget.chatId,
+                      widget.isGroup,
                     );
                   },
                 ),

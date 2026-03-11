@@ -58,6 +58,8 @@ dependencies:
   http: ^1.2.2
   record: ^5.1.2
   jitsi_meet_flutter_sdk: ^10.2.0
+  image_picker: ^1.0.7
+  url_launcher: ^6.2.5
 
 dependency_overrides:
   record_linux: ^1.0.0

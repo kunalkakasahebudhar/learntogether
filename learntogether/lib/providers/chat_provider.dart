@@ -8,6 +8,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:record/record.dart';
+import 'package:image_picker/image_picker.dart';
 
 class ChatProvider extends ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -168,12 +169,47 @@ class ChatProvider extends ChangeNotifier {
   Future<void> sendFile(String chatId, bool isGroup) async {
     try {
       final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'doc', 'docx', 'txt'],
+      );
+      
+      if (result == null || result.files.single.path == null) return;
+      
+      final file = File(result.files.single.path!);
+      final bytes = await file.readAsBytes();
+      final sizeKB = bytes.length / 1024;
+      
+      if (sizeKB > 500) {
+        debugPrint('⚠️ File too large (${sizeKB.toStringAsFixed(0)}KB). Max 500KB');
+        return;
+      }
+      
+      debugPrint('📤 Uploading document...');
+      final base64Doc = base64Encode(bytes);
+      final dataUrl = 'data:application/pdf;base64,$base64Doc';
+      
+      await sendMessage(
+        chatId: chatId,
+        content: result.files.single.name,
+        type: MessageType.file,
+        mediaUrl: dataUrl,
+        isGroup: isGroup,
+      );
+      debugPrint('✅ Document sent (${sizeKB.toStringAsFixed(0)}KB)');
+    } catch (e) {
+      debugPrint('❌ Error: $e');
+    }
+  }
+
+  Future<void> sendImageFromGallery(String chatId, bool isGroup) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
         type: FileType.image,
       );
       
       if (result == null || result.files.single.path == null) return;
       
-      debugPrint('📤 Uploading...');
+      debugPrint('📤 Uploading image...');
       final file = File(result.files.single.path!);
       final bytes = await file.readAsBytes();
       final base64Image = base64Encode(bytes);
@@ -187,22 +223,53 @@ class ChatProvider extends ChangeNotifier {
       );
 
       final data = json.decode(response.body);
-      debugPrint('Response: $data');
-      
-      if (data['success'] != true) {
-        throw Exception('Upload failed: ${data['error']}');
+      if (data['success'] == true) {
+        final url = data['data']['display_url'];
+        await sendMessage(
+          chatId: chatId,
+          content: 'Photo',
+          type: MessageType.image,
+          mediaUrl: url,
+          isGroup: isGroup,
+        );
+        debugPrint('✅ Image sent');
       }
-      
-      final url = data['data']['display_url'];
-      debugPrint('✅ Uploaded: $url');
+    } catch (e) {
+      debugPrint('❌ Error: $e');
+    }
+  }
 
-      await sendMessage(
-        chatId: chatId,
-        content: 'Photo',
-        type: MessageType.image,
-        mediaUrl: url,
-        isGroup: isGroup,
+  Future<void> sendImageFromCamera(String chatId, bool isGroup) async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+      
+      if (photo == null) return;
+      
+      debugPrint('📸 Uploading camera photo...');
+      final bytes = await photo.readAsBytes();
+      final base64Image = base64Encode(bytes);
+
+      final response = await http.post(
+        Uri.parse('https://api.imgbb.com/1/upload'),
+        body: {
+          'key': 'fa9eca36f295f593c5e0273ec0b739d4',
+          'image': base64Image,
+        },
       );
+
+      final data = json.decode(response.body);
+      if (data['success'] == true) {
+        final url = data['data']['display_url'];
+        await sendMessage(
+          chatId: chatId,
+          content: 'Photo',
+          type: MessageType.image,
+          mediaUrl: url,
+          isGroup: isGroup,
+        );
+        debugPrint('✅ Camera photo sent');
+      }
     } catch (e) {
       debugPrint('❌ Error: $e');
     }
