@@ -773,35 +773,32 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
                     child: AnimatedCard(
-                      onTap: () {
+                      onTap: () async {
                         HapticFeedback.mediumImpact();
 
-                        // Generate proper chat ID
                         final currentUid =
                             FirebaseAuth.instance.currentUser?.uid;
                         if (currentUid == null) return;
 
-                        final ids = [currentUid, partner.uid];
-                        ids.sort();
-                        final chatId = ids.join('_');
-
-                        // Ensure chat document exists (fire and forget)
-                        Provider.of<MessageProvider>(
+                        final messageProvider = Provider.of<MessageProvider>(
                           context,
                           listen: false,
-                        ).createOrUpdateDirectChat(
-                          chatId: partner.uid,
-                          senderName: partner.name,
-                          senderAvatar: partner.avatar,
-                          lastMessage: '',
+                        );
+                        final nav = Navigator.of(context);
+
+                        final conversationId =
+                            await messageProvider.ensureConversationExists(
+                          peerId: partner.uid,
+                          peerName: partner.name,
+                          peerAvatar: partner.avatar,
                           isOnline: partner.isOnline,
                         );
+                        if (conversationId == null) return;
 
-                        Navigator.push(
-                          context,
+                        nav.push(
                           MaterialPageRoute(
                             builder: (context) => ChatDetailScreen(
-                              chatId: chatId,
+                              chatId: conversationId,
                               chatName: partner.name,
                               chatAvatar: partner.avatar,
                               isOnline: true,

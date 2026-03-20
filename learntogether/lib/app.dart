@@ -32,6 +32,8 @@ import 'package:learntogether/screens/focus/focus_screen.dart';
 import 'package:learntogether/screens/auth/auth_wrapper.dart';
 
 // Root widget (MaterialApp, themes, routes)
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 class App extends StatelessWidget {
   const App({super.key});
 
@@ -57,6 +59,7 @@ class App extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settingsProvider, child) {
           return MaterialApp(
+            navigatorKey: navigatorKey,
             title: 'LearnTogether',
             debugShowCheckedModeBanner: false,
             theme: settingsProvider.isDarkMode

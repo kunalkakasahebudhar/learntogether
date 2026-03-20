@@ -79,8 +79,15 @@ class CallProvider with ChangeNotifier {
   CallModel? _currentCall;
   CallModel? get currentCall => _currentCall;
 
+  bool _listening = false;
+
   CallProvider() {
-    _listenToCalls();
+    FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && !_listening) {
+        _listening = true;
+        _listenToCalls();
+      }
+    });
   }
 
   void _listenToCalls() {
@@ -128,12 +135,13 @@ class CallProvider with ChangeNotifier {
     final callerData = callerDoc.data() ?? {};
 
     final callId = _db.collection('calls').doc().id;
+    // Jitsi room names must be alphanumeric only
     final channelId = isGroup
-        ? 'group_$receiverId'
-        : 'call_${user.uid}_$receiverId';
+        ? 'group${receiverId.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '')}'
+        : 'call${user.uid.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '')}${receiverId.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '')}';
 
-    // Ensure current user is in participants
-    final allParticipants = {...participants, user.uid}.toList();
+    // Ensure both caller and receiver are in participants
+    final allParticipants = {...participants, user.uid, receiverId}.toList();
 
     final call = CallModel(
       id: callId,

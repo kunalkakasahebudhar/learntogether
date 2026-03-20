@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/providers/call_provider.dart';
-import 'package:learntogether/screens/messages/call_screen.dart';
+import 'package:learntogether/screens/messages/jitsi_call_screen.dart';
+import 'package:learntogether/app.dart';
 
 class CallListener extends StatefulWidget {
   const CallListener({super.key});
@@ -25,21 +26,21 @@ class _CallListenerState extends State<CallListener> {
           _lastCallId = call.id;
 
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && Navigator.canPop(context)) {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
-                  builder: (context) => CallScreen(
-                    callId: call.id,
-                    callerId: call.callerId,
-                    callerName: call.callerName,
-                    callerAvatar: call.callerAvatar,
-                    channelId: call.channelId,
-                    isVideoCall: call.isVideo,
-                    isIncoming: true,
-                  ),
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (context) => JitsiCallScreen(
+                  callId: call.id,
+                  callerId: call.callerId,
+                  callerName: call.callerName,
+                  callerAvatar: call.callerAvatar,
+                  channelId: call.channelId,
+                  isVideoCall: call.isVideo,
+                  isIncoming: true,
                 ),
-              ).then((_) => _lastCallId = null);
-            }
+              ),
+            ).then((_) {
+              if (mounted) setState(() => _lastCallId = null);
+            });
           });
         }
 

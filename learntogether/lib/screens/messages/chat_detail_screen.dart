@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -125,25 +124,66 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               builder: (context, chatProvider, child) {
                 final messages = chatProvider.currentChatMessages;
 
-                if (messages.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                return ListView.builder(
-                  controller: _scrollController,
-                  reverse: true,
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.all(
-                    ResponsiveHelper.getResponsivePadding(context, 16),
-                  ),
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final reversedIndex = messages.length - 1 - index;
-                    return StaggeredListAnimation(
-                      index: index,
-                      child: _buildMessageBubble(messages[reversedIndex]),
-                    );
-                  },
+                return Stack(
+                  children: [
+                    messages.isEmpty
+                        ? _buildEmptyState()
+                        : ListView.builder(
+                            controller: _scrollController,
+                            reverse: true,
+                            physics: const BouncingScrollPhysics(),
+                            padding: EdgeInsets.all(
+                              ResponsiveHelper.getResponsivePadding(context, 16),
+                            ),
+                            itemCount: messages.length,
+                            itemBuilder: (context, index) {
+                              final reversedIndex = messages.length - 1 - index;
+                              return StaggeredListAnimation(
+                                index: index,
+                                child: _buildMessageBubble(messages[reversedIndex]),
+                              );
+                            },
+                          ),
+                    if (chatProvider.isUploading)
+                      Positioned(
+                        top: 8,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6B5FFF),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Uploading...',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 );
               },
             ),
@@ -999,29 +1039,15 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       isGroup: widget.isGroup,
     );
 
-    // Update the chat in messages list based on chat type
     if (widget.isGroup) {
-      // Update group chat
       context.read<MessageProvider>().updateGroupLastMessage(
         widget.chatId,
         text,
         'You',
       );
-    } else {
-      // Create or update direct chat
-      context.read<MessageProvider>().createOrUpdateDirectChat(
-        chatId: widget.chatId,
-        senderName: widget.chatName,
-        senderAvatar: widget.chatAvatar,
-        lastMessage: text,
-        isOnline: widget.isOnline,
-        unreadCount: 0, // No unread since we're in the chat
-      );
     }
 
     _messageController.clear();
-
-    // Scroll to bottom after sending
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
   }
 
@@ -1258,8 +1284,8 @@ void _startVoiceRecording() {
         builder: (context) => JitsiCallScreen(
           callId: call.id,
           callerId: call.callerId,
-          callerName: call.receiverName,
-          callerAvatar: call.receiverAvatar,
+          callerName: widget.chatName,
+          callerAvatar: widget.chatAvatar,
           channelId: call.channelId,
           isVideoCall: isVideo,
           isIncoming: false,

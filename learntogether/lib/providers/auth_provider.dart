@@ -176,7 +176,11 @@ class AuthProvider extends ChangeNotifier {
   String _getAuthErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
-        return 'No user found with this email.';
+        return 'No account found with this email.';
+      case 'invalid-email':
+        return 'Invalid email address.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later.';
       case 'wrong-password':
         return 'Incorrect password.';
       case 'email-already-in-use':
@@ -191,6 +195,30 @@ class AuthProvider extends ChangeNotifier {
         return 'Operation not allowed.';
       default:
         return 'An error occurred. Please try again.';
+    }
+  }
+
+  // Reset password
+  Future<bool> resetPassword(String email) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.resetPassword(email);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on FirebaseAuthException catch (e) {
+      _errorMessage = _getAuthErrorMessage(e.code);
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _errorMessage = 'Failed to send reset email.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
     }
   }
 

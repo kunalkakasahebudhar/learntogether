@@ -1,12 +1,12 @@
+import 'dart:async';
 import 'dart:io';
-import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:learntogether/models/chat_message.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:http/http.dart' as http;
 import 'package:record/record.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -18,19 +18,31 @@ class ChatProvider extends ChangeNotifier {
   List<ChatMessage> _currentMessages = [];
   String? _currentChatId;
   bool _isGroup = false;
+  bool _isUploading = false;
   final AudioRecorder _recorder = AudioRecorder();
+  StreamSubscription? _messagesSubscription;
 
   List<ChatMessage> get currentChatMessages => _currentMessages;
+  bool get isUploading => _isUploading;
 
   void loadMessages(String chatId, {bool isGroup = false}) {
+    if (_currentChatId == chatId && _messagesSubscription != null) return;
     _currentChatId = chatId;
     _isGroup = isGroup;
+    _messagesSubscription?.cancel();
+    _currentMessages = [];
     _listenToMessages(chatId, isGroup);
+  }
+
+  @override
+  void dispose() {
+    _messagesSubscription?.cancel();
+    super.dispose();
   }
 
   void _listenToMessages(String chatId, bool isGroup) {
     final collection = isGroup ? 'groups' : 'chats';
-    _db
+    _messagesSubscription = _db
         .collection(collection)
         .doc(chatId)
         .collection('messages')
@@ -44,7 +56,7 @@ class ChatProvider extends ChangeNotifier {
               id: doc.id,
               senderId: data['senderId'] ?? '',
               senderName: data['senderName'] ?? 'User',
-              senderAvatar: data['senderAvatar'] ?? '👨‍🎓',
+              senderAvatar: data['senderAvatar'] ?? '👨🎓',
               content: data['content'] ?? '',
               type: _parseMessageType(data['type']),
               timestamp:
@@ -76,53 +88,51 @@ class ChatProvider extends ChangeNotifier {
     return type.toString().split('.').last;
   }
 
-  Future<void> _ensureChatExists(String chatId, bool isGroup) async {
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
+  // Upload file to Firebase Storage using putFile (reliable) or putData fallback
+  Future<String?> _uploadToStorage({
+    required String chatId,
+    required String fileName,
+    required String folder,
+    required String mimeType,
+    String? filePath,
+    Uint8List? bytes,
+  }) async {
+    try {
+      final uid = _auth.currentUser?.uid;
+      if (uid == null) return null;
 
-    final collection = isGroup ? 'groups' : 'chats';
-    final docRef = _db.collection(collection).doc(chatId);
-    final doc = await docRef.get();
+      final path =
+          'chats/$chatId/$folder/${DateTime.now().millisecondsSinceEpoch}_$fileName';
+      final ref = _storage.ref().child(path);
+      final metadata = SettableMetadata(contentType: mimeType);
 
-    if (!doc.exists) {
-      debugPrint("🆕 Creating new chat document: $chatId");
-
-      if (isGroup) {
-        // For groups, basic structure
-        await docRef.set({
-          'createdAt': FieldValue.serverTimestamp(),
-          'lastMessage': '',
-          'lastMessageTimestamp': FieldValue.serverTimestamp(),
-        });
+      UploadTask uploadTask;
+      if (filePath != null) {
+        uploadTask = ref.putFile(File(filePath), metadata);
+      } else if (bytes != null) {
+        uploadTask = ref.putData(bytes, metadata);
       } else {
-        // For direct chats, we need both user IDs
-        final ids = chatId.split('_');
-        if (ids.length == 2) {
-          // Fetch user data for both participants
-          final user1Doc = await _db.collection('users').doc(ids[0]).get();
-          final user2Doc = await _db.collection('users').doc(ids[1]).get();
-
-          final user1Data = user1Doc.data() ?? {};
-          final user2Data = user2Doc.data() ?? {};
-
-          await docRef.set({
-            'participants': ids,
-            'names': {
-              ids[0]: user1Data['name'] ?? 'User',
-              ids[1]: user2Data['name'] ?? 'User',
-            },
-            'avatars': {
-              ids[0]: user1Data['avatar'] ?? '👨‍🎓',
-              ids[1]: user2Data['avatar'] ?? '👨‍🎓',
-            },
-            'createdAt': FieldValue.serverTimestamp(),
-            'lastMessage': '',
-            'lastMessageTimestamp': FieldValue.serverTimestamp(),
-            'isOnline': false,
-          });
-        }
+        return null;
       }
+
+      final snapshot = await uploadTask;
+      final url = await snapshot.ref.getDownloadURL();
+      debugPrint('✅ Uploaded to Storage: $url');
+      return url;
+    } catch (e) {
+      debugPrint('❌ Storage upload error: $e');
+      return null;
     }
+  }
+
+  // Only used for group chats — direct chats are created via ensureConversationExists
+  Future<void> _ensureChatExists(String chatId, bool isGroup) async {
+    if (!isGroup) return;
+    await _db.collection('groups').doc(chatId).set({
+      'createdAt': FieldValue.serverTimestamp(),
+      'lastMessage': '',
+      'lastMessageTimestamp': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> sendMessage({
@@ -136,17 +146,28 @@ class ChatProvider extends ChangeNotifier {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
-    // Ensure chat document exists before sending
     await _ensureChatExists(chatId, isGroup);
 
     final collection = isGroup ? 'groups' : 'chats';
     final userDoc = await _db.collection('users').doc(uid).get();
     final userData = userDoc.data() ?? {};
 
-    await _db.collection(collection).doc(chatId).collection('messages').add({
+    final lastMsg = type == MessageType.text
+        ? content
+        : 'Shared a ${_messageTypeToString(type)}';
+
+    final batch = _db.batch();
+
+    final msgRef = _db
+        .collection(collection)
+        .doc(chatId)
+        .collection('messages')
+        .doc();
+
+    batch.set(msgRef, {
       'senderId': uid,
       'senderName': userData['name'] ?? 'User',
-      'senderAvatar': userData['avatar'] ?? '👨‍🎓',
+      'senderAvatar': userData['avatar'] ?? '👨🎓',
       'content': content,
       'type': _messageTypeToString(type),
       'mediaUrl': mediaUrl,
@@ -155,76 +176,38 @@ class ChatProvider extends ChangeNotifier {
       'isRead': false,
     });
 
-    await _db.collection(collection).doc(chatId).update({
-      'lastMessage': type == MessageType.text
-          ? content
-          : 'Shared a ${_messageTypeToString(type)}',
+    final chatRef = _db.collection(collection).doc(chatId);
+    batch.set(chatRef, {
+      'lastMessage': lastMsg,
       'lastMessageTimestamp': FieldValue.serverTimestamp(),
       if (isGroup) 'lastMessageSender': userData['name'] ?? 'User',
-    });
+    }, SetOptions(merge: true));
 
-    debugPrint("✅ Message sent to chat: $chatId");
-  }
-
-  Future<void> sendFile(String chatId, bool isGroup) async {
-    try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'doc', 'docx', 'txt'],
-      );
-      
-      if (result == null || result.files.single.path == null) return;
-      
-      final file = File(result.files.single.path!);
-      final bytes = await file.readAsBytes();
-      final sizeKB = bytes.length / 1024;
-      
-      if (sizeKB > 500) {
-        debugPrint('⚠️ File too large (${sizeKB.toStringAsFixed(0)}KB). Max 500KB');
-        return;
-      }
-      
-      debugPrint('📤 Uploading document...');
-      final base64Doc = base64Encode(bytes);
-      final dataUrl = 'data:application/pdf;base64,$base64Doc';
-      
-      await sendMessage(
-        chatId: chatId,
-        content: result.files.single.name,
-        type: MessageType.file,
-        mediaUrl: dataUrl,
-        isGroup: isGroup,
-      );
-      debugPrint('✅ Document sent (${sizeKB.toStringAsFixed(0)}KB)');
-    } catch (e) {
-      debugPrint('❌ Error: $e');
-    }
+    await batch.commit();
+    debugPrint('✅ Message sent: type=${_messageTypeToString(type)} mediaUrl=$mediaUrl');
   }
 
   Future<void> sendImageFromGallery(String chatId, bool isGroup) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.image,
+      final XFile? picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
       );
-      
-      if (result == null || result.files.single.path == null) return;
-      
-      debugPrint('📤 Uploading image...');
-      final file = File(result.files.single.path!);
-      final bytes = await file.readAsBytes();
-      final base64Image = base64Encode(bytes);
+      if (picked == null) return;
 
-      final response = await http.post(
-        Uri.parse('https://api.imgbb.com/1/upload'),
-        body: {
-          'key': 'fa9eca36f295f593c5e0273ec0b739d4',
-          'image': base64Image,
-        },
+      _isUploading = true;
+      notifyListeners();
+
+      final fileName = picked.name.isNotEmpty ? picked.name : 'image.jpg';
+      final url = await _uploadToStorage(
+        chatId: chatId,
+        fileName: fileName,
+        folder: 'images',
+        mimeType: 'image/jpeg',
+        filePath: picked.path,
       );
 
-      final data = json.decode(response.body);
-      if (data['success'] == true) {
-        final url = data['data']['display_url'];
+      if (url != null) {
         await sendMessage(
           chatId: chatId,
           content: 'Photo',
@@ -232,35 +215,36 @@ class ChatProvider extends ChangeNotifier {
           mediaUrl: url,
           isGroup: isGroup,
         );
-        debugPrint('✅ Image sent');
+        debugPrint('✅ Gallery image sent');
       }
     } catch (e) {
-      debugPrint('❌ Error: $e');
+      debugPrint('❌ Gallery error: $e');
+    } finally {
+      _isUploading = false;
+      notifyListeners();
     }
   }
 
   Future<void> sendImageFromCamera(String chatId, bool isGroup) async {
     try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? photo = await picker.pickImage(source: ImageSource.camera);
-      
+      final XFile? photo = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        imageQuality: 70,
+      );
       if (photo == null) return;
-      
-      debugPrint('📸 Uploading camera photo...');
-      final bytes = await photo.readAsBytes();
-      final base64Image = base64Encode(bytes);
 
-      final response = await http.post(
-        Uri.parse('https://api.imgbb.com/1/upload'),
-        body: {
-          'key': 'fa9eca36f295f593c5e0273ec0b739d4',
-          'image': base64Image,
-        },
+      _isUploading = true;
+      notifyListeners();
+
+      final url = await _uploadToStorage(
+        chatId: chatId,
+        fileName: 'camera_${DateTime.now().millisecondsSinceEpoch}.jpg',
+        folder: 'images',
+        mimeType: 'image/jpeg',
+        filePath: photo.path,
       );
 
-      final data = json.decode(response.body);
-      if (data['success'] == true) {
-        final url = data['data']['display_url'];
+      if (url != null) {
         await sendMessage(
           chatId: chatId,
           content: 'Photo',
@@ -271,19 +255,90 @@ class ChatProvider extends ChangeNotifier {
         debugPrint('✅ Camera photo sent');
       }
     } catch (e) {
-      debugPrint('❌ Error: $e');
+      debugPrint('❌ Camera error: $e');
+    } finally {
+      _isUploading = false;
+      notifyListeners();
     }
   }
 
-  // Placeholder methods for UI compatibility
+  Future<void> sendFile(String chatId, bool isGroup) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'ppt', 'pptx'],
+      );
+
+      if (result == null || result.files.single.path == null) return;
+
+      final file = result.files.single;
+      final sizeKB = File(file.path!).lengthSync() / 1024;
+
+      if (sizeKB > 5120) {
+        debugPrint('⚠️ File too large (${sizeKB.toStringAsFixed(0)}KB). Max 5MB');
+        return;
+      }
+
+      _isUploading = true;
+      notifyListeners();
+
+      final mimeType = _getMimeType(file.extension ?? 'pdf');
+      final url = await _uploadToStorage(
+        chatId: chatId,
+        fileName: file.name,
+        folder: 'documents',
+        mimeType: mimeType,
+        filePath: file.path,
+      );
+
+      if (url != null) {
+        await sendMessage(
+          chatId: chatId,
+          content: file.name,
+          type: MessageType.file,
+          mediaUrl: url,
+          isGroup: isGroup,
+        );
+        debugPrint('✅ Document sent (${sizeKB.toStringAsFixed(0)}KB)');
+      }
+    } catch (e) {
+      debugPrint('❌ File error: $e');
+    } finally {
+      _isUploading = false;
+      notifyListeners();
+    }
+  }
+
+  String _getMimeType(String extension) {
+    switch (extension.toLowerCase()) {
+      case 'pdf':
+        return 'application/pdf';
+      case 'doc':
+        return 'application/msword';
+      case 'docx':
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'xls':
+        return 'application/vnd.ms-excel';
+      case 'xlsx':
+        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'ppt':
+        return 'application/vnd.ms-powerpoint';
+      case 'pptx':
+        return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      case 'txt':
+        return 'text/plain';
+      default:
+        return 'application/octet-stream';
+    }
+  }
+
   void setTyping(String chatId, bool isTyping) {}
+
   void markAsRead(String chatId) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
     final collection = _isGroup ? 'groups' : 'chats';
-
-    // Simplified query to avoid requiring a composite index
     final messages = await _db
         .collection(collection)
         .doc(chatId)
@@ -297,20 +352,17 @@ class ChatProvider extends ChangeNotifier {
     bool hasUpdates = false;
 
     for (var doc in messages.docs) {
-      final data = doc.data();
-      // Only mark messages sent by others as read
-      if (data['senderId'] != uid) {
+      if (doc.data()['senderId'] != uid) {
         batch.update(doc.reference, {'isRead': true});
         hasUpdates = true;
       }
     }
 
-    if (hasUpdates) {
-      await batch.commit();
-    }
+    if (hasUpdates) await batch.commit();
   }
 
   void clearChat(String chatId) {}
+
   void deleteMessage(String chatId, String messageId) {
     final collection = _isGroup ? 'groups' : 'chats';
     _db
@@ -324,8 +376,8 @@ class ChatProvider extends ChangeNotifier {
   Future<void> startRecording() async {
     try {
       if (await _recorder.hasPermission()) {
-        final dir = Directory.systemTemp;
-        final path = '${dir.path}/audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        final path =
+            '${Directory.systemTemp.path}/audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
         await _recorder.start(const RecordConfig(), path: path);
         debugPrint('🎤 Recording started');
       } else {
@@ -339,31 +391,38 @@ class ChatProvider extends ChangeNotifier {
   Future<void> stopRecording(String chatId, bool isGroup) async {
     try {
       final path = await _recorder.stop();
-      if (path == null) {
-        debugPrint('❌ No recording path');
-        return;
-      }
+      if (path == null) return;
 
-      debugPrint('📤 Uploading voice: $path');
-      final file = File(path);
-      final bytes = await file.readAsBytes();
-      final base64Audio = base64Encode(bytes);
-      final sizeKB = (bytes.length / 1024).round();
-      final duration = (sizeKB / 16).round(); // Rough estimate: ~16KB per second for m4a
-      
-      final dataUrl = 'data:audio/m4a;base64,$base64Audio';
-      
-      await sendMessage(
+      _isUploading = true;
+      notifyListeners();
+
+      final sizeKB = File(path).lengthSync() / 1024;
+      final duration = (sizeKB / 16).round();
+
+      final url = await _uploadToStorage(
         chatId: chatId,
-        content: 'Voice message',
-        type: MessageType.voice,
-        mediaUrl: dataUrl,
-        voiceDuration: duration > 0 ? duration : 1,
-        isGroup: isGroup,
+        fileName: 'voice_${DateTime.now().millisecondsSinceEpoch}.m4a',
+        folder: 'voice',
+        mimeType: 'audio/m4a',
+        filePath: path,
       );
-      debugPrint('✅ Voice sent ($duration sec)');
+
+      if (url != null) {
+        await sendMessage(
+          chatId: chatId,
+          content: 'Voice message',
+          type: MessageType.voice,
+          mediaUrl: url,
+          voiceDuration: duration > 0 ? duration : 1,
+          isGroup: isGroup,
+        );
+        debugPrint('✅ Voice sent ($duration sec)');
+      }
     } catch (e) {
       debugPrint('❌ Voice error: $e');
+    } finally {
+      _isUploading = false;
+      notifyListeners();
     }
   }
 }

@@ -380,162 +380,206 @@ class MessagesScreen extends StatelessWidget {
   }
 
   Widget _buildMessageCard(BuildContext context, Message message) {
-    return AnimatedCard(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ChatDetailScreen(
-              chatId: message.id,
-              chatName: message.senderName,
-              chatAvatar: message.senderAvatar,
-              isOnline: message.isOnline,
-              isGroup: false,
-            ),
-          ),
-        );
-      },
-      padding: EdgeInsets.all(
-        ResponsiveHelper.getResponsivePadding(context, 16),
+    final messageProvider = Provider.of<MessageProvider>(context, listen: false);
+
+    return Dismissible(
+      key: Key(message.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 24),
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEF5350),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
       ),
-      borderRadius: BorderRadius.circular(16),
-      child: Row(
-        children: [
-          Stack(
-            children: [
-              Container(
-                width: ResponsiveHelper.getIconSize(context, 56),
-                height: ResponsiveHelper.getIconSize(context, 56),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: Text(
-                    message.senderAvatar,
-                    style: TextStyle(
-                      fontSize: ResponsiveHelper.getResponsiveFontSize(
-                        context,
-                        28,
-                      ),
-                    ),
-                  ),
-                ),
+      confirmDismiss: (_) async {
+        return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Text('Delete Chat', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+            content: Text(
+              'Delete chat with ${message.senderName}?',
+              style: GoogleFonts.poppins(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('Cancel', style: GoogleFonts.poppins(color: const Color(0xFF6B7280))),
               ),
-              if (message.isOnline)
-                Positioned(
-                  right: 2,
-                  bottom: 2,
-                  child: Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF4CAF50),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Theme.of(context).cardColor,
-                        width: 2,
-                      ),
-                    ),
-                  ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFEF5350),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
+                child: Text('Delete', style: GoogleFonts.poppins(color: Colors.white)),
+              ),
             ],
           ),
-          SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 14)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ) ?? false;
+      },
+      onDismissed: (_) => messageProvider.deleteConversation(message.id),
+      child: AnimatedCard(
+        onTap: () {
+          HapticFeedback.mediumImpact();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ChatDetailScreen(
+                chatId: message.id,
+                chatName: message.senderName,
+                chatAvatar: message.senderAvatar,
+                isOnline: message.isOnline,
+                isGroup: false,
+              ),
+            ),
+          );
+        },
+        padding: EdgeInsets.all(
+          ResponsiveHelper.getResponsivePadding(context, 16),
+        ),
+        borderRadius: BorderRadius.circular(16),
+        child: Row(
+          children: [
+            Stack(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        message.senderName,
-                        style: GoogleFonts.poppins(
-                          fontSize: ResponsiveHelper.getResponsiveFontSize(
-                            context,
-                            16,
-                          ),
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context).textTheme.titleMedium?.color,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      message.timeAgo,
-                      style: GoogleFonts.poppins(
+                Container(
+                  width: ResponsiveHelper.getIconSize(context, 56),
+                  height: ResponsiveHelper.getIconSize(context, 56),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(
+                    child: Text(
+                      message.senderAvatar,
+                      style: TextStyle(
                         fontSize: ResponsiveHelper.getResponsiveFontSize(
                           context,
-                          12,
+                          28,
                         ),
-                        color: Theme.of(context).textTheme.bodySmall?.color,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                SizedBox(
-                  height: ResponsiveHelper.getResponsivePadding(context, 4),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        message.lastMessage,
-                        style: GoogleFonts.poppins(
-                          fontSize: ResponsiveHelper.getResponsiveFontSize(
-                            context,
-                            14,
-                          ),
-                          color: const Color(0xFF6B7280),
+                if (message.isOnline)
+                  Positioned(
+                    right: 2,
+                    bottom: 2,
+                    child: Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4CAF50),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Theme.of(context).cardColor,
+                          width: 2,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (message.unreadCount > 0) ...[
-                      SizedBox(
-                        width: ResponsiveHelper.getResponsivePadding(
-                          context,
-                          8,
-                        ),
-                      ),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            8,
-                          ),
-                          vertical: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            4,
-                          ),
-                        ),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF6B5FFF),
-                          shape: BoxShape.circle,
-                        ),
+                  ),
+              ],
+            ),
+            SizedBox(width: ResponsiveHelper.getResponsivePadding(context, 14)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
                         child: Text(
-                          '${message.unreadCount}',
+                          message.senderName,
                           style: GoogleFonts.poppins(
                             fontSize: ResponsiveHelper.getResponsiveFontSize(
                               context,
-                              11,
+                              16,
                             ),
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).textTheme.titleMedium?.color,
                           ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        message.timeAgo,
+                        style: GoogleFonts.poppins(
+                          fontSize: ResponsiveHelper.getResponsiveFontSize(
+                            context,
+                            12,
+                          ),
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                  SizedBox(
+                    height: ResponsiveHelper.getResponsivePadding(context, 4),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          message.lastMessage,
+                          style: GoogleFonts.poppins(
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(
+                              context,
+                              14,
+                            ),
+                            color: const Color(0xFF6B7280),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (message.unreadCount > 0) ...[
+                        SizedBox(
+                          width: ResponsiveHelper.getResponsivePadding(
+                            context,
+                            8,
+                          ),
+                        ),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: ResponsiveHelper.getResponsivePadding(
+                              context,
+                              8,
+                            ),
+                            vertical: ResponsiveHelper.getResponsivePadding(
+                              context,
+                              4,
+                            ),
+                          ),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF6B5FFF),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '${message.unreadCount}',
+                            style: GoogleFonts.poppins(
+                              fontSize: ResponsiveHelper.getResponsiveFontSize(
+                                context,
+                                11,
+                              ),
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

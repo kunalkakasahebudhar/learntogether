@@ -22,14 +22,19 @@ class JitsiService {
 
     try {
       var options = JitsiMeetConferenceOptions(
+        serverURL: "https://meet.jit.si",
         room: channelName,
         configOverrides: {
           "startWithAudioMuted": false,
           "startWithVideoMuted": !isVideo,
+          "prejoinPageEnabled": false,
         },
         featureFlags: {
           "unsaferoomwarning.enabled": false,
           "prejoinpage.enabled": false,
+          "invite.enabled": false,
+          "recording.enabled": false,
+          "live-streaming.enabled": false,
         },
       );
 
@@ -46,6 +51,8 @@ class JitsiService {
       await _jitsiMeet.hangUp();
     } catch (e) {
       debugPrint('Error leaving: $e');
+    } finally {
+      _isInitialized = false; // Reset so next call can re-init
     }
   }
 

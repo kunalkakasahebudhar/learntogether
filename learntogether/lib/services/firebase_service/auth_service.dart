@@ -40,6 +40,14 @@ class FirebaseAuthService {
 
   // Reset password
   Future<void> resetPassword(String email) async {
-    await _auth.sendPasswordResetEmail(email: email);
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      debugPrint("Firebase Reset Password Error: code=${e.code} msg=${e.message}");
+      rethrow;
+    } catch (e) {
+      debugPrint("Reset Password Unknown Error: $e");
+      rethrow;
+    }
   }
 }

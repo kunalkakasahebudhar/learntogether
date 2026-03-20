@@ -103,9 +103,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {
-                      // TODO: Implement Forgot Password
-                    },
+                    onPressed: () => _showForgotPasswordDialog(context),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(0, 0),
@@ -238,6 +236,124 @@ class _LoginWidgetState extends State<LoginWidget> {
           ),
         );
       },
+    );
+  }
+
+  void _showForgotPasswordDialog(BuildContext outerContext) {
+    final emailController = TextEditingController(
+      text: _emailController.text.trim(),
+    );
+    final messenger = ScaffoldMessenger.of(outerContext);
+    showDialog(
+      context: outerContext,
+      builder: (dialogContext) => Consumer<AuthProvider>(
+        builder: (context, authProvider, _) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'Reset Password',
+            style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Enter your email to receive a password reset link.',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: Colors.grey,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: GoogleFonts.poppins(fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'example@gmail.com',
+                  hintStyle: GoogleFonts.poppins(color: Colors.grey),
+                  filled: true,
+                  fillColor: const Color(0xFFF5F5F5),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+              if (authProvider.errorMessage != null) ...
+                [
+                  const SizedBox(height: 8),
+                  Text(
+                    authProvider.errorMessage!,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: Colors.red,
+                    ),
+                  ),
+                ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                authProvider.clearError();
+                Navigator.pop(dialogContext);
+              },
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(color: Colors.grey),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: authProvider.isLoading
+                  ? null
+                  : () async {
+                      final email = emailController.text.trim();
+                      if (email.isEmpty) return;
+                      final success =
+                          await authProvider.resetPassword(email);
+                      if (success && dialogContext.mounted) {
+                        Navigator.pop(dialogContext);
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Password reset email sent! Check your inbox.',
+                              style: GoogleFonts.poppins(fontSize: 13),
+                            ),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6B5FFF),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: authProvider.isLoading
+                  ? const SizedBox(
+                      height: 16,
+                      width: 16,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      'Send Link',
+                      style: GoogleFonts.poppins(color: Colors.white),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

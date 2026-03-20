@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:learntogether/providers/contact_provider.dart';
 import 'package:learntogether/providers/message_provider.dart';
 import 'package:learntogether/models/contact_model.dart';
@@ -476,7 +475,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
                 activeColor: const Color(0xFF6B5FFF),
               )
             : null,
-        onTap: () {
+        onTap: () async {
           HapticFeedback.mediumImpact();
           if (widget.isForGroup) {
             setState(() {
@@ -487,37 +486,28 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               }
             });
           } else {
-            final uid = FirebaseAuth.instance.currentUser?.uid;
-            if (uid != null) {
-              final List<String> ids = [uid, contact.id];
-              ids.sort();
-              final combinedChatId = ids.join('_');
-
-              context.read<MessageProvider>().createOrUpdateDirectChat(
-                chatId: contact.id,
-                senderName: contact.name,
-                senderAvatar: contact.avatar,
-                lastMessage: 'Tap to start chatting',
-                isOnline: contact.isOnline,
-                unreadCount: 0,
-              );
-
-              context.read<MessageProvider>().setDirectChatsSelected(true);
-
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ChatDetailScreen(
-                    chatId: combinedChatId,
-                    chatName: contact.name,
-                    chatAvatar: contact.avatar,
-                    isOnline: contact.isOnline,
-                    isGroup: false,
-                  ),
+            final messageProvider = context.read<MessageProvider>();
+            final nav = Navigator.of(context);
+            final conversationId = await messageProvider.ensureConversationExists(
+              peerId: contact.id,
+              peerName: contact.name,
+              peerAvatar: contact.avatar,
+              isOnline: contact.isOnline,
+            );
+            if (conversationId == null) return;
+            messageProvider.setDirectChatsSelected(true);
+            nav.pop();
+            nav.push(
+              MaterialPageRoute(
+                builder: (context) => ChatDetailScreen(
+                  chatId: conversationId,
+                  chatName: contact.name,
+                  chatAvatar: contact.avatar,
+                  isOnline: contact.isOnline,
+                  isGroup: false,
                 ),
-              );
-            }
+              ),
+            );
           }
         },
       ),

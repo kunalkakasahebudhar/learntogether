@@ -194,37 +194,39 @@ class MessageProvider extends ChangeNotifier {
   void markChatAsRead(String chatId) {}
   void updateGroupLastMessage(String groupId, String message, String sender) {}
 
-  void createOrUpdateDirectChat({
-    required String chatId,
-    required String senderName,
-    required String senderAvatar,
-    required String lastMessage,
+  // Returns the unique conversationId for a pair of users (sorted uid1_uid2)
+  static String getConversationId(String uid1, String uid2) {
+    final ids = [uid1, uid2]..sort();
+    return ids.join('_');
+  }
+
+  // Ensures a conversation doc exists; creates it only if missing. Returns conversationId.
+  Future<String?> ensureConversationExists({
+    required String peerId,
+    required String peerName,
+    required String peerAvatar,
     bool isOnline = false,
-    int unreadCount = 0,
   }) async {
     final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
+    if (uid == null) return null;
 
-    final List<String> ids = [uid, chatId];
-    ids.sort();
-    final combinedChatId = ids.join('_');
-
-    final docRef = _db.collection('chats').doc(combinedChatId);
+    final conversationId = getConversationId(uid, peerId);
+    final docRef = _db.collection('chats').doc(conversationId);
     final doc = await docRef.get();
 
-    final userDoc = await _db.collection('users').doc(uid).get();
-    final userData = userDoc.data() ?? {};
-
     if (!doc.exists) {
+      final userDoc = await _db.collection('users').doc(uid).get();
+      final userData = userDoc.data() ?? {};
       await docRef.set({
-        'participants': [uid, chatId],
-        'names': {uid: userData['name'] ?? 'Me', chatId: senderName},
-        'avatars': {uid: userData['avatar'] ?? '👨🎓', chatId: senderAvatar},
-        'lastMessage': lastMessage,
+        'participants': [uid, peerId],
+        'names': {uid: userData['name'] ?? 'Me', peerId: peerName},
+        'avatars': {uid: userData['avatar'] ?? '👨🎓', peerId: peerAvatar},
+        'lastMessage': '',
         'lastMessageTimestamp': FieldValue.serverTimestamp(),
         'isOnline': isOnline,
       });
     }
+    return conversationId;
   }
 
   Future<String?> addGroupChat(String name, List<String> memberIds) async {
@@ -243,6 +245,10 @@ class MessageProvider extends ChangeNotifier {
       'members': members,
     });
     return docRef.id;
+  }
+
+  Future<void> deleteConversation(String chatId) async {
+    await _db.collection('chats').doc(chatId).delete();
   }
 
   Future<void> addUserToGroup(String groupId, String userId) async {
