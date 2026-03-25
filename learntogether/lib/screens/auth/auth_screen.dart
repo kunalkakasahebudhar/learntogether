@@ -35,12 +35,13 @@ class _AuthScreenState extends State<AuthScreen>
         child: Column(
           children: [
             const SizedBox(height: 40),
-            Image.asset(
-              'assets/logo/logo.png',
-              width: 80,
-              height: 80,
-              color: Colors
-                  .white, // Invert or tint if needed, or remove if the logo has its own colors
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/logo/logo.png',
+                width: 80,
+                height: 80,
+              ),
             ),
             const SizedBox(height: 16),
             // Header

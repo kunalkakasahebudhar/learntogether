@@ -173,66 +173,6 @@ class _LoginWidgetState extends State<LoginWidget> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // OR Divider
-                Row(
-                  children: [
-                    Expanded(
-                      child: Divider(color: Theme.of(context).dividerColor),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(
-                        'Or',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Theme.of(context).textTheme.bodySmall?.color,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Divider(color: Theme.of(context).dividerColor),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Google Sign In
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      // TODO: Google Sign In
-                    },
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      side: const BorderSide(color: AppColors.primaryBlue),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.g_mobiledata,
-                          size: 24,
-                          color: AppColors.primaryBlue,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Sign in with Google',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.primaryBlue,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
               ],
             ),
           ),

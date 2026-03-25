@@ -54,15 +54,19 @@ class AgoraService {
     _engine!.registerEventHandler(handler);
   }
 
-  Future<void> joinChannel(String channelName, int uid) async {
+  Future<void> joinChannel(String channelName, int uid, {bool isVideo = false}) async {
     if (kIsWeb || _engine == null) return;
     await _engine!.joinChannel(
       token: tempToken,
       channelId: channelName,
       uid: uid,
-      options: const ChannelMediaOptions(
+      options: ChannelMediaOptions(
         clientRoleType: ClientRoleType.clientRoleBroadcaster,
         channelProfile: ChannelProfileType.channelProfileCommunication,
+        publishMicrophoneTrack: true,
+        autoSubscribeAudio: true,
+        publishCameraTrack: isVideo,
+        autoSubscribeVideo: isVideo,
       ),
     );
   }

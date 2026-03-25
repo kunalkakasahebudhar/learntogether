@@ -117,26 +117,20 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
           onError: (err, msg) => debugPrint('❌ Agora error: $err - $msg'),
         ));
 
-        if (widget.isVideoCall) await _agora.startPreview();
-        
-        try {
-          await _agora.joinChannel(widget.channelId, 0);
-        } catch (e) {
-          debugPrint('⚠️ Agora join failed (error: $e). Call will work via Firestore only.');
-          // Continue - call state managed via Firestore
+        if (widget.isVideoCall) {
+          await _agora.engine.enableVideo();
+          await _agora.engine.enableLocalVideo(true);
+          await _agora.startPreview();
         }
+
+        await _agora.joinChannel(widget.channelId, 0, isVideo: widget.isVideoCall);
       } else {
-        // On web: Agora native engine not available.
-        // Call state is managed purely via Firestore (listenToCallStatus).
-        // When receiver answers → status becomes 'connected' → we update UI.
         debugPrint("📞 Web: waiting for receiver to answer via Firestore...");
       }
-      
+
       if (mounted) setState(() => _localJoined = true);
     } catch (e) {
       debugPrint("❌ Init call error: $e");
-      // Don't end call on init error — let user manually end it
-      // The Firestore listener will still work
       if (mounted) setState(() => _localJoined = true);
     }
   }
