@@ -327,6 +327,20 @@ class ChatProvider extends ChangeNotifier {
       'lastMessageTimestamp': FieldValue.serverTimestamp(),
     });
   }
+
+  Future<void> removeFriend(String chatId) async {
+    final messages = await _db
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .get();
+    final batch = _db.batch();
+    for (var doc in messages.docs) {
+      batch.delete(doc.reference);
+    }
+    batch.delete(_db.collection('chats').doc(chatId));
+    await batch.commit();
+  }
   void deleteMessage(String chatId, String messageId) {
     final collection = _isGroup ? 'groups' : 'chats';
     _db

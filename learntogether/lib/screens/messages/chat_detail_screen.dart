@@ -1307,7 +1307,7 @@ void _startVoiceRecording() {
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(context);
-              context.read<ChatProvider>().clearChat(widget.chatId);
+              await context.read<ChatProvider>().removeFriend(widget.chatId);
               if (mounted) Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
