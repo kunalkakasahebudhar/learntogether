@@ -140,9 +140,7 @@ class CallProvider with ChangeNotifier {
     final callerData = callerDoc.data() ?? {};
 
     final callId = _db.collection('calls').doc().id;
-    final channelId = isGroup
-        ? 'group_$receiverId'
-        : 'call_${user.uid}_$receiverId';
+    final channelId = isGroup ? 'group_$receiverId' : 'idk';
 
     // For 1-to-1: participants = [caller, receiver]
     // For group: participants = all members
@@ -173,6 +171,8 @@ class CallProvider with ChangeNotifier {
 
   Future<void> answerCall(String callId) async {
     await _db.collection('calls').doc(callId).update({'status': 'connected'});
+    _currentCall = null;
+    notifyListeners();
   }
 
   Future<void> endCall(String callId) async {

@@ -3,14 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AgoraService {
-  static const String appId = "4140d787d28740f5ae3ee839cb38feb3";
-  static const String appCertificate = "a72a90c1b841486c85aeea3db9cdc928";
-  // Temporary token - in production, generate tokens server-side
-  static const String tempToken = "007eJxTYDinoeU1wyW+3ze8417i5qnb/816GNh8L+PeBQavEm0B/T8KDCaGJgYp5hbmKUYW5iYGaaaJqcapqRhbGlslJxhZpqUnG/1cczmwIZGTYdnIpMyMDBIL4zAyZKdkMDABrriDv";
+  static const String appId = "a9c18de733494af790d1969ae7348345";
+  static const String tempToken = "007eJxTYGgsXTq1d9s5vnMn43PZHi7dcMNq7pncuH/P2YTeyQsra9grMCRaJhtapKSaGxubWJokpplbGqQYWppZJgJFTCyMTUy/iRzJbAhkZLDr9GdghEIQn5khMyWbgQEASp0elQ==";
 
-  static final AgoraService _instance = AgoraService._internal();
-  factory AgoraService() => _instance;
-  AgoraService._internal();
+  // Non-singleton: each call screen gets its own instance
+  AgoraService();
 
   RtcEngine? _engine;
   bool _isInitialized = false;
@@ -22,10 +19,11 @@ class AgoraService {
   bool get isWebPlatform => kIsWeb;
 
   Future<void> initAgora({bool isVideo = false}) async {
-    if (_isInitialized) return;
+    if (_isInitialized) {
+      // Already initialized, just re-register handlers
+      return;
+    }
     if (kIsWeb) {
-      // On web, Agora RTC engine is not supported via Flutter plugin.
-      // The call UI still works via Firestore signaling.
       _isInitialized = true;
       debugPrint("⚠️ Agora: running in web mode (no native engine)");
       return;
@@ -35,7 +33,10 @@ class AgoraService {
     if (isVideo) await Permission.camera.request();
 
     _engine = createAgoraRtcEngine();
-    await _engine!.initialize(const RtcEngineContext(appId: appId));
+    await _engine!.initialize(RtcEngineContext(
+      appId: appId,
+      channelProfile: ChannelProfileType.channelProfileCommunication,
+    ));
 
     if (isVideo) {
       await _engine!.enableVideo();
@@ -56,7 +57,7 @@ class AgoraService {
   Future<void> joinChannel(String channelName, int uid) async {
     if (kIsWeb || _engine == null) return;
     await _engine!.joinChannel(
-      token: '', // Empty token - requires App Certificate to be disabled in Agora Console
+      token: tempToken,
       channelId: channelName,
       uid: uid,
       options: const ChannelMediaOptions(
@@ -103,5 +104,6 @@ class AgoraService {
       _engine = null;
     }
     _isInitialized = false;
+    debugPrint('🔴 Agora disposed');
   }
 }

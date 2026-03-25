@@ -149,20 +149,22 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       if (_isEnding) return;
       if (call == null || call.status == 'ended' || call.status == 'missed') {
         _endCall(updateFirestore: false);
-      } else if (call.status == 'connected' && _callState != CallState.connected) {
-        if (mounted) setState(() => _callState = CallState.connected);
-        _stopRingtone();
-        _startCallTimer();
+      } else if (call.status == 'connected') {
+        if (mounted && _callState != CallState.connected) {
+          setState(() => _callState = CallState.connected);
+          _stopRingtone();
+          _startCallTimer();
+        }
       }
     });
   }
 
-  void _answerCall() {
+  void _answerCall() async {
     context.read<CallProvider>().answerCall(widget.callId);
     if (mounted) setState(() => _callState = CallState.connected);
     _stopRingtone();
     _startCallTimer();
-    _initCall(); // Start Agora after accepting
+    await _initCall();
   }
 
   void _startCallTimer() {
@@ -174,6 +176,8 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
 
   void _endCall({bool updateFirestore = true}) {
     if (_isEnding) return;
+    // Don't end if we just connected
+    if (_callState == CallState.connected && updateFirestore == false) return;
     _isEnding = true;
     if (updateFirestore) context.read<CallProvider>().endCall(widget.callId);
     _stopRingtone();
@@ -200,6 +204,11 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     _callTimer?.cancel();
     _pulseController.dispose();
     _rippleController.dispose();
+    // Do NOT call _agora.dispose() here - it's called in _endCall()
+    // Only dispose if not already ending
+    if (!_isEnding) {
+      _agora.dispose();
+    }
     super.dispose();
   }
 

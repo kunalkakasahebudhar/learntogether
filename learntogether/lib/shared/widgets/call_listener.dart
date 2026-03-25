@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:learntogether/providers/call_provider.dart';
 import 'package:learntogether/screens/messages/call_screen.dart';
@@ -24,9 +25,12 @@ class _CallListenerState extends State<CallListener> {
           debugPrint('📱 CallListener: currentCall = ${call.callerName}, status = ${call.status}, lastCallId = $_lastCallId, isShowing = $_isShowingCall');
         }
 
+        final currentUid = FirebaseAuth.instance.currentUser?.uid;
+
         if (call != null &&
             call.id != _lastCallId &&
             !_isShowingCall &&
+            call.callerId != currentUid &&
             (call.status == 'dialing' || call.status == 'ringing')) {
           _lastCallId = call.id;
           _isShowingCall = true;
