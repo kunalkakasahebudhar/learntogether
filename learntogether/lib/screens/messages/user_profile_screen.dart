@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 
-class UserProfileScreen extends StatelessWidget {
+class UserProfileScreen extends StatefulWidget {
   final String userId;
   final String userName;
   final String userAvatar;
   final bool isOnline;
+  final String? chatId;
 
   const UserProfileScreen({
     super.key,
@@ -15,7 +17,19 @@ class UserProfileScreen extends StatelessWidget {
     required this.userName,
     required this.userAvatar,
     this.isOnline = false,
+    this.chatId,
   });
+
+  @override
+  State<UserProfileScreen> createState() => _UserProfileScreenState();
+}
+
+class _UserProfileScreenState extends State<UserProfileScreen> {
+  String get userId => widget.userId;
+  String get userName => widget.userName;
+  String get userAvatar => widget.userAvatar;
+  bool get isOnline => widget.isOnline;
+  String? get chatId => widget.chatId;
 
   @override
   Widget build(BuildContext context) {
@@ -244,62 +258,91 @@ class UserProfileScreen extends StatelessWidget {
   }
 
   Widget _buildMediaSection(BuildContext context) {
+    if (chatId == null) return const SizedBox();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Shared Media',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.titleLarge?.color,
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                },
-                child: Text(
-                  'View All',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: const Color(0xFF6B5FFF),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            'Shared Media',
+            style: GoogleFonts.poppins(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.titleLarge?.color,
+            ),
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 100,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: 5,
-              itemBuilder: (context, index) {
-                return Container(
-                  width: 100,
-                  margin: const EdgeInsets.only(right: 12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).dividerColor.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.image,
-                      size: 40,
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('chats')
+                .doc(chatId)
+                .collection('messages')
+                .where('type', isEqualTo: 'image')
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Center(
+                  child: Text(
+                    'No shared media yet',
+                    style: GoogleFonts.poppins(
                       color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                 );
-              },
-            ),
+              }
+
+              final images = snapshot.data!.docs
+                  .where((doc) => (doc.data() as Map)['mediaUrl'] != null)
+                  .toList();
+
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                ),
+                itemCount: images.length,
+                itemBuilder: (context, index) {
+                  final url = (images[index].data() as Map)['mediaUrl'] as String;
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Scaffold(
+                            backgroundColor: Colors.black,
+                            appBar: AppBar(
+                              backgroundColor: Colors.black,
+                              iconTheme: const IconThemeData(color: Colors.white),
+                            ),
+                            body: Center(
+                              child: InteractiveViewer(
+                                child: Image.network(url),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        url,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.broken_image, color: Colors.grey),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),

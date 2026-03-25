@@ -188,6 +188,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   userName: widget.chatName,
                   userAvatar: widget.chatAvatar,
                   isOnline: widget.isOnline,
+                  chatId: widget.chatId,
                 ),
               ),
             );

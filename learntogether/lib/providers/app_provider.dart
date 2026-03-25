@@ -120,8 +120,9 @@ class AppProvider extends ChangeNotifier {
     _sessionStartTime = DateTime.now();
     _checkAndResetDay();
     _updateTimer?.cancel();
-    _updateTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+    _updateTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
       updateSessionTime();
+      _saveCurrentSessionToFirestore();
     });
   }
 
@@ -152,6 +153,15 @@ class AppProvider extends ChangeNotifier {
       _updateTimer?.cancel();
       notifyListeners();
     }
+  }
+
+  Future<void> _saveCurrentSessionToFirestore() async {
+    if (_sessionStartTime == null) return;
+    final minutes = DateTime.now().difference(_sessionStartTime!).inMinutes;
+    if (minutes <= 0) return;
+    await _updateStatsInFirestore(minutes);
+    // Reset session start so we don't double-count
+    _sessionStartTime = DateTime.now();
   }
 
   Future<void> _updateStatsInFirestore(int minutes) async {

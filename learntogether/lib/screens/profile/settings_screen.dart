@@ -7,6 +7,8 @@ import 'package:learntogether/providers/settings_provider.dart';
 import 'package:learntogether/providers/auth_provider.dart';
 import 'package:learntogether/providers/app_provider.dart';
 import 'package:learntogether/config/app_routes.dart';
+import 'package:learntogether/screens/profile/privacy_policy_screen.dart';
+import 'package:learntogether/screens/profile/help_support_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -99,7 +101,12 @@ class SettingsScreen extends StatelessWidget {
                                 title: 'Privacy Policy',
                                 icon: Icons.privacy_tip_outlined,
                                 onTap: () {
-                                  // Navigate to privacy policy
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const PrivacyPolicyScreen(),
+                                    ),
+                                  );
                                 },
                               ),
 
@@ -108,7 +115,12 @@ class SettingsScreen extends StatelessWidget {
                                 title: 'Help & Support',
                                 icon: Icons.help_outline,
                                 onTap: () {
-                                  // Navigate to help
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const HelpSupportScreen(),
+                                    ),
+                                  );
                                 },
                               ),
                             ],
