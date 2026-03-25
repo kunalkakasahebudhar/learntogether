@@ -310,7 +310,23 @@ class ChatProvider extends ChangeNotifier {
     }
   }
 
-  void clearChat(String chatId) {}
+  void clearChat(String chatId) async {
+    final collection = _isGroup ? 'groups' : 'chats';
+    final messages = await _db
+        .collection(collection)
+        .doc(chatId)
+        .collection('messages')
+        .get();
+    final batch = _db.batch();
+    for (var doc in messages.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+    await _db.collection(collection).doc(chatId).update({
+      'lastMessage': '',
+      'lastMessageTimestamp': FieldValue.serverTimestamp(),
+    });
+  }
   void deleteMessage(String chatId, String messageId) {
     final collection = _isGroup ? 'groups' : 'chats';
     _db

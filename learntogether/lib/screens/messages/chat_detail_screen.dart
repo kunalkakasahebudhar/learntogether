@@ -273,26 +273,6 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           },
           itemBuilder: (context) => [
             PopupMenuItem(
-              value: 'view_profile',
-              child: Row(
-                children: [
-                  const Icon(Icons.person, size: 20),
-                  const SizedBox(width: 12),
-                  Text('View Profile', style: GoogleFonts.poppins()),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              value: 'mute',
-              child: Row(
-                children: [
-                  const Icon(Icons.notifications_off, size: 20),
-                  const SizedBox(width: 12),
-                  Text('Mute', style: GoogleFonts.poppins()),
-                ],
-              ),
-            ),
-            PopupMenuItem(
               value: 'clear',
               child: Row(
                 children: [
