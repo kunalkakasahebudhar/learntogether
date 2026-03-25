@@ -15,7 +15,7 @@ class MessageProvider extends ChangeNotifier {
   List<GroupChat> _filteredGroupChats = [];
   String _searchQuery = '';
   bool _isDirectChatsSelected = true;
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   List<Message> get messages =>
       _filteredMessages.isEmpty && _searchQuery.isEmpty

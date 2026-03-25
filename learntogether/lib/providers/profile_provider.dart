@@ -178,8 +178,9 @@ class ProfileProvider extends ChangeNotifier {
     if (email != null) updates['email'] = email;
     if (avatar != null) updates['avatar'] = avatar;
     if (studyLevel != null) updates['studyLevel'] = studyLevel;
-    if (interestedSubjects != null)
+    if (interestedSubjects != null) {
       updates['interestedSubjects'] = interestedSubjects;
+    }
 
     if (updates.isNotEmpty) {
       await updateProfileInFirestore(updates);

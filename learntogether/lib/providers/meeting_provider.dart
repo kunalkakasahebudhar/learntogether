@@ -9,7 +9,7 @@ class MeetingProvider extends ChangeNotifier {
 
   List<Meeting> _meetings = [];
   bool _isUpcomingSelected = true;
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   List<Meeting> get meetings => _meetings;
   bool get isUpcomingSelected => _isUpcomingSelected;

@@ -54,7 +54,7 @@ class StudyRoomProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   List<StudyRoom> _studyRooms = [];
-  List<StudyRoom> _savedRooms = [];
+  final List<StudyRoom> _savedRooms = [];
   bool _isLoading = false;
   String? _errorMessage;
   String _searchQuery = '';

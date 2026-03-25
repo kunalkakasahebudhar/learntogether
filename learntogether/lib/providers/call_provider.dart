@@ -85,7 +85,12 @@ class CallProvider with ChangeNotifier {
 
   void _listenToCalls() {
     final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
+    if (uid == null) {
+      debugPrint('❌ CallProvider: No user logged in');
+      return;
+    }
+
+    debugPrint('✅ CallProvider: Listening for calls for user: $uid');
 
     // Listen to calls where user is a participant but not the caller
     _db
@@ -94,20 +99,27 @@ class CallProvider with ChangeNotifier {
         .where('status', whereIn: ['dialing', 'ringing'])
         .snapshots()
         .listen((snapshot) {
+          debugPrint('📞 CallProvider: Received ${snapshot.docs.length} call(s)');
+          
           if (snapshot.docs.isNotEmpty) {
             // Filter out calls where current user is the caller (they are already in the call screen)
             final incomingCalls = snapshot.docs.where((doc) {
               final data = doc.data();
-              return data['callerId'] != uid;
+              final callerId = data['callerId'];
+              debugPrint('   Call from: $callerId, status: ${data['status']}, participants: ${data['participants']}');
+              return callerId != uid;
             });
 
             if (incomingCalls.isNotEmpty) {
               _currentCall = CallModel.fromMap(incomingCalls.first.data());
+              debugPrint('🔔 Incoming call detected: ${_currentCall!.callerName}');
             } else {
               _currentCall = null;
+              debugPrint('   All calls are outgoing, no incoming calls');
             }
           } else {
             _currentCall = null;
+            debugPrint('   No active calls');
           }
           notifyListeners();
         });
@@ -132,8 +144,11 @@ class CallProvider with ChangeNotifier {
         ? 'group_$receiverId'
         : 'call_${user.uid}_$receiverId';
 
-    // Ensure current user is in participants
-    final allParticipants = {...participants, user.uid}.toList();
+    // For 1-to-1: participants = [caller, receiver]
+    // For group: participants = all members
+    final allParticipants = isGroup
+        ? {...participants, user.uid}.toList()
+        : [user.uid, receiverId];
 
     final call = CallModel(
       id: callId,

@@ -78,15 +78,8 @@ class App extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            builder: (context, child) => Stack(
-              children: [
-                child!,
-                CallListener(),
-              ],
-            ),
-            initialRoute: '/',
+            home: const _AppWithCallListener(),
             routes: {
-              '/': (context) => const AuthWrapper(),
               AppRoutes.onboarding: (context) => const OnboardingScreen(),
               AppRoutes.auth: (context) => const AuthScreen(),
               AppRoutes.verification: (context) => const VerificationScreen(),
@@ -100,6 +93,21 @@ class App extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+// Wrapper to include CallListener in the navigation tree
+class _AppWithCallListener extends StatelessWidget {
+  const _AppWithCallListener();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const AuthWrapper(),
+        const CallListener(),
+      ],
     );
   }
 }

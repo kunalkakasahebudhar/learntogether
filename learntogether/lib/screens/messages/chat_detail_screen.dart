@@ -11,7 +11,7 @@ import 'package:learntogether/models/chat_message.dart';
 import 'package:learntogether/core/utils/responsive_helper.dart';
 import 'package:learntogether/shared/widgets/animated_widgets.dart';
 import 'package:learntogether/screens/messages/user_profile_screen.dart';
-import 'package:learntogether/screens/messages/jitsi_call_screen.dart';
+import 'package:learntogether/screens/messages/call_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:learntogether/providers/call_provider.dart';
 import 'package:learntogether/screens/messages/group_profile_screen.dart';
@@ -1222,8 +1222,11 @@ void _startVoiceRecording() {
   void _initiateCall({required bool isVideo}) async {
     HapticFeedback.mediumImpact();
     final callProvider = context.read<CallProvider>();
+    final currentUid = FirebaseAuth.instance.currentUser?.uid;
 
     List<String> participants = [];
+    String receiverUid = widget.chatId;
+
     if (widget.isGroup) {
       // Fetch group members for group call
       final groupDoc = await FirebaseFirestore.instance
@@ -1234,12 +1237,19 @@ void _startVoiceRecording() {
         participants = List<String>.from(groupDoc.data()?['members'] ?? []);
       }
     } else {
-      participants = [widget.chatId];
+      // For 1-to-1: Extract receiver UID from chatId if it's concatenated
+      // chatId format could be: "userId" or "userId1_userId2"
+      if (widget.chatId.contains('_')) {
+        // It's a concatenated chatId, extract the other user's ID
+        final parts = widget.chatId.split('_');
+        receiverUid = parts.firstWhere((id) => id != currentUid, orElse: () => parts.last);
+      }
+      participants = [receiverUid];
     }
 
     // Create the call in Firestore
     await callProvider.makeCall(
-      receiverId: widget.chatId,
+      receiverId: receiverUid,
       receiverName: widget.chatName,
       receiverAvatar: widget.chatAvatar,
       isVideo: isVideo,
@@ -1255,7 +1265,7 @@ void _startVoiceRecording() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => JitsiCallScreen(
+        builder: (context) => CallScreen(
           callId: call.id,
           callerId: call.callerId,
           callerName: call.receiverName,

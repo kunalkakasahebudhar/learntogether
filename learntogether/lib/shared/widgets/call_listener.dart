@@ -12,6 +12,7 @@ class CallListener extends StatefulWidget {
 
 class _CallListenerState extends State<CallListener> {
   String? _lastCallId;
+  bool _isShowingCall = false;
 
   @override
   Widget build(BuildContext context) {
@@ -19,27 +20,42 @@ class _CallListenerState extends State<CallListener> {
       builder: (context, callProvider, child) {
         final call = callProvider.currentCall;
 
+        if (call != null) {
+          debugPrint('📱 CallListener: currentCall = ${call.callerName}, status = ${call.status}, lastCallId = $_lastCallId, isShowing = $_isShowingCall');
+        }
+
         if (call != null &&
             call.id != _lastCallId &&
+            !_isShowingCall &&
             (call.status == 'dialing' || call.status == 'ringing')) {
           _lastCallId = call.id;
+          _isShowingCall = true;
+
+          debugPrint('🚀 CallListener: Showing incoming call screen for ${call.callerName}');
 
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && Navigator.canPop(context)) {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
-                  builder: (context) => CallScreen(
-                    callId: call.id,
-                    callerId: call.callerId,
-                    callerName: call.callerName,
-                    callerAvatar: call.callerAvatar,
-                    channelId: call.channelId,
-                    isVideoCall: call.isVideo,
-                    isIncoming: true,
+            if (!mounted) return;
+            // Use rootNavigator: true to always push on top of everything
+            Navigator.of(context, rootNavigator: true)
+                .push(
+                  MaterialPageRoute(
+                    fullscreenDialog: true,
+                    builder: (_) => CallScreen(
+                      callId: call.id,
+                      callerId: call.callerId,
+                      callerName: call.callerName,
+                      callerAvatar: call.callerAvatar,
+                      channelId: call.channelId,
+                      isVideoCall: call.isVideo,
+                      isIncoming: true,
+                    ),
                   ),
-                ),
-              ).then((_) => _lastCallId = null);
-            }
+                )
+                .then((_) {
+                  _lastCallId = null;
+                  _isShowingCall = false;
+                  debugPrint('✅ CallListener: Call screen closed');
+                });
           });
         }
 
