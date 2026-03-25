@@ -1,0 +1,8 @@
+-dontwarn com.facebook.imagepipeline.nativecode.WebpTranscoder
+-dontwarn com.facebook.imagepipeline.nativecode.WebpTranscoderImpl
+-dontwarn com.facebook.**
+-keep class com.facebook.** { *; }
+-dontwarn org.webrtc.**
+-keep class org.webrtc.** { *; }
+-dontwarn io.agora.**
+-keep class io.agora.** { *; }

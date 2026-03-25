@@ -80,7 +80,11 @@ class CallProvider with ChangeNotifier {
   CallModel? get currentCall => _currentCall;
 
   CallProvider() {
-    _listenToCalls();
+    _auth.authStateChanges().listen((user) {
+      if (user != null) {
+        _listenToCalls();
+      }
+    });
   }
 
   void _listenToCalls() {
@@ -128,12 +132,15 @@ class CallProvider with ChangeNotifier {
     final callerData = callerDoc.data() ?? {};
 
     final callId = _db.collection('calls').doc().id;
+    
+    // Sort IDs so both sides generate same channel name
+    final ids = [user.uid, receiverId]..sort();
     final channelId = isGroup
         ? 'group_$receiverId'
-        : 'call_${user.uid}_$receiverId';
+        : 'call_${ids[0]}_${ids[1]}';
 
-    // Ensure current user is in participants
-    final allParticipants = {...participants, user.uid}.toList();
+    // Ensure both caller and receiver are in participants
+    final allParticipants = {...participants, user.uid, receiverId}.toList();
 
     final call = CallModel(
       id: callId,

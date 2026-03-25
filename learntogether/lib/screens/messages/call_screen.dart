@@ -63,7 +63,9 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 2000),
     )..repeat();
 
-    _initCall();
+    if (!widget.isIncoming) {
+      _initCall();
+    }
     _listenToCallStatus();
     _startRingingTimer();
     _playRingtone();
@@ -163,11 +165,12 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
         });
   }
 
-  void _answerCall() {
+  void _answerCall() async {
     context.read<CallProvider>().answerCall(widget.callId);
     setState(() => _callState = CallState.connected);
     _stopRingtone();
     _startCallTimer();
+    await _initCall();
   }
 
   void _startCallTimer() {
@@ -430,7 +433,7 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildControls() {
-    if (_callState == CallState.ringing && widget.isIncoming) {
+    if (widget.isIncoming && _callState != CallState.connected) {
       return _buildIncomingCallControls();
     }
 
