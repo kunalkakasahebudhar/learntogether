@@ -30,6 +30,7 @@ class MessageProvider extends ChangeNotifier {
   bool get isDirectChatsSelected => _isDirectChatsSelected;
   String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
+  String get currentUserId => _auth.currentUser?.uid ?? '';
 
   StreamSubscription? _chatSubscription;
   StreamSubscription? _groupSubscription;
