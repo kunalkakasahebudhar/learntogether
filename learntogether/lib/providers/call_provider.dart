@@ -142,11 +142,13 @@ class CallProvider with ChangeNotifier {
     final callId = _db.collection('calls').doc().id;
     final channelId = isGroup ? 'group_$receiverId' : 'idk';
 
+    // For group: participants = all members (already includes caller)
     // For 1-to-1: participants = [caller, receiver]
-    // For group: participants = all members
     final allParticipants = isGroup
-        ? {...participants, user.uid}.toList()
+        ? participants.toSet().toList()
         : [user.uid, receiverId];
+
+    debugPrint('📞 Making call to participants: $allParticipants');
 
     final call = CallModel(
       id: callId,
