@@ -66,42 +66,28 @@ class MessageProvider extends ChangeNotifier {
 
   void _listenToChats(String uid) {
     _chatSubscription = _db
-        .collection('chats')
-        .where('participants', arrayContains: uid)
+        .collection('users')
         .snapshots()
         .listen((snapshot) {
-          final Map<String, Message> uniqueChats = {};
+          final Map<String, Message> uniqueUsers = {};
 
           for (var doc in snapshot.docs) {
+            if (doc.id == uid) continue;
             final data = doc.data();
-            final List<dynamic> participants = data['participants'] ?? [];
-
-            String peerId = participants.firstWhere(
-              (p) => p != uid,
-              orElse: () => uid,
-            );
-
-            final message = Message(
-              id: doc.id,
-              senderId: peerId,
-              senderName: data['names']?[peerId] ?? 'Study Partner',
-              senderAvatar: data['avatars']?[peerId] ?? '👨🎓',
-              lastMessage: data['lastMessage'] ?? '',
-              timestamp:
-                  (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
+            uniqueUsers[doc.id] = Message(
+              id: ([uid, doc.id]..sort()).join('_'),
+              senderId: doc.id,
+              senderName: data['name'] ?? 'Study Partner',
+              senderAvatar: data['avatar'] ?? '👨🎓',
+              lastMessage: '',
+              timestamp: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
               unreadCount: 0,
               isOnline: data['isOnline'] ?? false,
             );
-
-            if (!uniqueChats.containsKey(peerId) ||
-                message.timestamp.isAfter(uniqueChats[peerId]!.timestamp)) {
-              uniqueChats[peerId] = message;
-            }
           }
 
-          _messages = uniqueChats.values.toList();
-          _messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+          _messages = uniqueUsers.values.toList();
+          _messages.sort((a, b) => a.senderName.compareTo(b.senderName));
           notifyListeners();
         });
   }

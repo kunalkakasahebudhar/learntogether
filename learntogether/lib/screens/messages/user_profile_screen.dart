@@ -62,8 +62,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         const SizedBox(height: 80),
                         _buildProfileInfo(context),
                         const SizedBox(height: 30),
-                        _buildActionButtons(context),
-                        const SizedBox(height: 30),
                         _buildMediaSection(context),
                         const SizedBox(height: 30),
                       ],
@@ -375,35 +373,106 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const SizedBox(height: 24),
             _buildOptionTile(
-              icon: Icons.block,
-              title: 'Block User',
+              icon: Icons.person_remove_outlined,
+              title: 'Remove Friend',
               color: Colors.red,
               onTap: () {
                 Navigator.pop(context);
                 HapticFeedback.mediumImpact();
-              },
-            ),
-            _buildOptionTile(
-              icon: Icons.report,
-              title: 'Report User',
-              color: Colors.orange,
-              onTap: () {
-                Navigator.pop(context);
-                HapticFeedback.mediumImpact();
+                if (chatId != null) {
+                  _showRemoveFriendDialog(context);
+                }
               },
             ),
             _buildOptionTile(
               icon: Icons.share,
               title: 'Share Profile',
               color: const Color(0xFF6B5FFF),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
                 HapticFeedback.lightImpact();
+                try {
+                  debugPrint('Fetching email for userId: ${widget.userId}');
+                  final doc = await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(widget.userId)
+                      .get();
+                  debugPrint('Doc exists: ${doc.exists}');
+                  final data = doc.data() ?? {};
+                  final email = (data['email'] ?? '').toString();
+                  if (email.isNotEmpty) {
+                    await Clipboard.setData(ClipboardData(text: email));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Copied: $email', style: GoogleFonts.poppins()),
+                          behavior: SnackBarBehavior.floating,
+                          duration: const Duration(seconds: 3),
+                        ),
+                      );
+                    }
+                  } else {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('No email found', style: GoogleFonts.poppins()),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  }
+                } catch (e) {
+                  debugPrint('Error fetching email: $e');
+                }
               },
             ),
             const SizedBox(height: 24),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showRemoveFriendDialog(BuildContext context) {
+    final effectiveChatId = chatId ?? ([widget.userId, FirebaseAuth.instance.currentUser?.uid ?? '']..sort()).join('_');
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Remove Friend?', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+        content: Text('Remove $userName from your contacts?', style: GoogleFonts.poppins()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              try {
+                final messages = await FirebaseFirestore.instance
+                    .collection('chats')
+                    .doc(effectiveChatId)
+                    .collection('messages')
+                    .get();
+                final batch = FirebaseFirestore.instance.batch();
+                for (var doc in messages.docs) {
+                  batch.delete(doc.reference);
+                }
+                batch.delete(FirebaseFirestore.instance.collection('chats').doc(effectiveChatId));
+                await batch.commit();
+                if (context.mounted) Navigator.pop(context);
+              } catch (e) {
+                debugPrint('Error removing friend: $e');
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text('Remove', style: GoogleFonts.poppins(color: Colors.white)),
+          ),
+        ],
       ),
     );
   }

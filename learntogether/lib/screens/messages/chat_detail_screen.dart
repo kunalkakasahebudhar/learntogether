@@ -183,13 +183,19 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => UserProfileScreen(
-                  userId: widget.chatId,
-                  userName: widget.chatName,
-                  userAvatar: widget.chatAvatar,
-                  isOnline: widget.isOnline,
-                  chatId: widget.chatId,
-                ),
+                builder: (context) {
+                  final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+                  final peerUid = widget.chatId.contains('_')
+                      ? widget.chatId.split('_').firstWhere((p) => p != currentUid, orElse: () => widget.chatId)
+                      : widget.chatId;
+                  return UserProfileScreen(
+                    userId: peerUid,
+                    userName: widget.chatName,
+                    userAvatar: widget.chatAvatar,
+                    isOnline: widget.isOnline,
+                    chatId: widget.chatId,
+                  );
+                },
               ),
             );
           }
