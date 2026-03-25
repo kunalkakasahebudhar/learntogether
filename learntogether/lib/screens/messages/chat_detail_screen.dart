@@ -260,22 +260,6 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ),
       ),
       actions: [
-        // Voice Call Button
-        IconButton(
-          icon: const Icon(Icons.call, color: Color(0xFF6B5FFF)),
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            _showCallDialog(context, isVideo: false);
-          },
-        ),
-        // Video Call Button
-        IconButton(
-          icon: const Icon(Icons.videocam, color: Color(0xFF6B5FFF)),
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            _showCallDialog(context, isVideo: true);
-          },
-        ),
         // More Options
         PopupMenuButton<String>(
           icon: Icon(
