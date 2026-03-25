@@ -310,7 +310,7 @@ class ChatProvider extends ChangeNotifier {
     }
   }
 
-  void clearChat(String chatId) async {
+  Future<void> clearChat(String chatId) async {
     final collection = _isGroup ? 'groups' : 'chats';
     final messages = await _db
         .collection(collection)

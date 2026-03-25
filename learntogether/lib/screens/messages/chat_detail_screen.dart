@@ -282,6 +282,16 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 ],
               ),
             ),
+            PopupMenuItem(
+              value: 'remove',
+              child: Row(
+                children: [
+                  const Icon(Icons.person_remove_outlined, size: 20, color: Colors.red),
+                  const SizedBox(width: 12),
+                  Text('Remove Friend', style: GoogleFonts.poppins(color: Colors.red)),
+                ],
+              ),
+            ),
           ],
         ),
       ],
@@ -1270,7 +1280,45 @@ void _startVoiceRecording() {
       case 'clear':
         _showClearChatDialog();
         break;
+      case 'remove':
+        _showRemoveFriendDialog();
+        break;
     }
+  }
+
+  void _showRemoveFriendDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Remove Friend?',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        ),
+        content: Text(
+          'Are you sure you want to remove ${widget.chatName} from your chats?',
+          style: GoogleFonts.poppins(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              context.read<ChatProvider>().clearChat(widget.chatId);
+              if (mounted) Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text('Remove', style: GoogleFonts.poppins(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showClearChatDialog() {
