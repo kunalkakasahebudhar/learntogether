@@ -1292,14 +1292,6 @@ void _startVoiceRecording() {
           ),
         );
         break;
-      case 'mute':
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Chat muted', style: GoogleFonts.poppins()),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        break;
       case 'clear':
         _showClearChatDialog();
         break;

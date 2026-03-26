@@ -227,18 +227,6 @@ class GroupProfileScreen extends StatelessWidget {
           Expanded(
             child: _buildActionButton(
               context,
-              icon: Icons.notifications_off_outlined,
-              label: 'Mute',
-              color: const Color(0xFF6B5FFF),
-              onTap: () {
-                HapticFeedback.mediumImpact();
-              },
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _buildActionButton(
-              context,
               icon: Icons.logout,
               label: 'Leave',
               color: Colors.redAccent,
@@ -643,8 +631,7 @@ class GroupProfileScreen extends StatelessWidget {
           groupId,
           currentUid,
         );
-        if (context.mounted) Navigator.pop(context); // Close profile
-        if (context.mounted) Navigator.pop(context); // Close chat
+        if (context.mounted) Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
       }
     }
   }
