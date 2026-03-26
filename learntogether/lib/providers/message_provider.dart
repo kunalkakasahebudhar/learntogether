@@ -66,28 +66,58 @@ class MessageProvider extends ChangeNotifier {
 
   void _listenToChats(String uid) {
     _chatSubscription = _db
-        .collection('users')
+        .collection('chats')
+        .where('participants', arrayContains: uid)
         .snapshots()
-        .listen((snapshot) {
-          final Map<String, Message> uniqueUsers = {};
+        .listen((snapshot) async {
+          final Map<String, Message> uniqueChats = {};
 
           for (var doc in snapshot.docs) {
-            if (doc.id == uid) continue;
             final data = doc.data();
-            uniqueUsers[doc.id] = Message(
-              id: ([uid, doc.id]..sort()).join('_'),
-              senderId: doc.id,
-              senderName: data['name'] ?? 'Study Partner',
-              senderAvatar: data['avatar'] ?? '👨🎓',
-              lastMessage: '',
-              timestamp: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-              unreadCount: 0,
+            final List<dynamic> participants = data['participants'] ?? [];
+
+            String peerId = participants.firstWhere(
+              (p) => p != uid,
+              orElse: () => uid,
+            );
+
+            if (peerId == uid) continue;
+
+            // Count unread messages sent by peer
+            int unreadCount = 0;
+            try {
+              final unreadSnap = await _db
+                  .collection('chats')
+                  .doc(doc.id)
+                  .collection('messages')
+                  .where('senderId', isEqualTo: peerId)
+                  .where('isRead', isEqualTo: false)
+                  .get();
+              unreadCount = unreadSnap.docs.length;
+            } catch (_) {}
+
+            final message = Message(
+              id: doc.id,
+              senderId: peerId,
+              senderName: data['names']?[peerId] ?? 'Study Partner',
+              senderAvatar: data['avatars']?[peerId] ?? '👨🎓',
+              lastMessage: data['lastMessage'] ?? '',
+              timestamp:
+                  (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
+                  DateTime.now(),
+              unreadCount: unreadCount,
               isOnline: data['isOnline'] ?? false,
             );
+
+            final existing = uniqueChats[peerId];
+            final isSortedId = doc.id == ([uid, peerId]..sort()).join('_');
+            if (existing == null || isSortedId) {
+              uniqueChats[peerId] = message;
+            }
           }
 
-          _messages = uniqueUsers.values.toList();
-          _messages.sort((a, b) => a.senderName.compareTo(b.senderName));
+          _messages = uniqueChats.values.toList();
+          _messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
           notifyListeners();
         });
   }
@@ -100,10 +130,26 @@ class MessageProvider extends ChangeNotifier {
         .collection('groups')
         .where('members', arrayContains: uid)
         .snapshots()
-        .listen((snapshot) {
-          _groupChats = snapshot.docs.map((doc) {
+        .listen((snapshot) async {
+          final List<GroupChat> groups = [];
+          for (var doc in snapshot.docs) {
             final data = doc.data();
-            return GroupChat(
+
+            // Count unread messages not sent by current user
+            int unreadCount = 0;
+            try {
+              final unreadSnap = await _db
+                  .collection('groups')
+                  .doc(doc.id)
+                  .collection('messages')
+                  .where('isRead', isEqualTo: false)
+                  .get();
+              unreadCount = unreadSnap.docs
+                  .where((m) => m.data()['senderId'] != uid)
+                  .length;
+            } catch (_) {}
+
+            groups.add(GroupChat(
               id: doc.id,
               name: data['name'] ?? 'Group',
               icon: Icons.groups,
@@ -114,9 +160,10 @@ class MessageProvider extends ChangeNotifier {
                   (data['lastMessageTimestamp'] as Timestamp?)?.toDate() ??
                   DateTime.now(),
               memberCount: (data['members'] as List?)?.length ?? 0,
-              unreadCount: 0,
-            );
-          }).toList();
+              unreadCount: unreadCount,
+            ));
+          }
+          _groupChats = groups;
           _groupChats.sort((a, b) => b.timestamp.compareTo(a.timestamp));
           notifyListeners();
         });
@@ -177,8 +224,82 @@ class MessageProvider extends ChangeNotifier {
     });
   }
 
-  void markGroupAsRead(String groupId) {}
-  void markChatAsRead(String chatId) {}
+  void markGroupAsRead(String groupId) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    // Immediately clear badge in UI
+    final index = _groupChats.indexWhere((g) => g.id == groupId);
+    if (index != -1) {
+      _groupChats[index] = GroupChat(
+        id: _groupChats[index].id,
+        name: _groupChats[index].name,
+        icon: _groupChats[index].icon,
+        iconColor: _groupChats[index].iconColor,
+        lastMessage: _groupChats[index].lastMessage,
+        lastMessageSender: _groupChats[index].lastMessageSender,
+        timestamp: _groupChats[index].timestamp,
+        memberCount: _groupChats[index].memberCount,
+        unreadCount: 0,
+      );
+      notifyListeners();
+    }
+
+    // Update Firestore
+    final messages = await _db
+        .collection('groups')
+        .doc(groupId)
+        .collection('messages')
+        .where('isRead', isEqualTo: false)
+        .get();
+
+    if (messages.docs.isEmpty) return;
+    final batch = _db.batch();
+    for (var doc in messages.docs) {
+      if (doc.data()['senderId'] != uid) {
+        batch.update(doc.reference, {'isRead': true});
+      }
+    }
+    await batch.commit();
+  }
+  void markChatAsRead(String chatId) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    // Immediately clear badge in UI
+    final index = _messages.indexWhere((m) => m.id == chatId);
+    if (index != -1) {
+      _messages[index] = Message(
+        id: _messages[index].id,
+        senderId: _messages[index].senderId,
+        senderName: _messages[index].senderName,
+        senderAvatar: _messages[index].senderAvatar,
+        lastMessage: _messages[index].lastMessage,
+        timestamp: _messages[index].timestamp,
+        unreadCount: 0,
+        isOnline: _messages[index].isOnline,
+      );
+      notifyListeners();
+    }
+
+    // Update Firestore
+    final messages = await _db
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .where('isRead', isEqualTo: false)
+        .get();
+
+    if (messages.docs.isEmpty) return;
+
+    final batch = _db.batch();
+    for (var doc in messages.docs) {
+      if (doc.data()['senderId'] != uid) {
+        batch.update(doc.reference, {'isRead': true});
+      }
+    }
+    await batch.commit();
+  }
   void updateGroupLastMessage(String groupId, String message, String sender) {}
 
   void createOrUpdateDirectChat({

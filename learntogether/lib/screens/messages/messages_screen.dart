@@ -497,33 +497,18 @@ class MessagesScreen extends StatelessWidget {
                     ),
                     if (message.unreadCount > 0) ...[
                       SizedBox(
-                        width: ResponsiveHelper.getResponsivePadding(
-                          context,
-                          8,
-                        ),
+                        width: ResponsiveHelper.getResponsivePadding(context, 8),
                       ),
                       Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            8,
-                          ),
-                          vertical: ResponsiveHelper.getResponsivePadding(
-                            context,
-                            4,
-                          ),
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF6B5FFF),
+                          color: Color(0xFF4CAF50),
                           shape: BoxShape.circle,
                         ),
                         child: Text(
                           '${message.unreadCount}',
                           style: GoogleFonts.poppins(
-                            fontSize: ResponsiveHelper.getResponsiveFontSize(
-                              context,
-                              11,
-                            ),
+                            fontSize: ResponsiveHelper.getResponsiveFontSize(context, 11),
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),

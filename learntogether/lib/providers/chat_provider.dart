@@ -30,33 +30,47 @@ class ChatProvider extends ChangeNotifier {
 
   void _listenToMessages(String chatId, bool isGroup) {
     final collection = isGroup ? 'groups' : 'chats';
-    _db
-        .collection(collection)
-        .doc(chatId)
-        .collection('messages')
-        .orderBy('timestamp', descending: false)
-        .snapshots()
-        .listen((snapshot) {
-          _currentMessages = snapshot.docs.map((doc) {
-            final data = doc.data();
-            final uid = _auth.currentUser?.uid;
-            return ChatMessage(
-              id: doc.id,
-              senderId: data['senderId'] ?? '',
-              senderName: data['senderName'] ?? 'User',
-              senderAvatar: data['senderAvatar'] ?? '👨‍🎓',
-              content: data['content'] ?? '',
-              type: _parseMessageType(data['type']),
-              timestamp:
-                  (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
-              isSentByMe: data['senderId'] == uid,
-              isRead: data['isRead'] ?? false,
-              mediaUrl: data['mediaUrl'],
-              voiceDuration: data['voiceDuration'],
-            );
-          }).toList();
-          notifyListeners();
-        });
+    final uid = _auth.currentUser?.uid;
+
+    _db.collection(collection).doc(chatId).snapshots().listen((chatDoc) {
+      final clearedAtMap = chatDoc.data()?['clearedAt'] as Map<String, dynamic>?;
+      final clearedAt = uid != null
+          ? (clearedAtMap?[uid] as Timestamp?)?.toDate()
+          : null;
+
+      _db
+          .collection(collection)
+          .doc(chatId)
+          .collection('messages')
+          .orderBy('timestamp', descending: false)
+          .snapshots()
+          .listen((snapshot) {
+            _currentMessages = snapshot.docs
+                .where((doc) {
+                  if (clearedAt == null) return true;
+                  final ts = (doc.data()['timestamp'] as Timestamp?)?.toDate();
+                  return ts != null && ts.isAfter(clearedAt);
+                })
+                .map((doc) {
+                  final data = doc.data();
+                  return ChatMessage(
+                    id: doc.id,
+                    senderId: data['senderId'] ?? '',
+                    senderName: data['senderName'] ?? 'User',
+                    senderAvatar: data['senderAvatar'] ?? '👨‍🎓',
+                    content: data['content'] ?? '',
+                    type: _parseMessageType(data['type']),
+                    timestamp: (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
+                    isSentByMe: data['senderId'] == uid,
+                    isRead: data['isRead'] ?? false,
+                    mediaUrl: data['mediaUrl'],
+                    voiceDuration: data['voiceDuration'],
+                  );
+                })
+                .toList();
+            notifyListeners();
+          });
+    });
   }
 
   MessageType _parseMessageType(String? type) {
@@ -311,20 +325,13 @@ class ChatProvider extends ChangeNotifier {
   }
 
   Future<void> clearChat(String chatId) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
     final collection = _isGroup ? 'groups' : 'chats';
-    final messages = await _db
-        .collection(collection)
-        .doc(chatId)
-        .collection('messages')
-        .get();
-    final batch = _db.batch();
-    for (var doc in messages.docs) {
-      batch.delete(doc.reference);
-    }
-    await batch.commit();
+    _currentMessages = [];
+    notifyListeners();
     await _db.collection(collection).doc(chatId).update({
-      'lastMessage': '',
-      'lastMessageTimestamp': FieldValue.serverTimestamp(),
+      'clearedAt.$uid': FieldValue.serverTimestamp(),
     });
   }
 

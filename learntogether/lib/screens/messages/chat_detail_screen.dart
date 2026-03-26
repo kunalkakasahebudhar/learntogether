@@ -267,6 +267,23 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         ),
       ),
       actions: [
+        // Voice and Video Call - only for personal chats
+        if (!widget.isGroup) ...[
+          IconButton(
+            icon: const Icon(Icons.call, color: Color(0xFF6B5FFF)),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              _showCallDialog(context, isVideo: false);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.videocam, color: Color(0xFF6B5FFF)),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              _showCallDialog(context, isVideo: true);
+            },
+          ),
+        ],
         // More Options
         PopupMenuButton<String>(
           icon: Icon(
@@ -1337,7 +1354,7 @@ void _startVoiceRecording() {
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         content: Text(
-          'This will delete all messages in this chat. This action cannot be undone.',
+          'This will clear the chat for you only. Other participants will still see the messages.',
           style: GoogleFonts.poppins(),
         ),
         actions: [
