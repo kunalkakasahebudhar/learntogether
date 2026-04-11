@@ -4,7 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 class AgoraService {
   static const String appId = "a9c18de733494af790d1969ae7348345";
-  static const String tempToken = "007eJxTYGgsXTq1d9s5vnMn43PZHi7dcMNq7pncuH/P2YTeyQsra9grMCRaJhtapKSaGxubWJokpplbGqQYWppZJgJFTCyMTUy/iRzJbAhkZLDr9GdghEIQn5khMyWbgQEASp0elQ==";
+  static const String tempToken = "007eJxTYHi3mO9qReBTJa9b1nzfDwhaV6U0cZ+5/0mS3yfluMU8GQEFhkTLZEOLlFRzY2MTS5PENHNLgxRDSzPLRKCIiYWxiWn96ZuZDYGMDPIPoxgZGSAQxGdmyEzJZmAAANiLHbE=";
 
   // Non-singleton: each call screen gets its own instance
   AgoraService();
